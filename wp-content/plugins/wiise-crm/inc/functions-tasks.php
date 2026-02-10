@@ -31,7 +31,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
     //echo print_r_pre($activity);
 
     $data['ID']             = $activity['ID'];
-    $data['icon']          = '<img src="'.wcrm_plugins_url().'admin/images/icon/customer-comment.svg" >';
+    $data['icon']          = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/customer-comment.svg" >';
     $data['date']           = wcrm_date_format($activity['dateupdated']);
     $data['title_2']       = wcrm_get_status_name_text($activity['action']);
     $data['show_activity'] = true;
@@ -69,7 +69,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
                 }
             }
 
-            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/added-by-mail.svg" >';
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/added-by-mail.svg" >';
             $data['title']      = 'Task received by mail';
             $data['title_3']    = 'Task received';
             if($creator_name != ''){
@@ -77,7 +77,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
                 if($company_name != '') $data['title'] .= ' ('.$company_name.')';
             }
         }else{
-            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/task_created.svg" >';
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/task_created.svg" >';
             $data['title']      = 'Task created via admin by '.$creator_name;
             $data['title_3']    = 'Task created';
         }
@@ -109,7 +109,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $details_html       = trim($activity['details']);
         $data['title']      = 'Task updated by '.$firstname;
         $data['title_3']    = 'Task updated';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/user-note.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
     }elseif($activity['action'] == 'customer_comment'){
         $firstname  = gArrayItem($task,'customer_firstname');
         $lastname   = gArrayItem($task,'customer_lastname');
@@ -149,6 +149,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']      = 'Comment by customer';
         $data['title_3']    = 'Comment by customer';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/customer-comment.svg" >';
     }elseif($activity['action'] == 'admin_comment'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -162,9 +163,9 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $data['title_3']    = 'Comment by '.$firstname;
 
         if(gArrayItem($activity,'email_sent')){
-            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/customer-comment-2.svg" >';
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/customer-comment-2.svg" >';
         }else{
-            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/user-note.svg" >';
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
         }
     }elseif($activity['action'] == 'inspection_date_suggested'){
         $admin      = get_user_by('ID',$activity['admin_id']);
@@ -184,7 +185,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $teaser             = wcrm_get_task_inspection_dates_table($inspection_dates).wcrm_get_task_teaser_text($comments);
         $details_html       = wcrm_get_task_inspection_dates_table($inspection_dates).wcrm_get_task_inspection_dates_checklist($checklist).wcrm_get_task_comment($comments);
 
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/suggest_inspection_date.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/suggest_inspection_date.svg" >';
         $data['title']      = 'Inspection date suggested by '.$firstname;
         $data['title_3']    = 'Inspection date suggested';
     }elseif($activity['action'] == 'inspection_date_added'){
@@ -204,7 +205,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $teaser             = wcrm_get_task_inspection_dates_table($inspection_dates).wcrm_get_task_teaser_text($comments);
         $details_html       = wcrm_get_task_inspection_dates_table($inspection_dates).wcrm_get_task_inspection_dates_checklist($checklist).wcrm_get_task_comment($comments);
 
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/add_inspection_date.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/add_inspection_date.svg" >';
         $data['title']      = 'Inspection date added by '.$firstname;
         $data['title_3']    = 'Inspection date added';
     }elseif($activity['action'] == 'inspection_date_replied'){
@@ -226,9 +227,9 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         }
 
         if($has_declined){
-            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/declined_inspection_date.svg" >';
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/declined_inspection_date.svg" >';
         }else{
-            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/approved_inspection_date.svg" >';
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/approved_inspection_date.svg" >';
         }
 
         $data['title']      = 'Client resonded the suggested inspection date';
@@ -246,7 +247,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $teaser             = wcrm_get_task_inspection_dates_table([$date]).wcrm_get_task_teaser_text($comments);
         $details_html       = wcrm_get_task_inspection_dates_table([$date]).wcrm_get_task_comment($comments);
 
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/approve_inspection_date.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/approve_inspection_date.svg" >';
         $data['title']      = 'Inspection Date Manually Approved by '.$firstname;
         $data['title_3']    = 'Inspection date approved';
     }elseif($activity['action'] == 'inspection_completed'){
@@ -272,7 +273,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $details_html       .= wcrm_get_task_comment($comments);
 
 
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/inspection_completed.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/inspection_completed.svg" >';
         $data['title']      = 'Inspection Completed by '.$firstname;
         $data['title_3']    = 'Inspection completed';
     }elseif($activity['action'] == 'inspection_date_deleted'){
@@ -288,7 +289,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $teaser             = wcrm_get_task_inspection_dates_table([$date]).wcrm_get_task_teaser_text($comments);
         $details_html       = wcrm_get_task_inspection_dates_table([$date]).wcrm_get_task_comment($comments);
 
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/declined_inspection_date.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/declined_inspection_date.svg" >';
         $data['title']      = 'Inspection date deleted by '.$firstname;
         $data['title_3']    = 'Inspection date deleted';
     }elseif($activity['action'] == 'inspection_date_updated'){
@@ -309,7 +310,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $details_html       .= wcrm_get_task_comment($comments);
 
 
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/add_inspection_date.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/add_inspection_date.svg" >';
         $data['title']      = 'Inspection date updated by '.$firstname;
         $data['title_3']    = 'Inspection date updated';
     }elseif($activity['action'] == 'uploaded_report'){
@@ -345,7 +346,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']      = 'Uploaded Report by '.$firstname;
         $data['title_3']    = 'Uploaded report';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/user-note.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
     }elseif($activity['action'] == 'products_requested' || $activity['action'] == 'products_added'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -372,7 +373,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']      = 'Products requested by '.$firstname;
         $data['title_3']    = 'Products requested';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/add_product_quote.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/add_product_quote.svg" >';
 
         global $product_quotes;
         if(!is_array($product_quotes)) $product_quotes = [];
@@ -408,7 +409,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         
         $data['title']      = 'Requested products approved by '.$firstname;
         $data['title_3']    = 'Products approved';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/product_quote_accepted.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/product_quote_accepted.svg" >';
     }elseif($activity['action'] == 'product_request_declined'){
         $admin = get_user_by('ID',$activity['admin_id']);
         $firstname = get_user_meta($admin->ID,'first_name',true);
@@ -423,7 +424,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         
         $data['title']      = 'Requested products declined by '.$firstname;
         $data['title_3']    = 'Products declined';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/product_quote_decline.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/product_quote_decline.svg" >';
     }elseif($activity['action'] == 'products_added'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -448,7 +449,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']      = 'Products added by '.$firstname;
         $data['title_3']    = 'Products added';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/product_request_quote.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/product_request_quote.svg" >';
     }elseif($activity['action'] == 'order_created'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -470,7 +471,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']      = 'Order created by '.$firstname;
         $data['title_3']    = 'Order created';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/user-note.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
     }elseif($activity['action'] == 'task_completed'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($activity['admin_id'],'first_name',true);
@@ -489,7 +490,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']      = 'Task case completed by '.$firstname;
         $data['title_3']    = 'Case completed';
-        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/user-note.svg" >';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/task_completed.svg" >';
     }elseif($activity['action'] == 'updated_service_type'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -572,6 +573,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         }
         $data['title']          = 'Task assignee updated by '.$firstname;
         $data['title_3']        = 'Assignee updated';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/assigned_admin_updated.svg" >';
     }elseif($activity['action'] == 'updated_subject'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -593,6 +595,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         }
         $data['title']          = 'Subject updated by '.$firstname;
         $data['title_3']        = 'Subject updated';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/admin_note.svg" >';
     }elseif($activity['action'] == 'updated_task_description'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -616,6 +619,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']          = 'Description updated by '.$firstname;
         $data['title_3']        = 'Description updated';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/admin_note.svg" >';
     }elseif($activity['action'] == 'updated_date_to_complete'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -638,6 +642,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']          = 'Date to complete updated by '.$firstname;
         $data['title_3']        = 'Date to complete updated';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/calendar-2.svg" >';
     }elseif($activity['action'] == 'updated_schedule_date'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -650,17 +655,44 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $teaser         = '';
         $details_html   = '';
         foreach($entries as $entry){
+            //$teaser = print_r_pre($entry);
             if(gArrayItem($entry,'old') != gArrayItem($entry,'new')){
                 if(count($entries) > 1) $details_html .= wcrm_get_activity_edit_author_date($entry);
                 $details_html .= '<div><b>Old Date:</b><br> '.$entry['old'].'</div>';
                 $details_html .= '<div><b>New Date:</b><br> '.$entry['new'].'</div>';
                 if(trim(gArrayItem($entry,'comments')) != '') $details_html .= '<div><b>Comments:</b><br>'.nl2br($entry['comments']).'</div>';
-                $teaser         = '<div><b>New Date:</b> '.wcrm_date_format($entry['new']).'</div>';
+                $teaser         = '<div><b>New Date:</b> '.$entry['new'].'</div>';
             }
         }
 
         $data['title']          = 'Schedule Date updated by '.$firstname;
         $data['title_3']        = 'Schedule Date updated';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/calendar-2.svg" >';
+    }elseif($activity['action'] == 'updated_schedule_time'){
+        $admin      = get_user_by('ID',$activity['admin_id']);
+        $firstname  = get_user_meta($admin->ID,'first_name',true);
+        $lastname   = get_user_meta($admin->ID,'last_name',true);
+        if($firstname == '') $firstname = 'Admin';
+
+        $details        = json_decode($activity['details'],true);
+        $entries        = gArrayItem($details,'entries');
+
+        $teaser         = '';
+        $details_html   = '';
+        foreach($entries as $entry){
+            //$teaser = print_r_pre($entry);
+            if(gArrayItem($entry,'old') != gArrayItem($entry,'new')){
+                if(count($entries) > 1) $details_html .= wcrm_get_activity_edit_author_date($entry);
+                $details_html .= '<div><b>Old Date:</b><br> '.$entry['old'].'</div>';
+                $details_html .= '<div><b>New Date:</b><br> '.$entry['new'].'</div>';
+                if(trim(gArrayItem($entry,'comments')) != '') $details_html .= '<div><b>Comments:</b><br>'.nl2br($entry['comments']).'</div>';
+                $teaser         = '<div><b>New Date:</b> '.$entry['new'].'</div>';
+            }
+        }
+
+        $data['title']          = 'Schedule Time updated by '.$firstname;
+        $data['title_3']        = 'Schedule Time updated';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/time_updated.svg" >';
     }elseif($activity['action'] == 'updated_date_received'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -684,6 +716,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
 
         $data['title']          = 'Date Received updated by '.$firstname;
         $data['title_3']        = 'Date Received updated';
+        $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/calendar-2.svg" >';
     }elseif($activity['action'] == 'updated_customer'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);
@@ -1195,9 +1228,9 @@ function wcrm_get_task_product_request_table_1($activity = []){
         $html .= '<div class="products_request_tbl_1" >';
         $html .= '<b>Product Quotes:</b>';
         $html .= '<div class="pl-3">';
-        $html .= '<div><span><img src="'.wcrm_plugins_url().'admin/images/icon/calendar-3.svg" ></span>'.date("d-m-Y",strtotime($date)).'</div>';
-        $html .= '<div><span><img src="'.wcrm_plugins_url().'admin/images/icon/cart-1.svg" ></span>'.$num_products.'</div>';
-        $html .= '<div><span><img src="'.wcrm_plugins_url().'admin/images/icon/money-1.svg" ></span>'.number_format($total,2).'NOK</div>';
+        $html .= '<div><span><img src="'.wcrm_plugins_url().'admin/images/icon/actions/calendar-3.svg" ></span>'.date("d-m-Y",strtotime($date)).'</div>';
+        $html .= '<div><span><img src="'.wcrm_plugins_url().'admin/images/icon/actions/cart-1.svg" ></span>'.$num_products.'</div>';
+        $html .= '<div><span><img src="'.wcrm_plugins_url().'admin/images/icon/actions/money-1.svg" ></span>'.number_format($total,2).'NOK</div>';
         $html .= '</div>';
         $html .= '</div>';
         $html .= '</div>';
@@ -1956,13 +1989,13 @@ function wcrm_get_task_display_date_from_start_end($task_start = '', $task_end =
     $start = new DateTime($task_start);
     $end = new DateTime($task_end);
 
-    $start_date = $start->format('Y-m-d');
-    $end_date = $end->format('Y-m-d');
+    $start_date = $start->format(get_date_format_map(get_wcrm_date_format()));
+    $end_date = $end->format(get_date_format_map(get_wcrm_date_format()));
     $start_time = $start->format('H:i');
     $end_time = $end->format('H:i');
 
     if($start->format("Y") == $end->format("Y") && $start->format("m") == $end->format("m") && $start->format("d") != $end->format("d")){
-        $task_date = $start->format("M").' '.$start->format("j").' - '.$end->format("j").', '.$start->format("Y");
+        $task_date = $start->format("M").' '.$start->format("j").' - '.$end->format("j").', '.$start->format("Y").' at '.$start_time.' - '.$end_time;
 
     }elseif($start_date == $end_date){
         $task_date = $start_date;

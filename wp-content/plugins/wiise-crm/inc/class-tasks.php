@@ -769,7 +769,7 @@ class wcrmTasks{
 		if(gArrayItem($filter,'admin_id') == '0'){
 				$where .= " AND a.admin_id = 0 ";
 		}else{
-			if(gArrayItem($filter,'admin_id') != '' && gArrayItem($filter,'admin_id') != 'undefined'){
+			if(gArrayItem($filter,'admin_id') != '' && gArrayItem($filter,'admin_id') != 'undefined'&& gArrayItem($filter,'admin_id') != 'all'){
 				$where .= " AND a.admin_id = ".$filter['admin_id']." ";
 			}else{
 				$where .= " AND ( is_private = 0 OR (is_private = 1 AND admin_id = ".$logged_user_id." ))";
@@ -818,6 +818,10 @@ class wcrmTasks{
 			$where .= " AND a.status = 'deleted' ";
 		}else{
 			$where .= " AND a.status != 'deleted' ";			
+		}
+
+		if(gArrayItem($filter,'hide_completed') == 1){
+			$where .= " AND a.status != 'task_completed' ";			
 		}
 
 		if(gArrayItem($filter,'filter') == 'holidays'){
@@ -1247,6 +1251,7 @@ class wcrmTasks{
 
 						$wpdb->update('wcrm_tasks',['start' => $new_start->format('Y-m-d H:i'), 'end' => $new_end->format('Y-m-d H:i'), 'dateupdated' => date('Y-m-d H:i:s')], ['ID' => $task['ID']]);
 
+
 						$details = [];
 						$details['entries'] 			= [[	'date' => date('Y-m-d H:i:s'), 
 																'old' => $old_start_txt , 
@@ -1260,6 +1265,13 @@ class wcrmTasks{
 						$activity_data['admin_id'] 		= get_current_user_id();
 						$activity_data['action'] 		= 'updated_schedule_date';	
 						$activity_data['details'] 		= wcrm_jsonEncode($details);	
+
+
+						if($old_start->format('Y-m-d') == $new_start->format('Y-m-d') && $old_start->format('H:i') != $new_start->format('H:i')){
+							$activity_data['action'] 		= 'updated_schedule_time';	
+						}
+
+
 
 
 						$this->save_task_activity($activity_data);

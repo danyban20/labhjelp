@@ -23,6 +23,7 @@ if($logged_user_level == 'contact'){
     }
 }
 
+ 
 //echo print_r_pre($filter);
 $filter['hide_completed'] = 1; 
 
@@ -84,13 +85,16 @@ $tasks_leadgen_percent   = ($tasks_total > 0) ? number_format(($tasks_leadgen_to
 $service_types_chart = [];
 
 foreach($services_types as $service_type){
-    $service_type_code  = $service_type['post_name'];
-    //echo print_r_pre($service_type);
-    $data               = $this->tasks_class->get_tasks(['total_only' => 1,'service_type' => $service_type_code]);
-    $total              = gArrayItem($data,'total_tasks');
-    $percent            = ($tasks_total > 0) ? number_format(($total / $tasks_total) * 100,1,'.','') : 0;
+    $task_type = get_post_meta($service_type['ID'],'task_type',true);
+    if($task_type != 'holidays'){
+        $service_type_code  = $service_type['post_name'];
+        //echo print_r_pre($service_type);
+        $data               = $this->tasks_class->get_tasks(['total_only' => 1,'service_type' => $service_type_code]);
+        $total              = gArrayItem($data,'total_tasks');
+        $percent            = ($tasks_total > 0) ? number_format(($total / $tasks_total) * 100,1,'.','') : 0;
 
-    $service_types_chart[$service_type_code] = ['total' => $total, 'percent' => $percent, 'name' => $service_type['post_title']];
+        $service_types_chart[$service_type_code] = ['total' => $total, 'percent' => $percent, 'name' => $service_type['post_title']];
+    }
 }
 
 
@@ -694,14 +698,29 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                             <div class="col-7 d-flex align-items-center types_of_cases">
                                 <div>
                                     <?php 
+                                    //echo print_r_pre($service_types_chart);
+                                    $service_types_chart2 = [];
+                                    $ctr = 0;
+                                    foreach($service_types_chart as $code => $data){
+                                        if(gArrayItem($data,'percent') > 0){
+                                            $service_types_chart2[] = $service_types_chart[$code];
+                                        }
+                                        $ctr++;
+                                    }
+                                    $service_types_chart = $service_types_chart2;
+
                                     $ctr= 0;
                                     if(count($service_types_chart) > 3) $end = 4;
                                     else $end = count($service_types_chart);
+
+                                    //echo print_r_pre($service_types_chart);
                                     foreach($service_types_chart as $code => $data){
                                         if($ctr < $end){
+                                            if(gArrayItem($data,'percent') > 0){
                                             ?>
                                             <div class="task_type-<?php echo $code ?>" ><span class="bullet"></span> <?php echo gArrayItem($data,'percent') ?>% <?php echo gArrayItem($data,'name') ?></div>
                                             <?php
+                                            }
                                             $ctr++;
                                         }
                                     }
@@ -710,11 +729,14 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                         <div class="more-link d-block text-center pt-2"><a href="#" >More <i class="fa fa-angle-down"></i></a></div>
                                         <div class="more">
                                         <?php
+                                        $ctr = 0;
                                         foreach($service_types_chart as $code => $data){
                                             if($ctr > 3){
-                                                ?>
-                                                <div class="task_type-<?php echo $code ?>" ><span class="bullet"></span> <?php echo gArrayItem($data,'percent') ?>% <?php echo gArrayItem($data,'name') ?></div>
-                                                <?php
+                                                if(gArrayItem($data,'percent') > 0){
+                                                    ?>
+                                                    <div class="task_type-<?php echo $code ?>" ><span class="bullet"></span> <?php echo gArrayItem($data,'percent') ?>% <?php echo gArrayItem($data,'name') ?></div>
+                                                    <?php
+                                                }
                                             }
                                              
                                             $ctr++;

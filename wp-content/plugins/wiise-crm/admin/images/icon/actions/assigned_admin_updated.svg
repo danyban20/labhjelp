@@ -1,0 +1,32 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none"
+	xmlns="http://www.w3.org/2000/svg">
+
+	<!-- Admin head -->
+	<circle cx="32" cy="20" r="8"
+		stroke="#3F4A52" stroke-width="3" fill="none"/>
+
+	<!-- Shoulders -->
+	<path d="M16 40 C16 30 48 30 48 40"
+		stroke="#3F4A52" stroke-width="3"
+		stroke-linecap="round" fill="none"/>
+
+	<!-- Tie knot -->
+	<polygon points="30,32 34,32 32,36"
+		fill="#3F4A52"/>
+
+	<!-- Tie body -->
+	<polygon points="31,36 33,36 34,46 30,46"
+		fill="#3F4A52"/>
+
+	<!-- Blue refresh badge -->
+	<circle cx="46" cy="46" r="12" fill="#0A7CFF"/>
+
+	<!-- Refresh arrow -->
+	<path d="M42 46 A4 4 0 0 1 50 44"
+		stroke="#FFFFFF" stroke-width="3"
+		stroke-linecap="round" fill="none"/>
+
+	<polyline points="49,41 50,44 47,45"
+		stroke="#FFFFFF" stroke-width="3"
+		stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
