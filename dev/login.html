@@ -1,0 +1,287 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Test</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<link type="text/css" rel="stylesheet" href="css/grid.css" />
+<link type="text/css" rel="stylesheet" href="css/common.css" />
+<link type="text/css" rel="stylesheet" href="css/style.css?v=14" />
+<link type="text/css" rel="stylesheet" href="css/responsive.css" />
+
+<script src="https://code.jquery.com/jquery-latest.js"></script>
+<script src="js/scripts.js?v=16"></script>
+<script>
+    jQuery(document).ready(function($) {			
+        var $els = $('div[id^=login]'),
+            i = 0,
+            len = $els.length;
+
+        $els.slice(1).hide();
+        
+        setInterval(function () {
+            $els.eq(i).fadeOut(function () {
+                i = (i + 1) % len
+                $els.eq(i).fadeIn();
+                $(".login_wrap").removeClass('hide_form');
+            })
+        }, 10000)
+    });
+</script>
+
+</head>
+
+<body>
+
+	<div id="login1" class="login_wrap" style="background-image: url(images/summer_morning_1_bg.jpg); display:block;">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/summer_morning_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login2" class="login_wrap" style="background-image: url(images/summer_evening_1_bg.jpg);">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/summer_evening_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login3" class="login_wrap" style="background-image: url(images/autumn_morning_1_bg.jpg);">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/autumn_morning_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login4" class="login_wrap" style="background-image: url(images/autumn_evening_1_bg.jpg);">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/autumn_evening_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login5" class="login_wrap" style="background-image: url(images/winter_morning_1_bg.jpg);">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/winter_morning_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login6" class="login_wrap" style="background-image: url(images/winter_evening_1_bg.jpg);">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/winter_evening_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login7" class="login_wrap" style="background-image: url(images/spring_morning_1_bg.jpg);">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/spring_morning_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="login8" class="login_wrap" style="background-image: url(images/spring_evening_1_bg.jpg);">
+        <div class="login_wrap_inner">
+            <div class="logo"><a href="#"><img src="images/logo_2.png"></a></div>
+            <div class="login_load">
+                <span class="icon"><img src="images/loading.svg" alt=""></span>
+                <h3>Good morning Quy, <br/>Today is monday, its the beginning of the week, <br/>lets rock and roll!</h3>
+            </div>
+            <div class="login_img" style="background-image: url(images/spring_evening_1_login.jpg);"></div>
+            <div class="login_form">
+                <div class="login_form_inner">
+                    <h3>Wiise CRM</h3>
+                    <div class="login_form_block">
+                        <div class="error_msz">Please enter your login and password</div>
+                        <label>Email</label>
+                        <input type="text" placeholder="email" class="errorbox">
+                        <label>Password</label>
+                        <input type="text" placeholder="Password" class="errorbox">
+                        <div class="rem_forgot">
+                            <div class="checkbox_wrap">
+                                <input type="checkbox">
+                                <span class="chk_text">Remember Me</span>
+                            </div>
+                            <a href="#" class="forgot_pass">Forgotten Password?</a>
+                        </div>
+                        <input type="submit" value="Sign In" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>                    
+    
+</body>
+</html>

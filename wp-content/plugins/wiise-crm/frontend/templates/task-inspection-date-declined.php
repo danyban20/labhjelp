@@ -1,0 +1,1 @@
+<h2>Thank you for the update. Our admin will send you a new inspection date within 24hrs.</h2>

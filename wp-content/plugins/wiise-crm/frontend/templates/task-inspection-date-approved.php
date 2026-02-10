@@ -1,0 +1,1 @@
+<h2>Thank you for approving the inspection date.</h2>

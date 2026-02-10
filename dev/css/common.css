@@ -1,0 +1,134 @@
+@charset "utf-8";
+/* Common CSS */
+
+*, *:before, *:after { -webkit-box-sizing:border-box; -moz-box-sizing:border-box; box-sizing:border-box; }
+body { margin:0; padding:0; font-family: "Poppins", sans-serif; font-size:16px; line-height:1.4; color:#142D46; word-wrap:break-word; }
+input, button, select, textarea { font-family:inherit; font-size:inherit; line-height:inherit; }
+:focus { outline:none; }
+a { color:#F16D0A; text-decoration:none; }
+a:hover { color: #027BFF; }
+img { vertical-align:middle; border:none; max-width:100%; height:auto; }
+hr { margin:30px 0; border:0; border-top:1px solid #EFEFEF; }
+embed, iframe, object {	margin:0 0 20px; max-width:100%; }
+b, strong { font-weight:700; }
+
+h1, .heading-1, h2, .heading-2, h3, .heading-3, h4, .heading-4, h5, .heading-5, h6, .heading-6 { margin:0 0 15px;  font-weight:600; line-height:1.2; color:#142D46; }
+h1 a, .heading-1 a, h2 a, .heading-2 a, h3 a, .heading-3 a, h4 a, .heading-4 a, h5 a, .heading-5 a, h6 a, .heading-6 a { color:inherit; }
+h1, .heading-1 { font-size:48px; }
+h2, .heading-2 { font-size:32px; }
+h3, .heading-3 { font-size:28px; }
+h4, .heading-4 { font-size:22px; }
+h5, .heading-5 { font-size:20px; }
+h6, .heading-6 { font-size:18px; }
+
+p { margin:0; margin-bottom:25px; }
+ol, ul { margin:0; margin-bottom:25px; }
+
+label {  font-weight:500; font-size: 18px; margin: 0 0 6px 0; display: block; }
+input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="search"], input[type="number"], input[type="tel"], input[type="range"], input[type="date"], input[type="month"], input[type="week"], input[type="time"], input[type="datetime"], input[type="datetime-local"], input[type="color"], select, textarea {
+	display:block;
+	width:100%;
+	margin:0 0 30px 0;
+	padding:10px 10px;
+	background:#F2F6F9;
+	color:#142D46;
+	border:1px solid #F2F6F9;
+	border-radius:4px;
+	font-size:14px;
+	line-height:1.3;
+	font-weight:400;  
+	resize:none;
+}
+select { 	
+	padding-right:40px; 
+	background:url(../images/select.svg) no-repeat center right 20px #F2F6F9; 
+	-webkit-appearance:none;
+	   		appearance:none;
+}
+select::-ms-expand { display:none; }
+button[type="submit"], .btn,input[type="submit"] { 
+	display:inline-block;
+	max-width:100%;	
+	margin:0;
+	padding:8px 30px;
+	background:#027BFF;
+	color:#fff;
+	border:1px solid #027BFF;
+	border-radius:10px;
+	cursor:pointer;
+	vertical-align:middle;	
+	text-align:center;
+	font-size:18px;
+	line-height:1.3;
+	font-weight:500;
+	-webkit-appearance:none;
+	   		appearance:none;
+	-webkit-transition:all .3s;
+			transition:all .3s;
+}
+button[type="submit"]:hover, .btn:hover,input[type="submit"]:hover {
+	background:#142D46;
+	border-color:#142D46;
+	color:#fff;	
+}
+
+
+
+::-moz-selection { background:#142D46; color:#fff; }
+::selection { background:#142D46; color:#fff; }
+
+*::-webkit-scrollbar { width:12px; }
+*::-webkit-scrollbar-thumb { background-color:#142D46; }
+
+table { width:100%; margin:0 0 30px; padding:0; border-collapse:collapse; border:none; }
+table th, table td { padding:20px; text-align:left; font-size:18px; line-height:normal; border-top:1px solid #EFEFEF; border-bottom:1px solid #EFEFEF; }
+table th { font-weight:600; color:#142D46; border:none; }
+
+blockquote { margin:0 0 30px; padding:50px; background:#142D46; color:#fff; font-size:36px; line-height:1.4; font-weight:300; text-align:center; border-radius:16px; }
+blockquote:before { content:''; display:block; margin:0 auto 10px; width:52px; height:52px; background:url(../images/quote.svg) no-repeat; background-size:100% auto; }
+blockquote p:last-child, blockquote ul:last-child, blockquote ol:last-child { margin-bottom:0; }
+
+.container { width:1170px; margin:0 auto; }
+.container:before, .container:after { content:""; display:table; }
+.container:after { clear:both; }
+
+.alignnone { margin-bottom:30px; }
+.alignleft { float:left; margin:0 30px 30px 0; }
+.alignright { float:right; margin:0 0 30px 30px; }
+.aligncenter { display:block; margin:0 auto 30px; }
+.wp-caption { max-width:100%; margin-bottom:30px; }
+.wp-caption .wp-caption-text { margin-bottom:0; padding:5px; font-style:italic; text-align:center; }
+
+.typography div.gallery { margin:0 0 0 -24px !important; padding:0 !important; }
+.typography div.gallery .gallery-item { margin:0 0 24px !important; padding:0 0 0 24px !important; }
+.typography div.gallery .gallery-item img { width:100%; border:none !important; -webkit-transition:all .3s; transition:all .3s; }
+.typography div.gallery .gallery-item .gallery-caption { display:none !important; }
+.typography div.gallery .gallery-item .gallery-icon { overflow:hidden; border-radius:16px; }
+.typography div.gallery .gallery-item .gallery-icon:hover img { -webkit-transform:scale(1.2); transform:scale(1.2); }
+
+.typography ul { list-style:none; padding-left:20px; }
+.typography ul ul, .typography ol ol, .typography ul ol, .typography ol ul { margin-bottom:0; }
+.typography ul > li { background:url(../images/list.svg) no-repeat left 10px; padding-left:24px; margin-top:10px; }
+.typography ol > li { margin-top:10px; }
+.typography ol > li::marker { font-weight:400; color:#191919; }
+.typography > ul, .typography div > ul { padding-left:0; }
+.typography > ol, .typography div > ol { padding-left:20px; }
+
+.img_scale { overflow:hidden; }
+.img_scale > a > img { -webkit-transition:all .3s; transition:all .3s; }
+.img_scale > a:hover > img { -webkit-transform:scale(1.2); transform:scale(1.2); }
+
+.swiper-container .swiper-slide > * { margin-bottom:0 !important; }
+
+.error404 #content { padding:80px 0; text-align:center; }
+.error404 #content h1, .error404 #content .h1 { font-size:150px; color:#142D46; }
+
+.wpforms-field, .wpforms-submit-container { clear:both; }
+.wpforms-form .wpforms-field .wpforms-field-label { font-weight:600; }
+.wpforms-form .wpforms-field .wpforms-error { color:#E61D2B !important; border-color:#E61D2B !important; }
+.wpforms-form .wpforms-field label.wpforms-error { margin:3px 0 0; font-size:18px; font-weight:normal; text-transform:none; }
+.wpforms-form .wpforms-field.wpforms-field-html { font-size:18px; }
+.wpforms-form .wpforms-field.wpforms-field-html a { color:inherit; text-decoration:underline; }
+.wpforms-form .wpforms-field.wpforms-field-html a:hover { color:#142D46; }
+
+

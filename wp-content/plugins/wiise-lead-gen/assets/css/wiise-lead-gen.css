@@ -1,0 +1,319 @@
+.wiiseLeadGenModal {
+    z-index: 10011;
+    padding-right: 0px !important;
+    margin: auto;
+    padding-top: 0%;
+}
+
+.wiiseLeadGenModal .modal-dialog {
+    max-width:650px;
+}
+
+.wiiseLeadGenModal .modal-content {
+    min-width: 40rem;
+    border-radius: 10px;
+    min-height: 40vh;
+}
+
+.wiiseLeadGenModal .req-options-item {
+    padding: 10px 8px 10px 16px;
+    display: block;
+}
+
+.wiiseLeadGenModal #allServiceOptions,
+.wiiseLeadGenModal #goToNormalService,
+.wiiseLeadGenModal #goToEmergencyService,
+.wiiseLeadGenModal #goToCompetence,
+.wiiseLeadGenModal #goToServiceAgreements,
+.wiiseLeadGenModal #goToContactInformation,
+.wiiseLeadGenModal #goToDocumentation,
+.wiiseLeadGenModal #goToConfirmYourRequest,
+.wiiseLeadGenModal #goToAdditionalInfo,
+.wiiseLeadGenModal #goToYourInformation {
+    display: none;
+}
+
+.wiiseLeadGenModal .activeServiceRequest {
+    display: block !important;
+}
+
+.wiiseLeadGenModal .input-ele {
+    padding: 5px 8px;
+    line-height: 24px;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    color:#000;
+}
+.wiiseLeadGenModal textarea.input-ele{
+    height:80px;
+}
+.wiiseLeadGenModal .input-select{
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    padding: 5px 15px;
+    line-height: 24px;
+    font-size: 14px;
+}
+
+.wiiseLeadGenModal .input-ele:focus {
+    color: #495057;
+    background-color: #fff;
+    border-color: #80bdff;
+    outline: 0;
+}
+
+.wiiseLeadGenModal .card-header:first-child {
+    border-radius: 20px 20px 0px 0px;
+    border: 0px;
+}
+
+.wiiseLeadGenModal .numberCard .list-group .list-group-item {
+    cursor: pointer;
+}
+
+
+.wiiseLeadGenModal .head {
+    border-bottom: 1px solid #0091E0;
+    padding-bottom: 10px;
+}
+
+
+.wiiseLeadGenModal .head .btnBack,
+.wiiseLeadGenModal .head .btnClose {
+    border: 0px none;
+    background-color: transparent;
+    color: #0091E0;
+    padding: 0px 5px;
+    font-size: 24px;
+}
+
+.wiiseLeadGenModal .head .btnClose {
+    color: #c9d6dd;
+}
+
+.wiiseLeadGenModal .head .title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #142C46;
+}
+
+.wiiseLeadGenModal .styled-checkbox {
+    position: absolute;
+    opacity: 0;
+}
+
+.wiiseLeadGenModal .styled-checkbox+label {
+    position: relative;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    color: #142C46;
+    font-size: 14px;
+    margin-bottom: 2px;
+    line-height: 25px;
+}
+
+.wiiseLeadGenModal .styled-checkbox+label:before {
+    content: '';
+    margin-right: 10px;
+    display: inline-block;
+    vertical-align: text-top;
+    width: 25px;
+    height: 25px;
+    min-width: 20px;
+    background: #fff;
+}
+
+.wiiseLeadGenModal .styled-checkbox+label:before {
+    border: 1px solid #97A0A4;
+    border-radius: 5px;
+}
+
+.wiiseLeadGenModal .styled-checkbox:focus+label:before {
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
+}
+.wiiseLeadGenModal .styled-checkbox:checked + label{
+    color:#0091E0;
+}
+.wiiseLeadGenModal .styled-checkbox:checked + label:before {
+    background: #fff;
+    border: 1px solid #142C46;
+}
+
+.wiiseLeadGenModal .styled-checkbox:disabled+label {
+    color: #b8b8b8;
+    cursor: auto;
+}
+
+.wiiseLeadGenModal .styled-checkbox:disabled+label:before {
+    box-shadow: none;
+    background: #ddd;
+}
+
+.wiiseLeadGenModal .styled-checkbox:checked+label:after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 11px;
+    background: #0091E0;
+    width: 3px;
+    height: 3px;
+    box-shadow: 2px 0 0 #0091E0, 4px 0 0 #0091E0, 6px 0 0 #0091E0, 6px -2px 0 #0091E0, 6px -4px 0 #0091E0, 6px -6px 0 #0091E0, 6px -8px 0 #0091E0, 6px -10px 0 #0091E0, 6px -12px 0 #0091E0;
+    transform: rotate(45deg);
+}
+
+.wiiseLeadGenModal .styled-checkbox .unstyled {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+}
+
+.wiiseLeadGenModal .styled-checkbox li {
+    margin: 20px 0;
+}
+
+.wiiseLeadGenModal .color-cyan{
+    color:#0091E0;
+}
+
+.wiiseLeadGenModal form {
+    display: block;
+    padding: 15px 20px !important;
+    font-size: 14px;
+}
+
+.wiiseLeadGenModal .form-data .col-4{
+    padding-top:5px !important;
+    padding-bottom:5px !important;
+    line-height: 24px;
+    margin:0;
+    font-size: 14px;
+    font-weight: 400;
+}
+.wiiseLeadGenModal .form-data .col-8{
+    font-size:14px;
+    position: relative;
+    padding-left:30px;
+}
+.wiiseLeadGenModal .form-data .col-8 i{
+    display: inline-block;
+    height: 100%;
+    line-height: 24px;
+    position: absolute;
+    left: 10px;
+    top: 5px;
+}
+.wiiseLeadGenModal .form-data .col-8 span{
+    display: inline-block;
+    line-height: 24px;
+}
+
+.wiiseLeadGenModal #nextButton{
+    background: #E36304;
+    color:#fff;
+    font-size:18px;
+    font-weight: 600;
+    line-height: 24px;
+    border-radius: 10px;
+    padding:8px 20px;
+}
+
+.wiiseLeadGenModal .question {
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 24px;
+    margin: 20px 0 20px;
+}
+.wiiseLeadGenModal .question-detail{
+    color:##97A0A4;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+    margin-top:-10px;
+    margin-bottom:20px;
+}
+
+.wiiseLeadGenModal .choices1{
+}
+.wiiseLeadGenModal .choices1 ul {
+    /*background-color: #f5faff;*/
+    list-style: none;
+    padding: 0;
+    margin: -15px 0 0 0;
+}
+
+.wiiseLeadGenModal .choices1 ul li {
+    box-shadow: 0px 5px 20px 0px #75849B24;
+    margin: 20px 0;
+    padding: 30px 20px;
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    line-height: 24px;
+}
+
+.wiiseLeadGenModal .choices1 ul li span {
+    display: inline-block;
+    width: calc(100% - 30px);
+    font-size: 20px;
+}
+
+.wiiseLeadGenModal .choices1 ul li i {
+    position: absolute;
+    top: 30px;
+    right: 20px;
+    line-height: 24px;
+    font-size: 30px;
+
+}
+
+.wiiseLeadGenModal .choices2 {}
+
+.wiiseLeadGenModal .choices2 ul {
+    /*background-color: #f5faff;*/
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.wiiseLeadGenModal .choices2 ul li {
+    padding: 10px 20px;
+    position: relative;
+    cursor: pointer;
+    line-height: 26px;
+    font-size:16px;
+    border-bottom: 1px solid #efefef;
+    background: #f5faff;
+    color: #142C46;
+}
+
+.wiiseLeadGenModal .choices2 ul li .styled-checkbox+label {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+}
+
+.wiiseLeadGenModal .choices2 ul li .styled-checkbox+label+.txt {
+    max-width: calc(100% - 50px);
+}
+
+.wiiseLeadGenModal .choices2 ul li .styled-checkbox:checked+label:after {
+    top: 15px;
+}
+
+.wiiseLeadGenModal .choices2 ul li .styled-checkbox:checked+label+.txt {
+    color: #0091E0
+}
+
+.wiiseLeadGenModal #wiiseLeadGenBody{
+    min-height:700px;
+}
+
+
+@media (max-width: 720px) {
+    .wiiseLeadGenModal .modal-content{
+        min-width:unset;
+    }
+}
