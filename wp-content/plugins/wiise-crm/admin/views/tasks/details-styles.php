@@ -735,6 +735,12 @@
         #product_quotes_box .table tr td:last-child, #product_quotes_box .table tr th:last-child{
             padding-right:15px;
         }
+        #wall_action{
+            position: absolute;
+            bottom: 0;
+            width: calc(100% - 30px);
+            left: 15px;            
+        }
 
         @media screen and (max-width: 1490px) {
             .task_detail_wrap .card-title{

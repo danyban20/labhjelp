@@ -166,10 +166,12 @@ if(!class_exists('wiiseCRM')){
 				if($admin_file == 'account') 		$admin_file = 'admins/account';
 
 				if($admin_file == 'reload_inbox'){
+					$has_new_inbox = 0;
 					if(!wcrm_is_localhost()){
-						wcrm_read_emails_cron(100,0);
+						$has_new_inbox = wcrm_read_emails_cron(100,0);
 					}
 					ob_get_clean();
+					ob_start();
 					$file = $this->views_path."dashboard/inbox-ajax-content.php";
 					if(!file_exists($file)){
 						echo 'not found';
@@ -177,6 +179,11 @@ if(!class_exists('wiiseCRM')){
 					}else{
 						include($file);
 					}
+					$content = ob_get_clean();
+
+					$data =  ['has_new' => $has_new_inbox, 'html' =>$content];
+					header("Content-type:application/json");
+					echo json_encode($data);
 					die();
 				}else{
 

@@ -328,18 +328,20 @@ $head_codes = ob_get_clean();
 
         
 
-        load_inbox = function (){
+        load_inbox = function (force = 0){
             $.get('<?php echo wcrm_admin_url('reload_inbox').'?read_status='.GET_Request('read_status').'&srch='.GET_Request('srch').'&page=' ?>'+ inboxPageNum,function(data){ 
-                $('#formInbox').html(data); 
-                init_inbox();
-                initAddTaskFromInbox();
-                $('#modal_boxes .modal').appendTo('body');
+                if(data.has_new == 1 || force == 1){
+                    $('#formInbox').html(data.html); 
+                    init_inbox();
+                    initAddTaskFromInbox();
+                    $('#modal_boxes .modal').appendTo('body');
+                }
             });
         }
         $(document).ready(function (){
 
             init_inbox();
-            load_inbox();
+            load_inbox(1);
             setInterval(function (){
                 load_inbox();
             },30000);

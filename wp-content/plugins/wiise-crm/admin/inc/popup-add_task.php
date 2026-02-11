@@ -247,7 +247,17 @@ $logged_user_id = get_current_user_id();
             $addTaskModal.find('.task_type').hide();
             $addTaskModal.find('.'+task_type).show();
 
-            $addTaskModal.find('.holiday').find('input[name="subject"]').val('Hjemmekontor');
+            if(task_type == 'holiday'){
+                $addTaskModal.find('.holiday').find('input[name="subject"]').val('Hjemmekontor');
+                $addTaskModal.find('#addTaskModalLabel').html('Add Availability to Calender');
+                $addTaskModal.find('.btnSaveTask').html('Add Plan');
+
+            }else{
+                $addTaskModal.find('#addTaskModalLabel').html('Add Single Service Task');
+                $addTaskModal.find('.btnSaveTask').html('Create Task');
+
+            }
+
         });
 
         $addTaskModal.find('input[name="is_recurring"]').click(function (){

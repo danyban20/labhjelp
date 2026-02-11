@@ -161,7 +161,7 @@
 			</div>
 			<div class="task_type holiday" style="display:none">
             	<div class="row">
-                    <div class="col-8"><h3 class="mb-4">HomeOffice/Holidays Task</h3></div>
+                    <div class="col-8"><h3 class="mb-4">Add Availability</h3></div>
                     <div class="col-4 text-right"><a href="#" class="btnBack" ><i class="fa fa-angle-left"></i> Back</a></div>
                 </div>
 				<form method="post">
@@ -190,7 +190,7 @@
 						</div>
 		            	<div class="col-md-6">
 		                    <div class="form-group">
-		                        <label>HomeOffice Type</label>
+		                        <label>Availability Type</label>
 		                        <select name="service_type_id" class="form-control form-control-sm" required >
 		                            <option value="">Select One</option>
 		                            <?php 

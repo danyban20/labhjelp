@@ -82,7 +82,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
             $data['title_3']    = 'Task created';
         }
 
-        $teaser             = '<b>Subject:</b><br>'.gArrayItem($task,'subject');
+        $teaser             = '<b>Subject:</b> '.gArrayItem($task,'subject');
         $details_html       =  '<p>'.$data['title'].'</p>';
         $details_html       .= '<p><b>Subject:</b><br>'.gArrayItem($task,'subject').'</p>';
         $details_html       .= '<p><b>Message:</b><br>'.nl2br(gArrayItem($task,'description')).'</p>';
@@ -338,7 +338,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
             }
 
             $details_html  .= '<b>Report File:</b><br><a href="'.$report_file.'" target="_blank" >'.$icon.'</a>';
-            $teaser        = '<b>Report File:</b><a href="'.$report_file.'" target="_blank" >'.$icon.'</a>';
+            $teaser        = '<b>Report File:</b> <a href="'.$report_file.'" target="_blank" >'.$icon.'</a>';
         }
 
         $teaser             .= wcrm_get_task_teaser_text($comments);
@@ -482,7 +482,7 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $date_resolved      = gArrayItem($details,'date_resolved');
         $comments           = gArrayItem($details,'comments');
 
-        $teaser       .= '<b>Date Completed:</b><br>'.wcrm_date_format($date_resolved);
+        $teaser       .= '<b>Date Completed:</b> '.wcrm_date_format($date_resolved);
         $details_html       .= '<b>Date Completed:</b><br>'.wcrm_date_format($date_resolved);
 
         $teaser             .= wcrm_get_task_teaser_text($comments);
@@ -1865,7 +1865,7 @@ if(!function_exists('wcrm_save_task_meta')){
 if(!function_exists('wcrm_get_task_teaser_text')){
     function wcrm_get_task_teaser_text($text = ''){
         $teaser = wcrm_clean_text_for_teaser($text);
-        if(trim($teaser) != '') $teaser = '<div class="teaser_txt"><b>Comments:</b><br>'.$teaser.'</div>';
+        if(trim($teaser) != '') $teaser = '<div class="teaser_txt"><b>Comments:</b> '.$teaser.'</div>';
 
         return $teaser;
     }
@@ -2019,6 +2019,9 @@ function wcrm_get_task_display_date_from_start_end($task_start = '', $task_end =
 }
 
 function wcrm_read_emails_cron($limit = 100,$last_cron = null){
+
+        $has_new_inbox = 0;
+
         ob_start();
         global $wpdb;
 
@@ -2152,6 +2155,7 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                         echo 'subject='.$subject.'<br>';
                         echo 'existed<br>';
                     }else{
+                        $has_new_inbox = 1;
                         $flattenedParts = wcrm_flattenParts($structure->parts);
 
                         $header = imap_fetchheader($inbox,$email_number);
@@ -2511,6 +2515,8 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
             echo $result;
             die();
         }
+
+        return $has_new_inbox;
 
     }
 

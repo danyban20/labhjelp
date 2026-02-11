@@ -48,7 +48,7 @@
 						                    </div>
 			            					<div class="col-6">
 			            						<div class="task_end_wrap">
-						                        	<label>ENd Time</label>
+						                        	<label>End Time</label>
 							                        <div class="timepicker2 ">
 							                        	<img src="<?php echo wcrm_icon('clock-2.svg') ?>" >
 							                        	<select name="end_time_hr" class="form-control form-control-sm" >

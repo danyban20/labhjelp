@@ -1266,7 +1266,7 @@ class wcrmTasks{
 						$activity_data['action'] 		= 'updated_schedule_date';	
 						$activity_data['details'] 		= wcrm_jsonEncode($details);	
 
-
+ 
 						if($old_start->format('Y-m-d') == $new_start->format('Y-m-d') && $old_start->format('H:i') != $new_start->format('H:i')){
 							$activity_data['action'] 		= 'updated_schedule_time';	
 						}
@@ -1336,23 +1336,30 @@ class wcrmTasks{
 
 			// SERVICE TYPE
 
-			$service_type  = ($task_type == 'recurring') ? wcrm_get_task_meta(['task_date' => $task_date,'task_id' => $task['ID']],'service_type') : gArrayItem($task,'service_type');
-			if($service_type == '') $service_type = gArrayItem($task,'service_type');
-			if($service_type != POST_Request('service_type') && POST_Request('service_type') != ''){
+			$service_type_id  = ($task_type == 'recurring') ? wcrm_get_task_meta(['task_date' => $task_date,'task_id' => $task['ID']],'service_type_id') : gArrayItem($task,'service_type');
+			if($service_type_id == '') $service_type_id = gArrayItem($task,'service_type_id');
+
+
+			if($service_type_id != POST_Request('service_type_id') && POST_Request('service_type_id') != ''){
 				$has_changed = true;
+
+				$old_service_type = get_post($service_type_id);
+				$old_service_type_name = $old_service_type->post_title;
+				$new_service_type = get_post(POST_Request('service_type_id'));
+				$new_service_type_name = $new_service_type->post_title;
 
 				if($task_type == 'recurring'){
 					wcrm_save_task_meta(['task_id' => $task_id, 'task_date' => $task_date, 'meta_key' => 'service_type', 'meta_value' => POST_Request('service_type') ]);
 					$wpdb->update('wcrm_tasks',['dateupdated' => date('Y-m-d H:i:s')],['ID' => $task_id]);	
 				}else{
-					$wpdb->update('wcrm_tasks',['service_type' => POST_Request('service_type'), 'dateupdated' => date('Y-m-d H:i:s')],['ID' => $task_id]);
+					$wpdb->update('wcrm_tasks',['service_type_id' => POST_Request('service_type_id'), 'dateupdated' => date('Y-m-d H:i:s')],['ID' => $task_id]);
 				}
 
 
 				$details = [];
 				$details['entries'] 			= [['date' => date('Y-m-d H:i:s'), 
-													'old' => $service_type, 
-													'new' => POST_Request('service_type'),
+													'old' => $old_service_type_name, 
+													'new' => $new_service_type_name,
 													'updated_by' => $logged_user_id, 
 													'comments' => POST_Request('comments')
 												  ]];
@@ -1365,7 +1372,8 @@ class wcrmTasks{
 
 				$this->save_task_activity($activity_data);
 
-				$success_msg .= '<div>Service type updated from "'.gArrayItem($task,'service_type').'" to "'.POST_Request('service_type').'"</div>';
+
+				$success_msg .= '<div>Service type updated from "'.$old_service_type_name.'" to "'.$new_service_type_name.'"</div>';
 
 			}
 

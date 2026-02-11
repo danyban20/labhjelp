@@ -244,7 +244,9 @@
 
 
                             ?>
+                            <hr>
                             <div class="form-group">
+                                <h5>Schedule Date</h5>
                                 <div class="row">
                                     <div class="col-md-4">
                                         <label>Start Date</label>
@@ -286,8 +288,6 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="form-group">
                                 <div class="row">
                                     <div class="col-md-4">
                                         <label>End Date</label>
@@ -329,8 +329,6 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="form-group">
                                 <div class="row">
                                     <div class="col-md-4">
                                         <label>All Day </label>
@@ -340,6 +338,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <hr>
                             <?php 
                         }
                         ?>

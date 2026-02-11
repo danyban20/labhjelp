@@ -520,6 +520,8 @@
                 $addTaskModal.find('.show').hide();
                 $addTaskModal.find('input[name="start_date"]').val(start);
                 $addTaskModal.find('input[name="end_date"]').val(end);
+                $addTaskModal.find('#addTaskModalLabel').html('Add Single Service Task');
+                $addTaskModal.find('.btnSaveTask').html('Create Task');
                 showHideTimeFields();
                 $addTaskModal.modal('show');
                 isSelecting = false;
@@ -531,6 +533,8 @@
                 $addTaskModal.find('.task_type').hide();
                 $addTaskModal.find('.holiday').show(); 
                 $addTaskModal.find('.show').hide();
+                $addTaskModal.find('#addTaskModalLabel').html('Add Availability to Calender');
+                $addTaskModal.find('.btnSaveTask').html('Add Plan');
                 $addTaskModal.find('input[name="start_date"]').val(start);
                 $addTaskModal.find('input[name="end_date"]').val(end);
                 showHideTimeFields();

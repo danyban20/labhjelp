@@ -52,10 +52,10 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
     echo '<div class="alert alert-danger">You don\'t have access to this page</div>';
 }else{
 
-    $icon_bg_color = get_user_meta($iser_id,'wcrm_icon_bg_color',true);
+    $icon_bg_color = get_user_meta($user_id,'wcrm_icon_bg_color',true);
     if($icon_bg_color == '') $icon_bg_color = '#ff0000';
 
-    $icon_text_color = get_user_meta($iser_id,'icon_text_color',true);
+    $icon_text_color = get_user_meta($user_id,'icon_text_color',true);
     if($icon_text_color == '') $icon_text_color = '#ffF';
 
     ?>
@@ -308,7 +308,7 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
     </div>
 
     <div class="mt-4">
-        <button class="btn btn-primary" id="btnSaveCustomer" >Submit</button>
+        <button class="btn btn-primary <?php echo ($user_id > 0) ? 'btn-ready' : '' ?>" id="btnSaveCustomer" >Submit</button>
     </div>
 </form>
 
@@ -339,6 +339,14 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
     cursor: pointer;
 }
 
+.btn-ready{
+    background-color: #142D46 !important;
+}
+#btnSaveCustomer{
+    position:fixed;
+    left:260px;
+    bottom:10px;
+}
 
 </style>
 <?php $head_codes .= ob_get_clean(); ?>
@@ -478,6 +486,14 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
                 $('#searchCompany').show();
             }
         });
+        setTimeout(function (){
+            $('#formCustomer').on('input change', ':input', function () {
+                // this = the field that changed
+                console.log('Changed field:', this.name, $(this).val());
+
+                // example: mark form as dirty
+                $('#formCustomer').find('.btn-ready').removeClass('btn-ready');
+            }); }, 1000);
         $('#formCustomer').submit(function (e){  
             $('#wcrmUserModal').find('.modal-title').html('Saving...')
             $('#wcrmUserModal').find('.modal-body').html('saving customer...<img src="<?php echo wcrm_plugins_url() ?>admin/images/ajax-loader.gif" >');
