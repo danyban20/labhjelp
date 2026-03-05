@@ -25,12 +25,16 @@
 						</a>
 					</dic>
 					<dic class="col-4 text-center">
-						<a href="#" class="btnSetTaskType" data-task_type="add_inspection">
-							<img src="<?php echo wcrm_icon('create-task-add_inspection.png') ?>" ><br>Add inspection Service
+						<a href="#" class="btnSetTaskType" data-task_type="service_agreement">
+							<img src="<?php echo wcrm_icon('create-task-add_inspection.png') ?>" ><br>Service Agreement
 						</a>
 					</dic>
 				</div>
 			</div>
+			<?php 
+			$allow_multiple_dates = true;
+			?>
+
 			<div class="task_type single" style="display:none">
             	<div class="row">
                     <div class="col-8"><h3 class="mb-4">Single Service Task</h3></div>
@@ -368,6 +372,105 @@
 						<a href="#" class="btnCloseTaskForm" >Cancel</a>
 						<button type="submit" class="btn btn-sm btn-primary btnSaveTask">Create Task</button>
 					</div>
+				</form>
+			</div>
+			<div class="task_type service_agreement" style="display:none">
+            	<div class="row">
+                    <div class="col-8"><h3 class="mb-4">Single Service Task</h3></div>
+                    <div class="col-4 text-right"><a href="#" class="btnBack" ><i class="fa fa-angle-left"></i> Back</a></div>
+                </div>
+				
+				<form method="post" id="formAddSingleTask">
+				    <input type="hidden" name="wcrm_action" value="save_task">
+				    <input type="hidden" name="task_id" value="0" >
+				    <input type="hidden" name="service_id" value="0" >
+				    <input type="hidden" name="user_id" value="" >
+				    <input type="hidden" name="company_id" value="" >
+				    <input type="hidden" name="task_type" value="service_agreement">
+				    <input type="hidden" name="created_from" value="">
+				    <input type="hidden" name="return_url" value="<?php echo curPageURL() ?>">
+                    <div class="form-group">
+	                    <label>Search to Add Customer/Company</label>
+                        <div class="field-with-icon">
+                        	<img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/mail-2.svg" >
+                        	<input type="text" name="search_SE" value="" placeholder="Email, Company Name" class="form-control form-control-sm txtsearch_SE"  autocomplete="new-password" >
+                        </div>
+                    </div>
+		            <div class="row">
+		                <div class="col-md-4">
+		                    <div class="form-group">
+		                        <label>Customer Email</label>
+		                        <input type="text" name="customer_email" value="" class="form-control form-control-sm"   >
+		                        <div></div>
+		                    </div>
+		                </div>
+		                <div class="col-md-4">
+		                    <div class="form-group">
+		                        <label class="d-block">Company Contact Name</label>
+		                        <input type="text" name="customer_name" value="" class="form-control form-control-sm d-inline"    >
+		                    </div>
+		                </div>
+		                <div class="col-md-4">
+		                    <div class="form-group">
+		                        <label>Company Name</label>
+		                        <input type="text" name="company_name" value="" class="form-control form-control-sm"   >
+		                    </div>
+		                </div>
+		            </div>
+		            <div id="reply_to_fields">
+		            	<div class="form-group">
+		            		<label>To:</label>
+							<div class="email-tags-wrapper form-control" id="toEmailTagsWrapper" data-type="to">
+							    <input type="text" class="email-tags-input" placeholder="Add Email" autocomplete="off" style="border: none; outline: none;"/>
+							</div>
+		            		<input type="hidden" class="form-control form-control-sm email-tags-hidden" name="reply_to" id="reply_to_emails" value="">
+		            	</div>
+		            	<div class="form-group">
+		            		<label>CC:</label>
+							<div class="email-tags-wrapper form-control" id="ccEmailTagsWrapper" data-type="cc">
+							    <input type="text" class="email-tags-input" placeholder="Add Email" autocomplete="off" style="border: none; outline: none;"/>
+							</div>
+		            		<input type="hidden" class="form-control form-control-sm email-tags-hidden" name="cc_emails" id="cc_emails" value="">
+		            	</div>
+		            </div>
+		            <div class="row">
+		            	<div class="col-md-6">
+							<div class="form-group">
+								<label>Subject</label>
+								<input type="text" name="subject" class="form-control form-control-sm" value="" required>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div id="SE_DateFields" >
+								<?php 
+								include('dates-fields.php');
+								?>
+							</div>
+							<div class="text-center"><button type="button"  class="btr btn-sm btn-primary btnAddDate_SE"><i class="fa fa-plus"></i> Add Date</button></div>
+		                </div>
+					</div>
+					<div class="row">
+						<div class="col-md-6">
+							<?php include('admins-field.php');?>
+		                </div>
+		            </div>
+		            <div class="form-group">
+		                <label>Add/edit task description</label>
+		                <textarea name="comment" class="add_singletask_comment form-control form-control-sm " style="min-height: 100px;"></textarea>
+		            </div>
+		            <div class="form-group">
+		                <label>Tasks</label>
+	                    <div class="todo_tasks">
+	                    </div>
+	                    <div class="mb-4"><a href="#" class="btnAddTodo btn-plain-orange">&plus;  Add Checklist</a></div>
+	                </div>
+
+	            	<hr>
+		            <div class="text-right">
+						<a href="#" class="btnCloseTaskForm" >Cancel</a>
+						<button type="submit" class="btn btn-sm btn-primary btnSaveTask"> Create Task</button>
+					</div>
+
 				</form>
 			</div>
 			<div class="task_type send_email_wrap" style="display:none">

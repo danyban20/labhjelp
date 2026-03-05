@@ -670,13 +670,11 @@ if(count($product_quotes) > 0){
     .service_detail_wrap{
         margin-left:-10px;
         width:calc(100vw - 300px);
-        overflow: hidden;
         margin-bottom: 100px;
     }
     .service_detail_wrap > div{
         display:inline-block;
         vertical-align: top;
-        overflow-x: hidden;
         position: relative;
     }
     .service_detail_wrap > div > div{

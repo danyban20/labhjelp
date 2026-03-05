@@ -10,11 +10,14 @@ $pgnum = (GET_Request('page'))? GET_Request('page'): 1;
 $per_page = 30;
 $filter = ['per_page' => $per_page, 'pgnum' => $pgnum , 'return_total' => 1, 'wcrm_user_level' => ['admin','manager','premium','developer']];
 
+if(GET_Request('srch')) $filter['srch'] = GET_Request('srch');
 
 
 $data           = $this->users_class->get_users($filter);
 $customers      = gArrayItem($data,'users');
 $total_users    = gArrayItem($data,'total_users');
+
+
 
 // GET COMPANIES FROM USERS RESULT
 $company_ids = [];
@@ -102,7 +105,7 @@ $is_admin_list = true;
                                 <td>
                                     <?php 
                                     if($num_tasks > 0){
-                                        echo '<a href="'.wcrm_admin_url('tasks').'?user_id='.$admin_id.'" target="_blank">'.$num_tasks.'</a>';     
+                                        echo '<a href="'.wcrm_admin_url('tasks').'?admin_id='.$admin_id.'" target="_blank">'.$num_tasks.'</a>';     
                                     }else{
                                         echo '&nbsp;';
                                     }

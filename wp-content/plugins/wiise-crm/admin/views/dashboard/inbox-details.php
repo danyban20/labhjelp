@@ -20,6 +20,8 @@ $finalSubject .= $part->text;
 }                           
 $message->post_title = $finalSubject;
 update_post_meta($message_id,'read_status','read');
+$to_list = get_post_meta($message_id,'to_list',true);
+if(!is_array($to_list)) $to_list = [];
 
 ob_start();
 ?>
@@ -139,9 +141,19 @@ $head_codes = ob_get_clean();
 
     <div class="notification-bar"></div>
     <hr>
-    <div class="form-group">
-        <label>Date</label>
-        <div class="form-control form-control-sm"><?php echo $message->post_date; ?></div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>Receiver</label>
+                <div class="form-control form-control-sm"><?php echo implode(", ",$to_list); ?></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>Date</label>
+                <div class="form-control form-control-sm"><?php echo $message->post_date; ?></div>
+            </div>
+        </div>
     </div>
     <div class="form-group">
         <label>Sender</label>

@@ -302,7 +302,7 @@ $head_codes = ob_get_clean();
                 inboxPageNum = params.get("page");
                 href = '<?php echo wcrm_admin_url('reload_inbox').'?read_status='.GET_Request('read_status').'&srch='.GET_Request('srch').'&page=' ?>'+inboxPageNum;
                 $.get(href, function(data){
-                    $('#formInbox').html(data); 
+                    $('#formInbox').html(data.html); 
                     init_inbox();
                     initAddTaskFromInbox();
                     $('#modal_boxes > div').appendTo('body');
@@ -342,9 +342,6 @@ $head_codes = ob_get_clean();
 
             init_inbox();
             load_inbox(1);
-            setInterval(function (){
-                load_inbox();
-            },30000);
 
         });
     </script>

@@ -19,6 +19,7 @@ $filter             = ['per_page' => 30, 'pgnum' => $pgnum, 'return_total' => 1]
 if(GET_Request('admin_id')) $filter['admin_id'] = GET_Request('admin_id');
 if(GET_Request('user_id'))  $filter['user_id'] = GET_Request('user_id');
 if(GET_Request('filter'))   $filter['filter'] = GET_Request('filter');
+if(GET_Request('company_id'))  $filter['company_id'] = GET_Request('company_id');
 
 //$filter['holidays_only'] = intval(GET_Request('filter'))
 
@@ -149,6 +150,59 @@ ob_start();
     .flag-normal{
         color:#999;
     }
+    .f-action-bar{
+
+    }
+
+    .action_toolbar_wrap {
+        position: fixed;
+        left: 50%;
+        bottom: 10px;
+        transform: translateX(-50%); /* center horizontally */
+        z-index: 99;
+    }
+    .action_toolbar{
+        background-color: #027BFF;
+        color:#fff;
+
+        transform: translateX(-50%);
+        z-index: 999; /* optional */         
+        border-radius: 10px;
+        padding: 10px 30px;
+        border:1px solid #ccc;
+
+        transform: translateY(120%);
+        transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .action_toolbar.show {
+        transform: translateY(0);
+    }
+    .action_toolbar .btn{
+        font-size: 12px;
+        color:#fff !important;
+        background-color: transparent !important;
+        border-color: transparent !important;
+    }
+    .action_toolbar .btnCreateTask.active{
+        border:1px solid #fff !important;
+    }
+    .action_toolbar .btn:hover{
+        border:1px solid #fff !important;
+    }
+    .action_toolbar .btnCreateTask.active,.action_toolbar .btnCreateTask:hover{
+        color:#000 !important;
+        border:1px solid #000 !important;
+    }
+    .action_toolbar .clear{
+        display: inline-block;
+        width: 1px;
+        height: 26px;
+        background: #ccc;
+        vertical-align: middle;
+    }    
+    .action_toolbar .btn-primary{
+        background-color: #142D46 !important;
+    }
 </style>
 <?php 
 $head_codes = ob_get_clean();
@@ -262,43 +316,53 @@ $head_codes = ob_get_clean();
                     ?>
                 </tbody>
             </table>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class=" mt-2">
-                        <div class="">
-                            <div class="">
-                                <span class="d-inline">with Selected:</span>
-                                <select name="wcrm_action" class="form-control form-control-sm d-inline w-auto">
-                                    <option value="">select action</option>
-                                    <?php if(GET_Request('filter') == 'deleted'){  ?>
-                                        <option value="force_delete_selected_task">Permanently Delete Selected</option>
-                                    <?php }else{ ?>
-                                        <option value="delete_selected_task">Delete Selected</option>
-                                        <?php 
-                                    } ?>
-                                    <option value="mark_tasks_unread">Mark Tasks Unread</option>
-                                    <option value="set_critical_priority">Set to Critical Priority</option>
-                                    <option value="set_medium_priority">Set to Medium Priority</option>
-                                    <option value="set_normal_priority">Set to Normal Priority</option>
-                                    <option value="mark_tasks_read">Mark Tasks as Read</option>
-                                    <option value="mark_tasks_need_action">Mark Tasks as Need Action</option>
-                                    <option value="complete_tasks">Complete Tasks</option>
-                                    <option value="change_tasks_assignee">Change Assignee</option>
-                                </select>
-                                <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitFormTask">Submit</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="pagination">
-                        <?php echo renderPagination($total_tasks,$per_page,$pgnum); ?>
-                    </div>
-                </div>
+            <div class="pagination">
+                <?php echo renderPagination($total_tasks,$per_page,$pgnum); ?>
             </div>
             <div id="new_admin_ids_Wrap" style="display:none"></div>
         </div>
-    </form>
+        <div class="action_toolbar_wrap">
+            <div class="action_toolbar">
+                <span class="d-inline">with Selected:</span>
+                <select name="wcrm_action" class="form-control form-control-sm d-inline w-auto">
+                    <option value="">select action</option>
+                    <?php if(GET_Request('filter') == 'deleted'){  ?>
+                        <option value="force_delete_selected_task">Permanently Delete Selected</option>
+                    <?php }else{ ?>
+                        <option value="delete_selected_task">Delete Selected</option>
+                        <?php 
+                    } ?>
+                    <option value="mark_tasks_unread">Mark Tasks Unread</option>
+                    <option value="set_critical_priority">Set to Critical Priority</option>
+                    <option value="set_medium_priority">Set to Medium Priority</option>
+                    <option value="set_normal_priority">Set to Normal Priority</option>
+                    <option value="mark_tasks_read">Mark Tasks as Read</option>
+                    <option value="mark_tasks_need_action">Mark Tasks as Need Action</option>
+                    <option value="complete_tasks">Complete Tasks</option>
+                    <option value="change_tasks_assignee">Change Assignee</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitFormTask">Submit</button>
+            </div>
+        </div>    </form>
+
+    <?php 
+    if(GET_Request('admin_id') == get_current_user_id()){
+        ?>
+        <div class="mt-3">
+            <h5>Syc Your Tasks to your iphone's calendar</h5>
+            <p>Follow the instructions below:</p>
+            <ol class="pl-4">
+                <li>Open the Calendar app.</li>
+                <li>Tap the "Calendars" button at the bottom of the screen.</li>
+                <li>Tap "Add Calendar".</li>
+                <li>Tap "Add Subscription Calendar" .</li>
+                <li>Paste the this URL "<em> <?php echo wcrm_admin_url().'?wcrm_action=tasks_to_calendar_feed&token='.get_current_user_id() ?> </em>" and tap "Subscribe".</li>
+                <li>If you see a "Location" option, choose "iCloud" to sync it to your other Apple devices </li>
+            </ol>
+        </div>
+        <?php 
+    } 
+    ?>
 
 <?php 
 ob_start(); 
@@ -444,6 +508,15 @@ ob_start();
         var yes_action2;
        $(document).ready(function (){
 
+            $('#formTasks').find('input[name="task_id[]"]').click(function (){
+                if($('#formTasks').find('input[name="task_id[]"]:checked').length > 0){
+                    $('.action_toolbar').addClass('show');
+                }else{
+                    $('.action_toolbar').removeClass('show');
+
+                }
+            });
+
             $('#btnSubmitFormTask').on('click',function(e){
                 if($('input[name="task_id[]"]:checked').length > 0){
                     action =  $('#formTasks').find('select[name="wcrm_action"]').val();
@@ -479,6 +552,14 @@ ob_start();
                             $('#formTasks').modal('hide');
                         }
                         wcrmConfirm('<p>Set Selected Items as Medium Priority?</p>','Confirm Action',yes_action,no_action);
+                    }else if(action == 'export_to_device_calendar'){
+                        yes_action  = function(){
+                            $('#formTasks').submit();
+                        }
+                        no_action = function(){
+                            $('#formTasks').modal('hide');
+                        }
+                        wcrmConfirm('<p>This will downlaod the selected task(s) so it can be imported to device calendar. Continue?</p>','Confirm Action',yes_action,no_action);
                     }else if(action == 'set_normal_priority'){
                         yes_action  = function(){
                             $('#formTasks').submit();

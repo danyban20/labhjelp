@@ -982,6 +982,7 @@ function wcrm_assign_inbox_data($data){
         $inbox['dateupdated'] = gArrayItem($data,'post_modified');
         $inbox['task_priority'] = gArrayItem($data,'menu_order');
         $inbox['status'] = gArrayItem($data,'post_status');
+        $post_parent = gArrayItem($data,'post_parent');
     }else{
         $inbox = [
             'ID'            => $data->ID,
@@ -993,29 +994,32 @@ function wcrm_assign_inbox_data($data){
             'task_priority' => $data->menu_order,
             'status'        => $data->post_status,
         ];
+        $post_parent = $data->post_parent;
     }
 
     //echo print_r_pre($inbox);
+    if($post_parent == 0){
 
-    $custom_fields = $wpdb->get_results("SELECT * FROM $wpdb->postmeta WHERE post_id = ".gArrayItem($inbox,'ID'), ARRAY_A);
+        $custom_fields = $wpdb->get_results("SELECT * FROM $wpdb->postmeta WHERE post_id = ".gArrayItem($inbox,'ID'), ARRAY_A);
 
-    if(is_array($custom_fields) && count($custom_fields) > 0){
-        foreach($custom_fields as $custom_field){
-            $index = $custom_field['meta_key'];
-            $value = $custom_field['meta_value'];
-            if(!array_key_exists($index, $inbox)){
-                $inbox[$index] = (is_array($value)) ? gArrayItem($value,0) : $value;
+        if(is_array($custom_fields) && count($custom_fields) > 0){
+            foreach($custom_fields as $custom_field){
+                $index = $custom_field['meta_key'];
+                $value = $custom_field['meta_value'];
+                if(!array_key_exists($index, $inbox)){
+                    $inbox[$index] = (is_array($value)) ? gArrayItem($value,0) : $value;
+                }
             }
         }
-    }
 
-    $subject = $inbox['subject'];
-    $decoded = imap_mime_header_decode($subject);
-    $finalSubject = '';
-    foreach ($decoded as $part) {
-        $finalSubject .= $part->text;
-    }                           
-    $inbox['subject'] = $finalSubject;
+        $subject = $inbox['subject'];
+        $decoded = imap_mime_header_decode($subject);
+        $finalSubject = '';
+        foreach ($decoded as $part) {
+            $finalSubject .= $part->text;
+        }                           
+        $inbox['subject'] = $finalSubject;
+    }
    
 
     return $inbox;
@@ -2344,6 +2348,7 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
 
                         $task = [];
                         
+                        $inbox_status = '';
 
                         if($task_num != '' ){
                             echo 'task_num= '.$task_num.'<br>';
@@ -2356,20 +2361,22 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                                     $customer_id = $customer->ID;
                                     $tasks = $wpdb->get_results("SELECT * FROM wcrm_tasks WHERE user_id = ".$customer_id." AND status != 'completed' AND datereceived >= '".date("Y-m-d H:i:s",strtotime("-14 Days"))."' ORDER BY dateupdated DESC LIMIT 1 ",ARRAY_A);
                                     echo print_r_pre($tasks);
-                                    if(count($tasks) > 1){ // IF MORE THAN 1 ACTIVE TASK
+                                    if(count($tasks) > 0){ // IF MORE THAN 1 ACTIVE TASK
+                                        $temp_task = [];
+                                        $prev_score = 0;
                                         foreach($tasks as $t){
                                             $subject_score = wcrm_subject_similarity_score(
                                                     $subject,
                                                     $t['subject']
                                                 );      
                                             if($subject_score > 60){
-                                                $task = $tasks_class->get_task($t['ID']);
-
+                                                if($prev_scode < $subject_scode){
+                                                    $prev_score = $subject_score;
+                                                    $temp_task = $tasks_class->get_task($t['ID']);
+                                                    $task = $temp_task;
+                                                }
                                             }                                      
                                         }
-                                    }elseif(count($tasks)  == 1){
-                                        $task1 = $tasks[0];
-                                        $task = $tasks_class->get_task($task1['ID']);
                                     }
                                 }
                             }
@@ -2408,6 +2415,33 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                             $added_to_task = 0;
                         }
 
+                        // GET ALL INBOX FROM THE SAME SENDER AND CHECK IF ANY HAVE SIMILAR SUBJECT
+
+                        $post_parent = 0; 
+                        $args = [
+                            'post_type'      => WCRM_INBOX_POST_TYPE, // change if custom post type
+                            'post_status'    => 'any',
+                            'posts_per_page' => 100, // safety limit
+                            'meta_query'     => [
+                                [
+                                    'key'     => 'sender_email',
+                                    'value'   => $sender_email,
+                                    'compare' => '=',
+                                ],
+                            ],
+                        ];
+
+                        $query = new WP_Query($args);
+                        if ($query->have_posts()) {
+                            while ($query->have_posts()) { 
+                                $query->the_post();
+
+                                $title = get_the_title();
+                                $score = wcrm_subject_similarity_score($subject, $title);
+
+                                if($score > 60) $post_parent = get_the_ID();
+                            }
+                        }
 
                         if($add_inbox){
 
@@ -2421,7 +2455,8 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                                 'post_type'     => WCRM_INBOX_POST_TYPE,
                                 'post_title'    => wcrm_clean_email_content($subject),
                                 'post_content'  => wcrm_clean_email_content($message),
-                                'post_status'   => 'pending', // 'draft', 'pending', or 'private' are also options
+                                'post_parent'   => $post_parent,
+                                'post_status'   => $inbox_status, // 'draft', 'pending', or 'private' are also options
                                 'post_date'     => $emailDate,     // <- set received date
                                 //'post_date_gmt'   => get_gmt_from_date($emailDate), 
                             );
@@ -2430,7 +2465,7 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
 
                             if (!is_wp_error($inbox_id)) {
 
-                                echo 'inbox_id='.$inbox_id."<br>";
+                                echo 'inbox_id='.$inbox_id."<br>"; 
 
                                 update_post_meta($inbox_id,'sender_email',$sender_email);
                                 if(count($toList) > 0) update_post_meta($inbox_id,'to_list',$toList);

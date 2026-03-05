@@ -1,8 +1,6 @@
 <?php
 global $wpdb;
 
-$pg_title   = 'Email Contacts';
-$meta_title = wrcm_get_app_admin_name().' | '.$pg_title;
 $pgnum = (GET_Request('page'))? GET_Request('page'): 1;
 
 $per_page = 100;
@@ -13,6 +11,8 @@ if(GET_Request('srch') != '') $filter['srch'] = GET_Request('srch');
 $data = $this->utility_class->get_email_contacts($filter);
 $rows = gArrayItem($data,'rows');
 $total_rows = gArrayItem($data,'total_rows');
+$pg_title   = 'Email Contacts ('.$total_rows.')';
+$meta_title = wrcm_get_app_admin_name().' | '.$pg_title;
 //echo print_r_pre($rows);
 ?>
 
@@ -23,7 +23,7 @@ $total_rows = gArrayItem($data,'total_rows');
     <hr>
     <form method="get">
         <div class="form-group">
-             <input type="text" name="srch" value="<?php echo GET_Request('srch') ?>" placeholder="Search inbox" class="form-control form-control-sm d-inline w-auto" >
+             <input type="text" name="srch" value="<?php echo GET_Request('srch') ?>" placeholder="Search Contacts" class="form-control form-control-sm d-inline w-auto" >
             <button class="btn btn-secondary btn-sm" type="submit">Search</button>
         </div>
     </form>
@@ -33,10 +33,10 @@ $total_rows = gArrayItem($data,'total_rows');
                     <tr>
                         <th style="width:20px"><div><input name="checkAll" type="checkbox" value="1" ></div></th>
                         <th  class="text-left"><div>Email</div></th>
-                        <th style="width:210px" class="text-left"><div>Name</div></th>
+                        <th style="width:250px" class="text-left"><div>Name</div></th>
                         <th style="width:100px" class="text-left"><div>Number of emails sent</div></th>
-                        <th style="width:150px" class="text-left"><div>First contact</div></th>
-                        <th style="width:150px" class="text-left"><div>Last contact</div></th>
+                        <th style="width:150px" class="text-left"><div>First Email</div></th>
+                        <th style="width:150px" class="text-left"><div>Last Email</div></th>
                         <th style="width:50px" class="text-left"><div>Status</div></th>
                         <th class="text-right" style="width:10px"><div class="pl-0">&nbsp;</div></th>
                     </tr>
@@ -62,10 +62,15 @@ $total_rows = gArrayItem($data,'total_rows');
                         $sender_email2 = $sender_email;
                         $sender_name2 = $sender_name;
                         if(strlen($sender_email) > 25)  $sender_email2 = substr($sender_email,0,23).'...';
-                        if(strlen($sender_name) > 12)   $sender_name = substr($sender_name,0,9).'...';
+                        if(strlen($sender_name) > 25)   $sender_name = substr($sender_name,0,22).'...';
 
 
-                        $user = get_user_by('email',$sender_email);
+                        if (trim($sender_email) !== '') {
+                            $user = $wpdb->get_row("SELECT * FROM $wpdb->users WHERE user_email LIKE '%".strtolower($sender_email)."%'");
+                            //$user = get_user_by('email', $sender_email);
+                        } else {
+                            $user = false;
+                        }
                         if($user !== false){
                             $is_customer = true;
                             $customer_icon = '<i class="fa fa-user text-success"></i>';
@@ -82,9 +87,9 @@ $total_rows = gArrayItem($data,'total_rows');
                                 <input type="checkbox" name="inbox_id[]" id="inbox_<?php echo $row['ID'] ?>" value="<?php echo $row['ID'] ?>" >
                             </td>
                             <td>
-                                <div class="subject" data-toggle="tooltip" title="<?php echo addslashes($sender_email2) ?>">
+                                <div class="subject" data-toggle="tooltip" title="<?php echo addslashes($sender_email) ?>">
                                     <a hre="#"  >
-                                        <?php echo $sender_email ?>                                        
+                                        <?php echo $sender_email2 ?>                                        
                                     </a>
                                 </div>
                             </td>

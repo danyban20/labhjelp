@@ -19,6 +19,7 @@ $logged_user_id = get_current_user_id();
 <script type="text/javascript">
     var addTaskSearchResult2 = new Array();
     var inboxId;
+    var SE_DateFields = '';
     function showHideTimeFields(){
             start_date = $('#start_date').val();
             end_date = $('#end_date').val();
@@ -211,7 +212,37 @@ $logged_user_id = get_current_user_id();
     var input;
     var hidden;
 
+    var SE_DateField;
+    function remove_SE_DateField(obj){
+         SE_DateField = obj
+        yes_action = function (){
+            $(SE_DateField).parent('div').remove();
+        }
+        wcrmConfirm("Remove this Date?","Confirm Action",yes_action);
+    }
+
     $(document).ready(function (){
+
+        SE_DateFields = $('#SE_DateFields').html();
+
+        $('.btnAddDate_SE').click(function (){
+            let t = '<div style="position:relative">';
+            t += SE_DateFields;
+            t += '<a href="#" onclick="remove_SE_DateField(this)" >';
+            t += '<i class="fa fa-trash" style="position:absolute;top:0;right:0"></i>';
+            t += '</a></div>';
+            $('#SE_DateFields').append(t);
+
+            flatpickr(".create_task_datepicker", {
+                dateFormat: "<?php echo get_date_format_map(get_wcrm_date_format()) ?>",
+                clickOpens: true,
+                closeOnSelect: true,
+                firstDayOfWeek: 1,
+                onChange: function(selectedDates, dateStr, instance) {
+                        showHideTimeFields();
+                    }                
+            });            
+        });
 
     	<?php /*
         flatpickr(".dayofmonthpicker", {
@@ -317,9 +348,9 @@ $logged_user_id = get_current_user_id();
             }
         });    
 
-        $addTaskModal.find('input[name="search2"]').autoComplete({
+        $addTaskModal.find('.txtsearch_SE').autoComplete({
             resolverSettings: {
-                url: '<?php echo wcrm_admin_url().'?wcrm_action=add_task_autocomplete&task_type=add_inspection' ?>'
+                url: '<?php echo wcrm_admin_url().'?wcrm_action=add_task_autocomplete&task_type=service_agreement' ?>'
             }
         });
         $addTaskModal.find('input[name="search2"]').on('autocomplete.select', function (evt, item) {

@@ -1538,24 +1538,31 @@ function wcrm_normalize_email_subject($subject) {
 function wcrm_subject_tokens($subject) {
 	$stop_words = [
 		'the','a','an','and','or','is','are','was','were',
-		'to','for','of','on','in','with','not'
+		'to','for','of','on','in','with','not',
+		'invitation','regarding','about','re'
 	];
 
-	$words = explode(' ', $subject);
+	// normalize
+	$subject = strtolower($subject);
+	$subject = preg_replace("/'s\b/", '', $subject); // remove possessive
+	$subject = preg_replace('/[^a-z0-9\s]/', '', $subject);
+	$subject = preg_replace('/\s+/', ' ', $subject);
+
+	$words = explode(' ', trim($subject));
 	$tokens = [];
 
 	foreach ($words as $word) {
-		if (strlen($word) >= 3 && !in_array($word, $stop_words)) {
+		if (strlen($word) >= 3 && !in_array($word, $stop_words, true)) {
 			$tokens[] = $word;
 		}
 	}
 
-	return array_unique($tokens);
+	return array_values(array_unique($tokens));
 }
 
 function wcrm_subject_similarity_score($subject1, $subject2) {
-	$s1 = normalize_email_subject($subject1);
-	$s2 = normalize_email_subject($subject2);
+	$s1 = wcrm_normalize_email_subject($subject1);
+	$s2 = wcrm_normalize_email_subject ($subject2);
 
 	// Levenshtein similarity
 	$lev = levenshtein($s1, $s2);
@@ -1563,8 +1570,8 @@ function wcrm_subject_similarity_score($subject1, $subject2) {
 	$lev_score = $max_len > 0 ? (1 - ($lev / $max_len)) * 100 : 0;
 
 	// Token overlap
-	$t1 = subject_tokens($s1);
-	$t2 = subject_tokens($s2);
+	$t1 = wcrm_subject_tokens($s1);
+	$t2 = wcrm_subject_tokens($s2);
 
 	$overlap = count(array_intersect($t1, $t2));
 	$token_score = max(count($t1), count($t2)) > 0
@@ -1863,3 +1870,36 @@ function wcrm_in_array($val ,$arr = [],$strict = false){
 	}
 	return false;
 }
+
+function wcrm_get_company_types($filter = array()){
+	global $wpdb;
+
+	$where = " post_type = 'company-type' ";
+	foreach($filter as $index => $value){
+		if($index != 'per_page' && $index != 'pgnum' && $index != 'return_total'){
+			$where .= " AND ".$index." = '".$value."' ";	
+		}
+		
+	}
+	
+	$num_rows = gArrayItem($wpdb->get_row("SELECT COUNT(*) as num_rows FROM ".$wpdb->posts." WHERE ".$where." ",ARRAY_A),"num_rows");
+
+
+	$company_types = [];
+	if($num_rows > 0){
+
+		$per_page 	= gArrayItem($filter,'per_page') > 0 ? gArrayItem($filter,'per_page') : 20;
+		$pgnum 		= gArrayItem($filter,'pgnum') > 0 ? gArrayItem($filter,'pgnum') : 1;
+		$offset = ($pgnum - 1) * $per_page;
+
+
+		$company_types = $wpdb->get_results("SELECT * FROM ".$wpdb->posts." WHERE ".$where." ORDER BY post_modified DESC LIMIT ".$per_page." OFFSET ".$offset,ARRAY_A);
+		for($i = 0; $i < count($company_types); $i++){
+			$company_types[$i]['post_title'] = stripslashes($company_types[$i]['post_title']);
+		}
+	}
+
+
+	return ['company_types' => $company_types, 'num_rows' => $num_rows];
+}
+

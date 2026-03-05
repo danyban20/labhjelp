@@ -7,7 +7,7 @@ $meta_title = wrcm_get_app_admin_name().' | '.$pg_title;
 
 
 $pgnum = (GET_Request('page') > 0) ? GET_Request('page') : 1;
-$per_page = 50;
+$per_page = 90;
 $filter             = ['per_page' => $per_page, 'pgnum' => $pgnum, 'return_total' => 1];
 
 
@@ -55,6 +55,12 @@ if(!is_array($email_settings)) $email_settings = [];
                 <tbody>
                     <?php 
                     foreach($rows as $row){
+                        $filter4 = $filter;
+                        $filter4['per_page'] = 100;
+                        $filter4['post_parent']  = gArrayItem($row,'ID');
+                        $data2         = $this->tasks_class->get_inbox($filter4);
+                        $total_children = intval(gArrayItem($data2,'total_rows'));
+                        $children = gArrayItem($data2,'rows');
 
                         $status     = wcrm_get_status_name_text(gArrayItem($row,'status'));
 
@@ -65,7 +71,7 @@ if(!is_array($email_settings)) $email_settings = [];
 
                         if($source == '') $source = 'email';
                         $company_name   = '';
-                        $user           = get_user_by('email',$sender_email);
+                        $user = $wpdb->get_row("SELECT * FROM $wpdb->users WHERE user_email LIKE '%".strtolower($sender_email)."%'");
                         if($user){
                             if($sender_name == '') {
                                 $sender_name = trim(get_user_meta($user->ID,'first_name',true).' '.get_user_meta($user->ID,'last_name',true));
@@ -119,8 +125,9 @@ if(!is_array($email_settings)) $email_settings = [];
                                 <input type="checkbox" name="inbox_id[]" id="inbox_<?php echo $row['ID'] ?>" value="<?php echo $row['ID'] ?>" >
                             </td>
                             <td>
-                                <a hre="#"  >
-                                #<?php echo wcrm_get_task_number($row) ?>                                    
+                                <a hre="#"  style="text-wrap:nowrap" >
+                                #<?php echo wcrm_get_task_number($row) ?> 
+                                <?php echo ($total_children > 0) ? '<span class="badge badge-info p-1 btn-primary">'.($total_children+1).'</span>' : ''  ?>                        
                                 </a>
                             </td>
                             <td>

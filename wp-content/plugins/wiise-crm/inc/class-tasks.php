@@ -16,6 +16,7 @@ class wcrmTasks{
 	public function get_actions($action = ''){
 		if($action == '') $action = GET_Request('action');
 
+
 		if($action == 'delete_task' && GET_Request('id') > 0){
 			$this->delete_task(GET_Request('id'));
 		}elseif($action == 'force_delete_task' && GET_Request('id') > 0){
@@ -64,6 +65,10 @@ class wcrmTasks{
 			$this->get_task_admin_initials();
 		}elseif($action == 'update_task_service_types'){
 			wcrm_update_task_service_types();
+		}elseif($action == 'add_to_device_calendar'){
+			$this->add_to_device_calendar();			
+		}elseif($action == 'tasks_to_calendar_feed'){
+			$this->tasks_to_calendar_feed();
 		}
 	}
 
@@ -617,6 +622,29 @@ class wcrmTasks{
 
 				$return = $this->save_task_activity($activity_data);
 
+				if($inbox_id > 0){
+                    $filter4['per_page'] = 100;
+                    $filter4['post_parent']  = $inbox_id;
+                    $data2         = $this->get_inbox($filter4);
+                    $total_children = intval(gArrayItem($data2,'total_rows'));
+                    $children = gArrayItem($data2,'rows');
+                    if(count($children)> 0){
+                    	foreach($children as $child){
+                    		$message = gArrayItem($child,'message');
+                    		$uid = get_post_meta($child['ID'],'source_email_id',true);
+
+                            $activity_data = [];    
+                            $activity_data['task_id']       = $task_id;
+                            $activity_data['action']        = 'customer_comment';   
+                            $activity_data['details']       = $message;
+                            $activity_data['message_id']    = $uid;
+                            $this->save_task_activity($activity_data);
+
+                    	}
+                    }
+
+				}
+
 				if($action == 'edit'){
 					setSuccessMsg('Task Updated');
 					wp_redirect(POST_Request('return_url'));
@@ -774,6 +802,9 @@ class wcrmTasks{
 			}else{
 				$where .= " AND ( is_private = 0 OR (is_private = 1 AND admin_id = ".$logged_user_id." ))";
 			}
+		}
+		if(gArrayItem($filter,'company_id') > 0){
+			$where .= " AND a.company_id =  ".$filter['company_id'];
 		}
 
 		$week_start = date('Y-m-d',strtotime('last Sunday'));
@@ -3752,7 +3783,7 @@ class wcrmTasks{
 
 		$m_query 				= [];
 		$orderby 	= " a.menu_order, post_date DESC";
-		$where 		= " a.post_type  = '".WCRM_INBOX_POST_TYPE."' AND a.post_status != 'deleted' ";
+		$where 		= " a.post_type  = '".WCRM_INBOX_POST_TYPE."' AND a.post_status != 'deleted' AND a.post_status != 'task_comment' ";
 		$join 		= "  ";
 
 		if(gArrayItem($filter,'srch') != ''){
@@ -3772,6 +3803,11 @@ class wcrmTasks{
 						";
 		}
 
+		if(gArrayItem($filter,'post_parent') > 0){
+			$where .= " AND post_parent = ".$filter['post_parent'];
+		}else{
+			$where .= " AND post_parent = 0";			
+		}
 
 
 		$sql = "SELECT COUNT(DISTINCT a.ID) as num_rows FROM $wpdb->posts a ".$join." WHERE ".$where;
@@ -4328,47 +4364,47 @@ class wcrmTasks{
 		}
 
 
+		if(GET_Request('task_type') != 'service_agreement'){
+			$filter = ['per_page' => 10, 'pgnum' => $pgnum, 'return_total' => 1];
+			$filter['srch'] = GET_Request('q');
+
+			$users_class = new wcrmUsers;
+
+			$data           = $users_class->get_users($filter);
+			$users_found 	= gArrayItem($data,'users');
 
 
-		$filter = ['per_page' => 10, 'pgnum' => $pgnum, 'return_total' => 1];
-		$filter['srch'] = GET_Request('q');
 
-		$users_class = new wcrmUsers;
+			if(count($users_found) > 0){
+				foreach($users_found as $user){
+					$firstname 		= get_user_meta($user['ID'],'first_name',true);
+					$lastname 		= get_user_meta($user['ID'],'last_name',true);
+					$company_id		= get_user_meta($user['ID'],'company_id',true);
+					$company_name 	= '';
+					$user_email =  gArrayItem($user,'user_email');
 
-		$data           = $users_class->get_users($filter);
-		$users_found 	= gArrayItem($data,'users');
+					if($company_id > 0){
+						$company = get_post($company_id);
+						if($company) $company_name = $company->post_title;
+					}
+					$user_level = get_user_meta($user['ID'],'wcrm_user_level',true);
+					if($user_level != 'contact'){
+						$text = 'Admin: '.$user_email.' - '.$firstname.' '.$lastname;
+					}else{ 
+						$text = 'Customer: '.$user_email.' - '.$firstname.' '.$lastname;
+					}
 
-
-
-		if(count($users_found) > 0){
-			foreach($users_found as $user){
-				$firstname 		= get_user_meta($user['ID'],'first_name',true);
-				$lastname 		= get_user_meta($user['ID'],'last_name',true);
-				$company_id		= get_user_meta($user['ID'],'company_id',true);
-				$company_name 	= '';
-				$user_email =  gArrayItem($user,'user_email');
-
-				if($company_id > 0){
-					$company = get_post($company_id);
-					if($company) $company_name = $company->post_title;
-				}
-				$user_level = get_user_meta($user['ID'],'wcrm_user_level',true);
-				if($user_level != 'contact'){
-					$text = 'Admin: '.$user_email.' - '.$firstname.' '.$lastname;
-				}else{ 
-					$text = 'Customer: '.$user_email.' - '.$firstname.' '.$lastname;
-				}
-
-				array_push($result, array(	'value' => $user['ID'], 
-											'text' => $text, 
-											'name' => $firstname.' '.$lastname,  
-											'firstname' => $firstname,
-											'lastname' => $lastname,
-											'company_id' => $company_id,
-											'company_name' => $company_name,
-											'type' => 'user', 
-											'email' => $user_email));
-			}	
+					array_push($result, array(	'value' => $user['ID'], 
+												'text' => $text, 
+												'name' => $firstname.' '.$lastname,  
+												'firstname' => $firstname,
+												'lastname' => $lastname,
+												'company_id' => $company_id,
+												'company_name' => $company_name,
+												'type' => 'user', 
+												'email' => $user_email));
+				}	
+			}
 		}
 
 		// GET COMPANIES
@@ -4381,11 +4417,12 @@ class wcrmTasks{
 	    // Check if posts were found
 	    foreach($rows as $row){
 	    	$company_data = json_decode($row->post_content,true);
+	    	echo print_r_pre($company_data);
 				array_push($result, array(	'value' => 0, 
 											'text' => 'Company: '.$row->post_title, 
-											'name' => '',
-											'firstname' => '',
-											'lastname' => '', 
+											'name' => gArrayItem($company_data,'contact_email'),
+											'firstname' => gArrayItem($company_data,'firstname'),
+											'lastname' => gArrayItem($company_data,'lastname'), 
 											'type' => 'company', 
 											'company_id' => $row->ID,
 											'company_name' => $row->post_title,
@@ -4764,4 +4801,235 @@ class wcrmTasks{
 		die();
 	}
 
+	public function add_to_device_calendar(){
+		$task_id = GET_Request('id');
+
+		$task = $this->get_task($task_id);
+		$htmlDescription = gArrayItem($task,'description');
+		$description = strip_tags($htmlDescription);
+		$description = html_entity_decode($description, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		$description = preg_replace("/\r\n|\r|\n/", "\\n", $description);
+
+		$active_date = wcrm_get_task_active_date($task);
+		$task_number = wcrm_get_task_number($task,$active_date);
+
+		$tz = new DateTimeZone('Europe/Oslo');
+		$dtstamp = gmdate('Ymd\THis\Z');
+
+        if(gArrayItem($task,'task_type') == 'single' || gArrayItem($task,'task_type') == 'holidays'){
+
+            $start 	= gArrayItem($task,'start');
+            $end 	= gArrayItem($task,'end');
+            if($end == '0000-00-00 00:00:00') $end = $start;
+
+
+	        $task_start = new DateTime($start, $tz);
+	        $task_end   = new DateTime($end, $tz);
+
+			$dtstart = $task_start->format('Ymd\THis\Z');
+			$dtend   = $task_end->format('Ymd\THis\Z');        
+		}
+		if(trim($description) != '') $description .= "\r\n\r\n";
+		$description .= wcrm_admin_url('tasks/details').'?id='.$task_number;
+
+		$summary = gArrayItem($task,'subject');
+
+
+		$description = 'Test Description';
+
+		$start = new DateTime('2026-06-15 17:00:00', $tz);
+		$end   = new DateTime('2026-06-15 18:00:00', $tz);
+
+		header('Content-Type: text/calendar; charset=utf-8');
+		header('Content-Disposition: attachment; filename="labhjelp_task_'.$task_number.'.ics"');
+		header('Cache-Control: private, max-age=0, must-revalidate');
+		header('Pragma: public');
+
+
+		$uid = $task_number . '@labhjelp.no';	
+
+		$lines = [
+		    "BEGIN:VCALENDAR",
+		    "VERSION:2.0",
+		    "PRODID:-//LabHjelp//EN",
+		    "CALSCALE:GREGORIAN",
+		    "METHOD:PUBLISH",
+		    "BEGIN:VEVENT",
+    		"UID:$uid",
+		    "DTSTAMP:$dtstamp",
+		    "DTSTART:$dtstart",
+		    "DTEND:$dtend",
+		    "SUMMARY:$summary",
+		    "DESCRIPTION:$description",
+		    "END:VEVENT",
+		    "END:VCALENDAR"
+		];
+
+		// Join with CRLF to satisfy mobile apps
+		echo implode("\r\n", $lines) . "\r\n";		
+		die();
+	}
+
+	public function tasks_to_calendar_feed(){
+		$admin_id = GET_Request('token');
+
+		$filter             = ['per_page' => 1000, 'pgnum' => 1, 'return_total' => 0,'admin_id' => $admin_id];
+
+		$data               = $this->get_tasks($filter);
+		$tasks           	= gArrayItem($data,'tasks');
+
+		if(GET_Request('debug') != 1){
+		header('Content-Type: text/calendar; charset=utf-8');
+ 		header('Content-Disposition: attachment; filename="LabHjelp_tasks.ics"');
+		header('Cache-Control: private, max-age=0, must-revalidate');
+		header('Pragma: public');
+		}
+
+
+		$lines = [];
+		$lines[] = "BEGIN:VCALENDAR";
+		$lines[] = "VERSION:2.0";
+		$lines[] = "PRODID:-//LabHjelp//EN";
+		$lines[] = "CALSCALE:GREGORIAN";
+		$lines[] = "METHOD:PUBLISH";
+		foreach($tasks as $task){
+
+			if(gArrayItem($takm,'status') != 'completed'){
+
+				$htmlDescription = gArrayItem($task,'description');
+				$description = strip_tags($htmlDescription);
+				$description = html_entity_decode($description, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+				$description = preg_replace("/\r\n|\r|\n/", "\\n", $description);
+
+				$active_date = wcrm_get_task_active_date($task);
+				$task_number = wcrm_get_task_number($task,$active_date);
+
+				//echo $task_number.'<br>';
+
+				$tz = new DateTimeZone('Europe/Oslo');
+				$dtstamp = gmdate('Ymd\THis\Z');
+
+				$uid = $task_number . '@labhjelp.no';	
+
+				$lines[] = "BEGIN:VEVENT";
+				$lines[] = "UID:$uid";
+				$lines[] = "DTSTAMP:$dtstamp";
+
+
+		        if(gArrayItem($task,'task_type') == 'single' || gArrayItem($task,'task_type') == 'holidays'){
+
+		            $start 	= gArrayItem($task,'start');
+		            $end 	= gArrayItem($task,'end');
+
+		           // echo print_r_pre($start);
+		           // echo print_r_pre($end);
+		            if($end == '0000-00-00 00:00:00') $end = $start;
+
+
+			        $task_start = new DateTime($start, $tz);
+			        $task_end   = new DateTime($end, $tz);
+
+					$dtstart = $task_start->format('Ymd\THis\Z');
+					$dtend   = $task_end->format('Ymd\THis\Z');        
+
+					$lines[] = "DTSTART:$dtstart";
+					$lines[] = "DTEND:$dtend";
+
+				}else{
+		            $recurring_data = json_decode($task['recurring_data'],true);
+		            $recur_every    = gArrayItem($recurring_data,'recur_every');
+		            $activity_date 	= wcrm_get_task_active_date($task);
+		            $start 			= date("Y-m-d", strtotime($active_date));
+
+ 
+		            $end 			= $start.' '.gArrayItem($recurring_data,'end_time');
+		            $start  		= $start.' '.gArrayItem($recurring_data,'start_time');
+
+
+			        $task_start = new DateTime($start, $tz);
+			        $task_end   = new DateTime($end, $tz);
+
+					$dtstart = $task_start->format('Ymd\THis\Z');
+					$dtend   = $task_end->format('Ymd\THis\Z');        
+
+					$lines[] = "DTSTART:$dtstart";
+					$lines[] = "DTEND:$dtend";
+
+		            if($recur_every == 'every_year'){
+		                $dayofyear = gArrayItem($recurring_data,'dayofyear');
+		                if($dayofyear != ''){
+	                        $date2 = strtotime($dayofyear);
+	                        $bymonth = date("n",$date2);
+	                        $bymonthday = date("j",$date2);
+	    
+		                }
+		                $lines[] = "RRULE:FREQ=YEARLY;BYMONTH=".$bymonth.";BYMONTHDAY=".$bymonthday;
+
+		            }elseif($recur_every == 'every_month'){
+
+		                $nth = gArrayItem($recurring_data,'dayofmonth1');
+		                $weekday = gArrayItem($recurring_data,'dayofmonth2');
+
+		                if($weekday == 'sunday') $byday = 'SU';
+		                if($weekday == 'monday') $byday = 'MO';
+		                if($weekday == 'tuesday') $byday = 'TU';
+		                if($weekday == 'wednesday') $byday = 'WE';
+		                if($weekday == 'thursday') $byday = 'TH';
+		                if($weekday == 'saturday') $byday = 'SA';
+		                $lines[] = "RRULE:FREQ=MONTHLY;BYDAY=".$byday.";BYSETPOS=".$nth;
+
+		                //echo $cdate.' == '. $date2.'<br>'; 
+		            }elseif($recur_every == 'every_week'){
+		                $weekstart  = strtotime('last Sunday',strtotime($cdate));
+		                $dayofweek = intval(gArrayItem($recurring_data,'dayofweek'));
+		                $date2      = date("Y-m-d",strtotime("+".$dayofweek.' Days',$weekstart));
+
+
+		                if($dayofweek == 'sunday') $byday = 'SU';
+		                if($dayofweek == 'monday') $byday = 'MO';
+		                if($dayofweek == 'tuesday') $byday = 'TU';
+		                if($dayofweek == 'wednesday') $byday = 'WE';
+		                if($dayofweek == 'thursday') $byday = 'TH';
+		                if($dayofweek == 'saturday') $byday = 'SA';
+
+		                $lines[] = "RRULE:FREQ=MONTHLY;WEEKLY=".$byday;
+		                //echo $cdate.' == '. $date2.'<br>'; 
+		            }elseif($recur_every == 'every_day'){
+		                $lines[] = "RRULE:FREQ=DAILY";
+		            }
+
+
+					$lines[] = "DTSTART:$dtstart";
+					$lines[] = "DTEND:$dtend";
+				}
+				if(trim($description) != '') $description .= "\r\n\r\n";
+				$description = wcrm_admin_url('tasks/details').'?id='.$task_number;
+
+				$summary = gArrayItem($task,'subject');
+
+
+				//$description = 'Test Description';
+
+				$start = new DateTime('2026-06-15 17:00:00', $tz);
+				$end   = new DateTime('2026-06-15 18:00:00', $tz);
+
+				if(gArrayItem($takm,'status') == 'deleted' && gArrayItem($task,'task_type') == 'recurring'){	
+					$lines[] = "STATUS:CANCELED";
+
+				}
+
+
+				$lines[] = "SUMMARY:$summary";
+				$lines[] = "DESCRIPTION:$description";
+				$lines[] = "END:VEVENT";
+			}
+			
+		}
+
+		$lines[] = "END:VCALENDAR";
+
+		echo implode("\r\n", $lines) . "\r\n";
+		exit;
+
+	}
 }

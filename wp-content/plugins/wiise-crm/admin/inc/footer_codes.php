@@ -1,4 +1,4 @@
-<div class="modal fade" id="wcrmConfirmModal" tabindex="-1" aria-labelledby="awcrmConfirmModalLabel" aria-hidden="false" data-backdrop="static" data-keyboard="false" tabindex="-1">
+<div class="modal fade" id="wcrmConfirmModal" tabindex="-1" aria-labelledby="awcrmConfirmModalLabel" aria-hidden="false" data-backdrop="static" data-keyboard="false" tabindex="-1" style="z-index:9999">
     <div class="modal-dialog ">
         <div class="modal-content">
             <div class="modal-header">
@@ -17,7 +17,7 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="wcrmAlert" tabindex="-1" aria-labelledby="wcrmAlertlLabel" aria-hidden="false" data-backdrop="static" data-keyboard="false" tabindex="-1">
+<div class="modal fade" id="wcrmAlert" tabindex="-1" aria-labelledby="wcrmAlertlLabel" aria-hidden="false" data-backdrop="static" data-keyboard="false" tabindex="-1" style="z-index:9999">
     <div class="modal-dialog ">
         <div class="modal-content">
             <div class="modal-header">
@@ -117,6 +117,8 @@ if(gArrayItem($_SESSION,'main_logged_user_id') > 0){
 
     <script src="<?php echo wcrm_plugins_url()?>/admin/plugins/summernote/summernote-bs4.min.js"></script>
     <script type="text/javascript">
+        flatpickr.l10ns.default.firstDayOfWeek = 1;
+        
         var wcrmNotificationTimeout;
         var wcrmConfirmCallback;
         var wcrmConfirmCancelCallback;
@@ -199,11 +201,13 @@ if(gArrayItem($_SESSION,'main_logged_user_id') > 0){
 
             flatpickr(".datepicker", {
                 dateFormat: "<?php echo get_date_format_map(get_wcrm_date_format()) ?>", 
-                allowInput: true
+                allowInput: true,
+                firstDayOfWeek: 1
             });
             flatpickr(".create_task_datepicker", {
                 dateFormat: "<?php echo get_date_format_map(get_wcrm_date_format()) ?>",
                 clickOpens: true,
+                firstDayOfWeek: 1,
                 closeOnSelect: true,
                 onChange: function(selectedDates, dateStr, instance) {
                         showHideTimeFields();
@@ -214,6 +218,7 @@ if(gArrayItem($_SESSION,'main_logged_user_id') > 0){
                 noCalendar: true, // Time only
                 dateFormat: "H:i", // 12-hour format with AM/PM
                 time_24hr: true, // Use 12-hour format
+                firstDayOfWeek: 1,
                 defaultDate: '0:00'
             });
             $(document).ready(function (){

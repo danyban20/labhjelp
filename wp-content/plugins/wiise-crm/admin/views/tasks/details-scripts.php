@@ -23,10 +23,10 @@
                             $('body').addClass('sticky');
                             $('.task_detail_wrap').children('div').children('.scrollwrap').each( function (){ $(this).css('width',$(this).parent('div').width()); });
 
-                            ps1 = new PerfectScrollbar('.task_detail_wrap .details-1');
-                            ps2 = new PerfectScrollbar('#activities');                    
-                            ps3 = new PerfectScrollbar('.task_detail_wrap .details-3');
-                            ps4 = new PerfectScrollbar('.task_detail_wrap .details-4');
+                            //ps1 = new PerfectScrollbar('.task_detail_wrap .details-1');
+                            ps2 = new PerfectScrollbar('#activities',{wheelPropagation: true});                    
+                            //ps3 = new PerfectScrollbar('.task_detail_wrap .details-3');
+                            //ps4 = new PerfectScrollbar('.task_detail_wrap .details-4');
 
                             if($activities.length > 0){
                                 $activities.css('height','calc(100vh - 160px)');

@@ -23,6 +23,8 @@ class wcrmCompanies{
 			$this->autocomplete_company();
 		}elseif($action == 'get_company_services_json'){
 			$this->get_company_services_json();
+		}elseif($action == 'set_companys_company_type'){
+			$this->set_companys_company_type();
 		}
 	}
 
@@ -35,8 +37,8 @@ class wcrmCompanies{
 			$this->save_company_step();
 		}elseif($action == 'save_company_question'){
 			$this->save_company_question();
-		}elseif($action == 'save_companies_types'){
-			$this->save_companies_types();
+		}elseif($action == 'save_company_types'){
+			$this->save_company_types();
 		}elseif($action == 'save_company_comment'){
 			$this->save_company_comment();
 		}elseif($action == 'suggest_company_inspection'){
@@ -305,8 +307,88 @@ public function get_companies($filter = array()) {
 		return $company;
 	}
 
+	function get_company_types($filter = array()){
+		global $wpdb;
+
+		$where = " post_type = 'company-type' ";
+		foreach($filter as $index => $value){
+			if($index != 'per_page' && $index != 'pgnum' && $index != 'return_total'){
+				$where .= " AND ".$index." = '".$value."' ";	
+			}
+			
+		}
+		
+		$num_rows = gArrayItem($wpdb->get_row("SELECT COUNT(*) as num_rows FROM ".$wpdb->posts." WHERE ".$where." ",ARRAY_A),"num_rows");
 
 
+		$company_types = [];
+		if($num_rows > 0){
+
+			$per_page 	= gArrayItem($filter,'per_page') > 0 ? gArrayItem($filter,'per_page') : 20;
+			$pgnum 		= gArrayItem($filter,'pgnum') > 0 ? gArrayItem($filter,'pgnum') : 1;
+			$offset = ($pgnum - 1) * $per_page;
+
+
+			$company_types = $wpdb->get_results("SELECT * FROM ".$wpdb->posts." WHERE ".$where." ORDER BY post_modified DESC LIMIT ".$per_page." OFFSET ".$offset,ARRAY_A);
+			for($i = 0; $i < count($company_types); $i++){
+				$company_types[$i]['post_title'] = stripslashes($company_types[$i]['post_title']);
+			}
+		}
+
+
+		return ['company_types' => $company_types, 'num_rows' => $num_rows];
+	}
+
+	public function set_companys_company_type(){
+		$company_id = GET_Request('company');
+		$company_type = GET_Request('type');
+
+		if($company_id > 0 && $company_type > 0){
+			update_post_meta($company_id,'company_type',$company_type);
+			setSuccessMsg('Company Type Updated.');
+			wp_redirect(wcrm_admin_url('companies'));
+		}
+		die();
+	}
+
+	public function save_company_types(){
+		global $wpdb;
+
+		$ids 		= POST_Request('id');
+
+		foreach($ids as $id){
+			$name 		= gArrayItem(POST_Request('name'),$id);
+			$slug 		= str_replace(" ","-",trim(strtolower($name)));
+			$duration 	= intval(gArrayItem(POST_Request('duration'),$id));
+			if(intval($id) == 0){
+				if(trim($name) != ''){
+
+					$wpdb->insert($wpdb->posts,['post_title' => $name, 'post_name' => $slug, 'post_type' => 'company-type', 'post_status' => 'publish']);	
+					$id = $wpdb->insert_id;
+				}
+				
+			}else{
+				$wpdb->update($wpdb->posts,['post_title' => $name, 'post_name' => $slug],['ID' => $id]);
+			}
+		}
+
+
+		setSuccessMsg('Company Types Updated.');
+		wp_redirect(wcrm_admin_url('settings/company_types'));
+
+		die();
+
+	}
+
+	public function delete_company_type($id = 0){
+		global $wpdb;
+
+		$wpdb->delete($wpdb->posts,['ID' => $id]);
+
+		setSuccessMsg('Company Type Deleted Successfully');
+		wp_redirect(wcrm_admin_url('settings/company_types'));
+		die();
+	}
 
 
 

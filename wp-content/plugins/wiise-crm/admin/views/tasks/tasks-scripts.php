@@ -131,6 +131,7 @@
             dateFormat: "<?php echo get_date_format_map(get_wcrm_date_format()) ?>",
             clickOpens: true,
             closeOnSelect: true,
+            firstDayOfWeek: 1
             onChange: function(selectedDates, dateStr, instance) {
                     showHideTimeFields();
                 }                

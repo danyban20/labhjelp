@@ -127,7 +127,11 @@
         display:none !important;
     }
 
-
+    @media screen and (max-width: 768px) {
+        .tasks_wrap, .tasks_wrap .calendar_wrap, .tasks_wrap #details{
+            padding-bottom:30px;
+        }
+    }
     @media screen and (max-width: 1490px) {
         .tasks_wrap .card-title{
             font-size:16px;

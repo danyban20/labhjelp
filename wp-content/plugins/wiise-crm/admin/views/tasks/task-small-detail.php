@@ -119,17 +119,18 @@ if(count($admin_ids) > 0){
     </div>
     <div class="action-btn" style="margin:15px -15px 0px -15px">
         <div class="row">
-                <a href="#" onclick="openTaskDetail2('<?php echo $task_number ?>')" class="" style="    width: calc(100% - 61px);margin-right: 10px;"><button  class="btn btn-secondary d-block w-100">Preview Details</button></a>
-                <div class="dropdown">
-                    <button class="btn btn-secondary dropdown-toggle " type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis-v" style="margin-left:-3px"></i></button>
-                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <a class="dropdown-item btnMarkPending"  data-target="#completeTask" data-task_id="<?php echo $task_data['ID'] ?>"  >Mark as Pending</a>
-                        <a class="dropdown-item btnCompleteTask"  data-target="#completeTask" data-task_id="<?php echo $task_data['ID'] ?>"  >Complete Task</a>
-                        <a class="dropdown-item btnDeleteTask" data-task_id="<?php echo $task_data['ID'] ?>" href="#"  >Delete Task</a>
-                    </div>
+            <a href="#" onclick="openTaskDetail2('<?php echo $task_number ?>')" class="" style="    width: calc(100% - 61px);margin-right: 10px;"><button  class="btn btn-secondary d-block w-100">Preview Details</button></a>
+            <div class="dropup">
+                <button class="btn btn-secondary dropdown-toggle " type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis-v" style="margin-left:-3px"></i></button>
+                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
+                    <a class="dropdown-item btnMarkPending"  data-target="#completeTask" data-task_id="<?php echo $task_data['ID'] ?>"  >Mark as Pending</a>
+                    <a class="dropdown-item btnCompleteTask"  data-target="#completeTask" data-task_id="<?php echo $task_data['ID'] ?>"  >Complete Task</a>
+                    <a class="dropdown-item btnDeleteTask" data-task_id="<?php echo $task_data['ID'] ?>" href="#"  >Delete Task</a>
+                    <a class="dropdown-item btnAddToDeviceCalendar" data-task_id="<?php echo $task['ID'] ?>" href="<?php echo wcrm_admin_url().'?wcrm_action=add_to_device_calendar&id='.$task_data['ID'] ?>"  >Add to Device Calendar</a>
                 </div>
+            </div>
+        </div>
     </div>
-</div>
 
 <form id="formCompleteTask<?php echo $task_data['ID'] ?>" method="post">
     <input type="hidden" name="wcrm_action" value="complete_task">

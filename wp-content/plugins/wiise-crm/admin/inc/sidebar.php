@@ -50,6 +50,9 @@ $logged_user_level = wcrm_get_logged_user_level();
                                     <a href="<?php echo wcrm_admin_url('tasks/list') ?>" class=" <?php echo ($admin_file == 'tasks/list') ? 'active' : '' ?>"  >All Tasks</a>
                                 </li>
                                 <li>
+                                    <a href="<?php echo wcrm_admin_url('tasks/list').'?admin_id='.get_current_user_id() ?>" class=" <?php echo ($admin_file == 'tasks/list' && GET_Request('admin_id' == get_current_user_id())) ? 'active' : '' ?>"  >My Tasks</a>
+                                </li>
+                                <li>
                                     <a href="<?php echo wcrm_admin_url('tasks/calendar') ?>" class=" <?php echo ($admin_file == 'tasks/calendar') ? 'active' : '' ?>"  >Calendar</a>
                                 </li>
                             </ul>
@@ -229,6 +232,9 @@ $logged_user_level = wcrm_get_logged_user_level();
 
                             <li>
                                 <a href="<?php echo wcrm_admin_url('settings/services_types') ?>" class=" <?php echo ($admin_file == 'settings/services_types') ? 'active' : '' ?>" >Services Types</a>
+                            </li>
+                            <li>
+                                <a href="<?php echo wcrm_admin_url('settings/company_types') ?>" class=" <?php echo ($admin_file == 'settings/company_types') ? 'active' : '' ?>" >Company Types</a>
                             </li>
                             <li>
                                 <a href="<?php echo wcrm_admin_url('settings/email-templates') ?>" class=" <?php echo (strpos($admin_file,'settings/email-template') !== false) ? 'active' : '' ?>" >Email Templates</a>

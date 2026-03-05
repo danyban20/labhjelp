@@ -123,10 +123,13 @@ if($date_to_complete != '0000-00-00 00:00:00'){
 }
 
 if($task_type == 'holidays') $task_type = 'HomeOffice/Holdiays';
+
+$num_inbox = gArrayItem($wpdb->get_row("SELECT COUNT(*) as num_inbox FROM wcrm_tasks_activities WHERE task_id = ".$task_id." AND message_id > 0",ARRAY_A),'num_inbox');
+
 ?>
 <tr data-task_id="<?php echo $task_id ?>"  data-task_num="<?php echo $task_number ?>" id="row_task_<?php echo $task_id ?>" class="task_link " >
     <td class="actions"><input type="checkbox" name="task_id[]" id="task_<?php echo $task_id ?>" value="<?php echo $task_id ?>" ></td>
-    <td><div>#<?php echo $task_number ?></div></td>
+    <td><div style="width:120px">#<?php echo $task_number ?><?php echo ($num_inbox > 0 ) ? ' <span class="badge badge-info p-1 btn-primary">'.$num_inbox.'</span>' : '' ?></div></td>
     <td><div class="subject" data-toggle="tooltip" title="<?php echo addslashes($subject) ?>"><?php echo $subject ?></div></td>
     <td>
         <div class="subject" style="font-size:11px"><?php echo $customer_name ?></div>

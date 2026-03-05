@@ -305,9 +305,9 @@ $date_formats = [
                                 ?>
                                 <tr id="status_colors_<?php echo $ctr ?>">
                                     <td><input type="text" class="form-control form-control-sm " name="status[<?php echo $ctr ?>]" value="<?php echo $default_status_color['status'] ?>" readonly /></td>
-                                    <td><input type="text" class="form-control form-control-sm colorpicker" name="bgcolor[<?php echo $ctr ?>]" value="<?php echo $default_status_color['bgcolor'] ?>" /></td>
-                                    <td><input type="text" class="form-control form-control-sm colorpicker" name="txtcolor[<?php echo $ctr ?>]" value="<?php echo $default_status_color['txtcolor'] ?>" /></td>
-                                    <td><span class="status-badge status-<?php echo $default_status_color['status']?> "><?php echo wcrm_get_status_name_text($default_status_color['status']) ?></span></td>
+                                    <td><input type="text" class="form-control form-control-sm colorpicker status-bg" data-ctr="<?php echo $ctr?>" name="bgcolor[<?php echo $ctr ?>]" value="<?php echo $default_status_color['bgcolor'] ?>" /></td>
+                                    <td><input type="text" class="form-control form-control-sm colorpicker status-txt" data-ctr="<?php echo $ctr?>" name="txtcolor[<?php echo $ctr ?>]" value="<?php echo $default_status_color['txtcolor'] ?>" /></td>
+                                    <td><span class="status-badge status-<?php echo $ctr ?> status-<?php echo $default_status_color['status']?> "><?php echo wcrm_get_status_name_text($default_status_color['status']) ?></span></td>
                                 </tr>
                                 <?php
                                 $ctr++; 
@@ -382,15 +382,40 @@ $date_formats = [
         var isSendingTest = false;
         var isTestingImap = false;
         var isCronRunning = false;
+
+        function setImportantStyle($el, property, value) {
+            if (value === '') {
+                $el[0].style.removeProperty(property);
+                return;
+            }
+            $el[0].style.setProperty(property, value, 'important');
+        }
+        function updateStatusBadge($input, ctr, color) {
+            var $badge = $('.status-badge.status-' + ctr);
+
+            if ($input.hasClass('status-bg')) {
+                setImportantStyle($badge, 'background-color', color);
+            }
+
+            if ($input.hasClass('status-txt')) {
+                setImportantStyle($badge, 'color', color);
+            }
+        }
         $(document).ready(function (){
 
             $('.colorpicker').spectrum({
                 type: "color",
                 showInput: true, // Show input field in the color picker
                 preferredFormat: "hex", // Set the color format (e.g., HEX, RGB)
-                allowEmpty: true // Allow clearing the input
-            });
+                allowEmpty: true, // Allow clearing the input
+                change: function(color) {
+                    var $input = $(this);
+                    var ctr    = $input.data('ctr');
+                    var hex    = color ? color.toHexString() : '';
 
+                    updateStatusBadge($input, ctr, hex);
+                } 
+            });
             $('select[name="product_source"]').on('change',function (){
                 if($(this).val() == 'other'){
                     $('#product_source_other_wrap').show();

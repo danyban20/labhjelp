@@ -53,6 +53,7 @@ if(gArrayItem($task,'ID') > 0){
                             <?php 
                         }
                         ?>
+                        <a class="dropdown-item btnAddToDeviceCalendar" data-task_id="<?php echo $task['ID'] ?>" href="<?php echo wcrm_admin_url().'?wcrm_action=add_to_device_calendar&id='.$task['ID'] ?>"  >Add to Device Calendar</a>
                     </div>
                 </div>                            
             <?php } ?>
@@ -403,12 +404,9 @@ if(gArrayItem($task,'ID') > 0){
                                         }
                                         ?>
                                         <p><input type="checkbox" name="send_email" value="1" checked> Send Email to Customer (<?php echo $user->user_email ?>)</p>
-                                        <?php
-                                        if(count($cc_emails)>0){
-                                            ?>
-                                                <p><input type="checkbox" name="send_cc_email" value="1" checked> Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
-                                            <?php
-                                        }
+                                        <?php if(!is_array($cc_emails))$cc_emails = []; ?>
+                                        <p><input type="checkbox" name="send_cc_email" value="1" checked> Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
+                                        <?php 
                                     }
                                     ?>
                                     <div class="mt-4">
