@@ -1,40 +1,4 @@
-<?php
-global $wpdb, $foot_codes, $head_codes, $wcrm_admins;
 
-$pg_title   = 'Inbox';
-//wcrm_show_page_title_bar(['pg_title' => $pg_title, 'add_link' => '#', 'add_txt' => '<i class="fa fa-plus" ></i> Add New Case', 'add_attr' => 'data-target="#addServiceModal" data-toggle="modal"']);
-$meta_title = wrcm_get_app_admin_name().' | '.$pg_title;
-
-
-$pgnum = (GET_Request('page') > 0) ? GET_Request('page') : 1;
-$per_page = 90;
-$filter             = ['per_page' => $per_page, 'pgnum' => $pgnum, 'return_total' => 1];
-
-
-if(GET_Request('srch')!= '')    $filter['srch']     = GET_Request('srch');
-if(GET_Request('read_status') != '') $filter['read_status'] = GET_Request('read_status');
-$inbox         = $this->tasks_class->get_inbox($filter,0);
-$rows          = gArrayItem($inbox,'rows');
-$total_rows    = intval(gArrayItem($inbox,'total_rows'));
-
-$filter2 = $filter;
-$filter2['read_status'] = 'unread';
-$filter2['total_only']  = 1;
-$unread_inbox           = $this->tasks_class->get_inbox($filter2);
-$total_unread = intval(gArrayItem($unread_inbox,'total_rows'));
-
-$filter3 = $filter;
-$filter3['read_status'] = 'all';
-$filter3['total_only']  = 1;
-$all_inbox         = $this->tasks_class->get_inbox($filter3);
-$total_all = intval(gArrayItem($all_inbox,'total_rows'));
-
-//echo print_r_pre($wcrm_admins);
-$email_settings = json_decode(get_option('wcrm-sending_receiving_settings'),true);
-if(!is_array($email_settings)) $email_settings = []; 
-
-
-?>
         <div class="">
             <table class="table-wcrm">
                 <thead>
@@ -54,6 +18,7 @@ if(!is_array($email_settings)) $email_settings = [];
                 </thead>
                 <tbody>
                     <?php 
+                    $modal_codes = '';
                     foreach($rows as $row){
                         $filter4 = $filter;
                         $filter4['per_page'] = 100;
@@ -101,16 +66,21 @@ if(!is_array($email_settings)) $email_settings = [];
 
                         $initials   = '';
                         $admin_id   = '';
+                        $initials_html = '';
                         if($task){
                             $active_date = wcrm_get_task_active_date($task);
                             $task_number = wcrm_get_task_number($task,$active_date);
                             $admin_ids = wcrm_get_task_admin_ids($task,$active_date);
                             if(count($admin_ids) > 0){
-                                $admin_id = $admin_ids[0];
+                                foreach($admin_ids as $admin_id){
+                                    $initials = wcrm_get_admin_initials($admin_id);
+                                    $initials_html .= '<span class="admin-initials admin-initials-'.$admin_id.'">'.$initials.'</span>';
+                                }
                             }else{
                                 $admin_id = gArrayItem($task,'admin_id');
+                                $initials = wcrm_get_admin_initials($admin_id);
+                                $initials_html = '<span class="admin-initials admin-initials-'.$admin_id.'">'.$initials.'</span>';
                             }
-                            $initials = wcrm_get_admin_initials($admin_id);
                         }
                         //echo print_r_pre($wcrm_admins);
 
@@ -122,7 +92,7 @@ if(!is_array($email_settings)) $email_settings = [];
                         ?>
                         <tr data-inbox_id="<?php echo $row['ID'] ?>" class="inbox_link <?php echo $read_status ?>" >
                             <td>
-                                <input type="checkbox" name="inbox_id[]" id="inbox_<?php echo $row['ID'] ?>" value="<?php echo $row['ID'] ?>" >
+                                <input type="checkbox" name="inbox_id[]" id="inbox_<?php echo $row['ID'] ?>" value="<?php echo $row['ID'] ?>" data-inbox_num="<?php  echo wcrm_get_task_number($row) ?>" >
                             </td>
                             <td>
                                 <a hre="#"  style="text-wrap:nowrap" >
@@ -185,10 +155,8 @@ if(!is_array($email_settings)) $email_settings = [];
                                     </a>
                                     <?php
                                 }
-                                if($initials != ''){
-                                    ?>
-                                    <span class="admin-initials admin-initials-<?php echo $admin_id ?>"><?php echo $initials ?>
-                                    <?php 
+                                if($initials_html != ''){
+                                    echo $initials_html;
                                 }
                                 ?>
                             </td>
@@ -231,7 +199,7 @@ if(!is_array($email_settings)) $email_settings = [];
                         <?php
                             ob_start();
                             include('inbox-modal.php');
-                            $foot_codes .= ob_get_clean();
+                            $modal_codes .= ob_get_clean();
                     }
                     ?>
                 </tbody>
@@ -242,6 +210,7 @@ if(!is_array($email_settings)) $email_settings = [];
                         <span class="d-inline">with Selected:</span>
                         <select name="wcrm_action" class="form-control form-control-sm d-inline w-auto">
                             <option value="">select action</option>
+                            <option value="merge">Merge</option>
                             <option value="delete_selected_inbox">Delete Selected</option>
                             <option value="mark_inbox_read">Mark as Read</option>
                             <option value="mark_inbox_unread">Mark as Unread</option>
@@ -254,11 +223,13 @@ if(!is_array($email_settings)) $email_settings = [];
                 <?php echo renderPagination($total_rows,$per_page,$pgnum); ?>
             </div>
         </div>
+        <?php ob_start(); ?>
         <div id="modal_boxes">
             <?php
-            echo $foot_codes;
+            echo $modal_codes;
             ?>
         </div>
         <script>
             $('.pg_title').html('Inbox (<?php echo $total_unread ?>) <a href="<?php echo wcrm_admin_url('dashboard/inbox')?>?read_status=unread" class="btn btn-secondary btn-sm"><?php echo $total_unread ?> unread</a> <a href="<?php echo wcrm_admin_url('dashboard/inbox')?>?read_status=all" class="btn btn-secondary btn-sm"><?php echo $total_all ?> all</a');
         </script>
+        <?php $foot_codes .= ob_get_clean();

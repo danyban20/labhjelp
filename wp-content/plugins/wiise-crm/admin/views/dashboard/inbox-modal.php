@@ -175,7 +175,8 @@
                                         <div class="form-control form-control-sm"><?php echo gArrayItem($child_row,'dateadded') ?></div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-6 text-right">
+                                    <a href="<?php echo wcrm_admin_url().'.?wcrm_action=unmerge_inbox&inbox='.$child_row['ID'].'&return_url='.curPageURL() ?>" class="btnUnmerge btn btn-sm btn-primary">Unmerge</a>
                                 </div>
                             </div>
                             <div class="row">

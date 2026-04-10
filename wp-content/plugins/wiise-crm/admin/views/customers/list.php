@@ -111,11 +111,11 @@ $is_admin_list = false;
                                     if($sortby == 'email'){
                                         if($sortpos == 'asc'){
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=email&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" >Email <i class="fa fa-sort-asc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=email&sortpos=desc&srch='.GET_Request('srch')?>">* Email <i class="fa fa-sort-asc"></i></a>
                                             <?php 
                                         }else{
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=email&sortpos=asc&srch='.GET_Request('srch')?>" class="text-danger" >Email <i class="fa fa-sort-desc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=email&sortpos=asc&srch='.GET_Request('srch')?>">* Email <i class="fa fa-sort-desc"></i></a>
                                             <?php 
                                         }
                                     }else{
@@ -133,11 +133,11 @@ $is_admin_list = false;
                                     if($sortby == 'name'){
                                         if($sortpos == 'asc'){
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=name&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" >Name <i class="fa fa-sort-asc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=name&sortpos=desc&srch='.GET_Request('srch')?>">* Name <i class="fa fa-sort-asc"></i></a>
                                             <?php 
                                         }else{
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=name&sortpos=asc&srch='.GET_Request('srch')?>" class="text-danger" >Name <i class="fa fa-sort-desc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=name&sortpos=asc&srch='.GET_Request('srch')?>">* Name <i class="fa fa-sort-desc"></i></a>
                                             <?php 
                                         }
                                     }else{
@@ -156,11 +156,11 @@ $is_admin_list = false;
                                     if($sortby == 'num_tasks'){
                                         if($sortpos == 'asc'){
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=num_tasks&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" ># of Tasks <i class="fa fa-sort-asc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=num_tasks&sortpos=desc&srch='.GET_Request('srch')?>">* # of Tasks <i class="fa fa-sort-asc"></i></a>
                                             <?php 
                                         }else{
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=num_tasks&sortpos=asc&srch='.GET_Request('srch')?>" class="text-danger" ># of Tasks <i class="fa fa-sort-desc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=num_tasks&sortpos=asc&srch='.GET_Request('srch')?>">* # of Tasks <i class="fa fa-sort-desc"></i></a>
                                             <?php 
                                         }
                                     }else{
@@ -179,11 +179,11 @@ $is_admin_list = false;
                                     if($sortby == 'registered'){
                                         if($sortpos == 'asc'){
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=registered&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" >Registered <i class="fa fa-sort-asc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=registered&sortpos=desc&srch='.GET_Request('srch')?>">* Registered <i class="fa fa-sort-asc"></i></a>
                                             <?php 
                                         }else{
                                             ?>
-                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=registered&sortpos=asc&srch='.GET_Request('srch')?>" class="text-danger" >Registered <i class="fa fa-sort-desc"></i></a>
+                                            <a href="<?php echo wcrm_admin_url('customers').'?sortby=registered&sortpos=asc&srch='.GET_Request('srch')?>">* Registered <i class="fa fa-sort-desc"></i></a>
                                             <?php 
                                         }
                                     }else{
@@ -244,7 +244,15 @@ $is_admin_list = false;
                                     ?>
                                 </td>
                                 <td><?php echo wcrm_get_status_name_text($user_level) ?></td>
-                                <td><span class="badge status-<?php echo strtolower(str_replace(" ","-",$status)) ?>" ><?php echo $status ?></span></td>
+                                <td>
+                                    <?php 
+                                    if(strtolower($status) == 'active'){
+                                        echo '<span class="text-success">Active</span>';
+                                    }else{
+                                        echo '<span class="text-danger">In-Active</span>';
+                                    }
+                                    ?>
+                                </td>
                                 <td><?php echo wcrm_date_format(gArrayItem($customer,'user_registered')) ?></td>
                                 <td class="text-right actions">
                                     <div class="dropdown">

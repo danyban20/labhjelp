@@ -58,7 +58,8 @@ $is_admin_list = true;
                             <th class="text-left"><div>Email</div></th>
                             <th class="text-left"><div>Name</div></th>
                             <th class="text-left"><div>Company</div></th>
-                            <th class="text-left"><div>Tasks</div></th>
+                            <th class="text-left"><div>Assignable to Tasks</div></th>
+                            <th class="text-left"><div>Assigned Tasks</div></th>
                             <th class="text-left"><div>Role</div></th>
                             <th style="width:150px"><div>Status</div></th>
                             <th style="width:150px"><div>Registered</div></th>
@@ -85,7 +86,7 @@ $is_admin_list = true;
                             }
                             $initials = strtoupper(substr($firstname,0,1).substr($lastname,0,1));
 
-                            $num_tasks = gArrayItem($this->tasks_class->get_tasks(['total_only' => 1, 'user_id' => $admin_id]),'total_tasks');
+                            $num_tasks = gArrayItem($this->tasks_class->get_tasks(['total_only' => 1, 'admin_id' => $admin_id]),'total_tasks');
                             ?>
                             <tr data-Admin_id="<?php echo $admin_id ?>">
                                 <td>
@@ -102,6 +103,7 @@ $is_admin_list = true;
                                     }
                                     ?>
                                 </td>
+                                <td><?php echo (get_user_meta($admin_id,'task_assignable',true) == 1) ? 'yes': 'no' ?></td>
                                 <td>
                                     <?php 
                                     if($num_tasks > 0){
@@ -110,7 +112,7 @@ $is_admin_list = true;
                                         echo '&nbsp;';
                                     }
                                     ?>
-                                </td>
+                                </td> 
                                 <td><?php echo wcrm_get_status_name_text($user_level) ?></td>
                                 <td><span class="badge status-<?php echo strtolower(str_replace(" ","-",$status)) ?>" ><?php echo $status ?></span></td>
                                 <td><?php echo gArrayItem($customer,'user_registered') ?></td>

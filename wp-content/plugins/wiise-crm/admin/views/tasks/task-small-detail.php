@@ -37,13 +37,8 @@ $start_date     = date("Y-m-d",strtotime($start));
 $end_date       = date("Y-m-d",strtotime($end));
 
 
-if(gArrayItem($task_data,'allday')){
-    $start_time = '8:00';
-    $end_time   = '16:00';
-}else{
-    $start_time = date("H:i",strtotime($start));
-    $end_time   = date("H:i",strtotime($end));
-}
+$start_time = date("H:i",strtotime($start));
+$end_time   = date("H:i",strtotime($end));
 
 $admin_ids = wcrm_get_task_admin_ids($task_data,$task_date);
 $assignee_html = '';

@@ -90,7 +90,7 @@ if(count($admin_ids) > 0){
     foreach($admin_ids as $admin_id){                                
         foreach($wcrm_admins as $admin){
             if($admin['ID'] == $admin_id){
-                $assigned_to .= '<div class="admin-initials admin-initials-'.$admin_id.'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                $assigned_to .= '<div class="admin-initials admin-initials-'.$admin_id.'" data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
             }
 
         }
@@ -99,7 +99,7 @@ if(count($admin_ids) > 0){
     if($admin_id > 0){
         foreach($wcrm_admins as $admin){
             if($admin['ID'] == $admin_id){
-                $assigned_to = '<div class="admin-initials admin-initials-'.$admin_id.'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                $assigned_to = '<div class="admin-initials admin-initials-'.$admin_id.'" data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
             }
 
         }
@@ -110,7 +110,6 @@ if(count($admin_ids) > 0){
 
 $task_date_display     = wcrm_get_task_display_date($task);
 
-$num_actions = $this->tasks_class->count_actions($task_id);
 
 
 $date_to_complete_str = '-';
@@ -123,7 +122,7 @@ if($date_to_complete != '0000-00-00 00:00:00'){
 }
 
 if($task_type == 'holidays') $task_type = 'HomeOffice/Holdiays';
-
+global $wpdb;
 $num_inbox = gArrayItem($wpdb->get_row("SELECT COUNT(*) as num_inbox FROM wcrm_tasks_activities WHERE task_id = ".$task_id." AND message_id > 0",ARRAY_A),'num_inbox');
 
 ?>

@@ -131,7 +131,7 @@
             dateFormat: "<?php echo get_date_format_map(get_wcrm_date_format()) ?>",
             clickOpens: true,
             closeOnSelect: true,
-            firstDayOfWeek: 1
+            firstDayOfWeek: 1,
             onChange: function(selectedDates, dateStr, instance) {
                     showHideTimeFields();
                 }                
@@ -178,6 +178,7 @@
                 height: 'auto',
                 contentHeight: 'auto',
                 expandRows: true,
+                dayMaxEventRows: 3,
                 editable: true,
                 eventDurationEditable: true,
                 eventStartEditable: true,
@@ -286,9 +287,6 @@
                     $('.fc-dayGridMonth-view').find('.fc-daygrid-day-events').css('background-color','unset');
 
                     $('.fc-dayGridMonth-view').find('.fc-daygrid-day-events').each(function (){
-                        if($(this).find('.fc-daygrid-event-harness').length > 2){
-                            $(this).css('border','1px solid #ff0000');
-                        }
                     });
 
                     resizeCalendar();

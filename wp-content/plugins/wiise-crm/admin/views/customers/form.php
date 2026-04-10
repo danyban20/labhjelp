@@ -283,11 +283,6 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
                         <label for="newpassword">New Password</label>
                         <input type="text" class="form-control form-control-sm" placeholder="New Password" name="newpassword" id="password" value="" autocomplete="new-password" >
                     </div>
-                    <div class="form-group  adminOnly" <?php echo ($user_level == 'admin' || $user_level == 'developer') ? '' : 'style="display:none"' ?> >
-                        <label for="signature">Send Notification</label>
-                        <input type="checkbox" class=""  name="send_admin_notification" id="send_admin_notification" value="1" >
-                    </div>
-
                     <div class="form-group  customlabel adminOnly" <?php echo ($user_level == 'admin' || $user_level == 'developer') ? '' : 'style="display:none"' ?> >
                         <label for="signature">Signature</label>
                         <textarea class="form-control form-control-sm" placeholder="Signature" name="signature" id="signature" style="height:100%;" ><?php echo get_user_meta($user_id,'wcrm_user_signature',true) ?></textarea>
@@ -301,6 +296,21 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
                         <label for="signature">Icon Text Color</label>
                         <input type="text" name="icon_text_color" class="form-control colorpicker" value="<?php echo $icon_text_color ?>" >
                     </div>
+                    <div class="form-group   adminOnly" <?php echo ($user_level == 'admin' || $user_level == 'developer') ? '' : 'style="display:none"' ?> >
+                        <label for="signature">Assignable to Tasks</label>
+                        <input type="checkbox" name="task_assignable" class=" " value="1" <?php echo (get_user_meta($user_id,'task_assignable',true) == 1) ? 'checked' : '' ?> >
+                    </div>
+
+                    <?php
+                    if(intval($user_id) == 0){
+                        ?>
+                        <div class="form-group  adminOnly" <?php echo ($user_level == 'admin' || $user_level == 'developer') ? '' : 'style="display:none"' ?> >
+                            <label for="signature">Send Account Creation Notification</label> 
+                            <input type="checkbox" class=""  name="send_admin_notification" id="send_admin_notification" value="1" >
+                        </div>
+                        <?php
+                    } ?>
+
 
                 </div>
             </div>
@@ -308,7 +318,7 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
     </div>
 
     <div class="mt-4">
-        <button class="btn btn-primary <?php echo ($user_id > 0) ? 'btn-ready' : '' ?>" id="btnSaveCustomer" >Submit</button>
+        <button class="btn btn-primary <?php echo ($user_id > 0) ? 'btn-ready' : '' ?>" id="btnSaveCustomer" >Submit</button> 
     </div>
 </form>
 
@@ -346,6 +356,7 @@ iF(!in_array(wcrm_get_logged_user_level(),['superadmin','developer','admin'],tru
     position:fixed;
     left:260px;
     bottom:10px;
+    z-index: 99999;
 }
 
 </style>

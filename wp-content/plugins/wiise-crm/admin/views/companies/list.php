@@ -54,11 +54,11 @@ $company_types = gArrayItem($data,'company_types');
                                 if($sortby == 'name'){
                                     if($sortpos == 'asc'){
                                         ?>
-                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=name&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" >Name <i class="fa fa-sort-asc"></i></a>
+                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=name&sortpos=desc&srch='.GET_Request('srch')?>" >* Name <i class="fa fa-sort-asc"></i></a>
                                         <?php 
                                     }else{
                                         ?>
-                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=name&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" >Name <i class="fa fa-sort-desc"></i></a>
+                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=name&sortpos=desc&srch='.GET_Request('srch')?>" >* Name <i class="fa fa-sort-desc"></i></a>
                                         <?php 
                                     }
                                 }else{
@@ -79,11 +79,11 @@ $company_types = gArrayItem($data,'company_types');
                                 if($sortby == 'num_users'){
                                     if($sortpos == 'asc'){
                                         ?>
-                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=num_users&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" >Users <i class="fa fa-sort-asc"></i></a>
+                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=num_users&sortpos=desc&srch='.GET_Request('srch')?>" >* Users <i class="fa fa-sort-asc"></i></a>
                                         <?php 
                                     }else{
                                         ?>
-                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=num_users&sortpos=asc&srch='.GET_Request('srch')?>" class="text-danger" >Users <i class="fa fa-sort-desc"></i></a>
+                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=num_users&sortpos=asc&srch='.GET_Request('srch')?>" >* Users <i class="fa fa-sort-desc"></i></a>
                                         <?php 
                                     }
                                 }else{
@@ -102,11 +102,11 @@ $company_types = gArrayItem($data,'company_types');
                                 if($sortby == 'registered'){
                                     if($sortpos == 'asc'){
                                         ?>
-                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=registered&sortpos=desc&srch='.GET_Request('srch')?>" class="text-danger" >Registered <i class="fa fa-sort-asc"></i></a>
+                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=registered&sortpos=desc&srch='.GET_Request('srch')?>" >* Registered <i class="fa fa-sort-asc"></i></a>
                                         <?php 
                                     }else{
                                         ?>
-                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=registered&sortpos=asc&srch='.GET_Request('srch')?>" class="text-danger" >Registered <i class="fa fa-sort-desc"></i></a>
+                                        <a href="<?php echo wcrm_admin_url('companies').'?sortby=registered&sortpos=asc&srch='.GET_Request('srch')?>" >* Registered <i class="fa fa-sort-desc"></i></a>
                                         <?php 
                                     }
                                 }else{

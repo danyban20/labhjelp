@@ -144,7 +144,9 @@
             background-color: #FD780E;    
         }
 
-
+        .form-group label{
+            cursor: pointer;
+        }
         .btn{
             border-radius: 10px;
             padding-left:20px;
@@ -550,7 +552,6 @@
     }
     .table-wcrm tbody tr:hover td{
         background-color: #037aff;
-        color:#fff;
     }
     .table-wcrm tbody td:first-child{
         border-left:1px solid #c6cfd5;
@@ -886,7 +887,25 @@
     <?php 
     $theme_colors = wcrm_get_theme_colors(1);
     ?>
-    .card .card-body,.table-wcrm tbody td, .table-wcrm tbody tr:hover td{
+
+    .table-wcrm tbody tr td{
+        <?php if(gArrayItem($theme_colors,'table_row_text_color') != '') echo 'color:'.$theme_colors['table_row_text_color'].' !important;'."\n"; ?>
+        <?php if(gArrayItem($theme_colors,'table_row_bg_color') != '') echo 'background-color:'.$theme_colors['tabl_row_bg_color'].' !important;'."\n"; ?>
+    }
+    .table-wcrm tbody tr:hover td{
+        <?php if(gArrayItem($theme_colors,'table_row_hover_text_color') != '') echo 'color:'.$theme_colors['table_row_hover_text_color'].' !important;'."\n"; ?>
+        <?php if(gArrayItem($theme_colors,'table_row_hover_bg_color') != '') echo 'background-color:'.$theme_colors['table_row_hover_bg_color'].' !important;'."\n"; ?>
+    }
+    .table-wcrm tbody tr td a{
+        <?php if(gArrayItem($theme_colors,'table_row_link_text_color') != '') echo 'color:'.$theme_colors['table_row_link_text_color'].' !important;'."\n"; ?>
+        <?php if(gArrayItem($theme_colors,'table_row_link_bg_color') != '') echo 'background-color:'.$theme_colors['table_row_link_bg_color'].' !important;'."\n"; ?>
+    }
+    .table-wcrm tbody tr:hover td a{
+        <?php if(gArrayItem($theme_colors,'table_row_link_hover_text_color') != '') echo 'color:'.$theme_colors['table_row_link_hover_text_color'].' !important;'."\n"; ?>
+        <?php if(gArrayItem($theme_colors,'table_row_link_hover_bg_color') != '') echo 'background-color:'.$theme_colors['table_row_link_hover_bg_color'].' !important;'."\n"; ?>
+        text-decoration: underline;
+    }
+    .card .card-body,.table-wcrm tbody td{
         <?php if(gArrayItem($theme_colors,'body_text_color') != '') echo 'color:'.$theme_colors['body_text_color'].' !important;'."\n"; ?>
     }
     .header-desktop a, .account-item > .content > a, .noti__item i,.card a, .card button i, .card .arrow i{

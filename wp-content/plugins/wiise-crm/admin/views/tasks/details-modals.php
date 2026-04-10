@@ -18,6 +18,14 @@
                     <div class="error_msgs"></div>
 
                     <form method="post" id="formUpdateCustomer">
+                        <?php
+                        $company_id = $task['company_id'];
+                        $company_name = '';
+                        if($company_id > 0){
+                            $company = get_post($company_id);
+                            $company_name = $company->post_title;
+                        }
+                        ?>
                         <input type="hidden" name="wcrm_action" value="update_task_customer" >
                         <input type="hidden" name="task_id" value="<?php echo $task['ID'] ?>" >
                         <input type="hidden" name="user_id" value="<?php echo $task['user_id'] ?>" >
@@ -211,136 +219,7 @@
                             </div>
                             <?php
                         }
-
-                        if(gArrayItem($task,'task_type') == 'single' || gArrayItem($task,'task_type') == 'holidays'){
-                            $start = gArrayItem($task,'start');
-                            $end = gArrayItem($task,'end');
-                            if($end == '0000-00-00 00:00:00') $end = $start;
-                            if($start != '0000-00-00 00:00:00' && $start != ''){
-
-                                $task_start = new DateTime($start);
-                                $task_end   = new DateTime($end);
-
-                                $start_date = $task_start->format("Y-m-d");
-                                $start_hour = $task_start->format("H");
-                                $start_min  = $task_start->format("i");
-
-                                $end_date   = $task_end->format("Y-m-d");
-                                $end_hour   = $task_end->format("H");
-                                $end_min    = $task_end->format("i");
-
-
-                                $show_time  = (gArrayItem($task,'allday') == 1) ? 0 : 1;
-                            }else{
-                                $start_date = '';
-                                $start_hour = '';
-                                $start_min = '';
-
-                                $end_date   = '';
-                                $end_hour   = '';
-                                $end_min    = '';
-                                $show_time  = 0;
-                            }
-
-
-                            ?>
-                            <hr>
-                            <div class="form-group">
-                                <h5>Schedule Date</h5>
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label>Start Date</label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <div>
-                                            <div class="field-with-icon float-left w-auto d-inline mr-1">
-                                                <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="start_date" value="<?php echo wcrm_date_format($start_date) ?>" class="form-control form-control-sm datepicker" type="text" style="width:130px"  >
-                                            </div>
-                                            <div class="float-left mr-3 task_end_wrap" style="<?php echo ($show_time == 1) ? 'display:inline;' : 'display:none' ?>">
-                                                <div class="timepicker2">
-                                                    <img src="<?php echo wcrm_icon('clock-2.svg') ?>" >
-                                                    <select name="start_time_hr" class="form-control form-control-sm" >
-                                                        <?php 
-                                                        for($i = 0; $i < 24; $i++){
-                                                            $hr = ($i < 10) ? '0'.$i : $i;
-                                                            echo '<option value="'.$hr.'" ';
-                                                            if($hr == $start_hour) echo ' selected ';
-                                                            echo ' >';
-                                                            echo $hr;
-                                                            echo '</option>';
-                                                        }
-                                                        ?>
-                                                    </select>
-                                                    <span>:</span>
-                                                    <select name="start_time_min" class="form-control form-control-sm" >
-                                                        <?php 
-                                                        for($i = 0; $i < 60; $i++){
-                                                            $min = ($i < 10) ? $min = '0'.$i : $i;
-                                                            echo '<option value="'.$min.'" ';
-                                                            if($min == $start_min) echo ' selected ';
-                                                            echo ' >'.$min.'</option>';
-                                                        }
-                                                        ?>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div style="clear: both;"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label>End Date</label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <div>
-                                            <div class="field-with-icon float-left w-auto d-inline mr-1">
-                                                <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="end_date" value="<?php echo wcrm_date_format($end_date) ?>" class="form-control form-control-sm datepicker" type="text" style="width:130px"  >
-                                            </div>
-                                            <div class="float-left mr-3 task_end_wrap" style="<?php echo ($show_time == 1) ? 'display:inline;' : 'display:none' ?>">
-                                                <div class="timepicker2">
-                                                    <img src="<?php echo wcrm_icon('clock-2.svg') ?>" >
-                                                     <select name="end_time_hr" class="form-control form-control-sm" >
-                                                        <?php 
-                                                        for($i = 0; $i < 24; $i++){
-                                                            $hr = ($i < 10) ? '0'.$i : $i;
-                                                            echo '<option value="'.$hr.'" ';
-                                                            if($hr == $end_hour) echo ' selected ';
-                                                            echo ' >';
-                                                            echo $hr;
-                                                            echo '</option>';
-                                                        }
-                                                        ?>
-                                                    </select>
-                                                    <span>:</span>
-                                                    <select name="end_time_min" class="form-control form-control-sm" >
-                                                        <?php 
-                                                        for($i = 0; $i < 60; $i++){
-                                                            $min = ($i < 10) ? $min = '0'.$i : $i;
-                                                            echo '<option value="'.$min.'"  ';
-                                                            if($min == $end_min) echo ' selected ';
-                                                            echo ' >'.$min.'</option>';
-                                                        }
-                                                        ?>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div style="clear: both;"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label>All Day </label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <input type="checkbox" name="allday" value="1" <?php echo ($show_time == 0) ? 'checked' : '' ?>  > <label>All day?</label> 
-                                    </div>
-                                </div>
-                            </div>
-                            <hr>
-                            <?php 
-                        }
+                        display_date_fields($task,2,'details');
                         ?>
                         <div class="form-group">
                             <div class="row">
@@ -367,33 +246,15 @@
                                     if(count($admin_ids) == 0 && $task['admin_id'] > 0) $admin_ids[] = $task['admin_id'];
                                     ?>
                                     <div class="border pt-3">
-                                        <div style="max-height:200px;overflow-y:auto">
-                                            <div><input  type="checkbox" name="admin_id[]" value="<?php echo get_current_user_id() ?>" <?php echo (wcrm_in_array($logged_user_id,$admin_ids,true)) ? 'checked' : '' ?> >
-                                                <span class=" badge admin-initials-<?php echo get_current_user_id()?>" style="font-size:100%;font-weight:normal;" >You (<?php echo $logged_user->user_email ?>)</span></div>
+                                        <div style="max-height:200px;overflow-y:auto;padding:5px 10px">
                                             <?php 
-                                            foreach($wcrm_admins as $admin){
-                                                if(is_object(gArrayItem($admin,'data'))){
-                                                    $data = $admin['data'];
-                                                    $email = $data->user_email;
-                                                }else{
-                                                    $email = gArrayItem($admin,'user_email');
-                                                }
-                                                if($logged_user_id != $admin['ID']){
-                                                    ?>
-                                                    <div>
-                                                        <input  type="checkbox" name="admin_id[]" value="<?php echo $admin['ID'] ?>" <?php if(wcrm_in_array($admin['ID'],$admin_ids)) echo 'checked' ?> >
-                                                        <span class=" badge admin-initials-<?php echo $admin['ID']?>" style="font-size:100%;font-weight:normal;" >
-                                                            <?php  echo gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'('.$email.')'  ?>        
-                                                        </span>
-                                                    </div>
-                                                    <?php
-                                                }
-                                            }
+                                            $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+                                            wcrm_display_admin_fields('updateTaskDetailsModal',$admin_ids);
                                             ?>
                                         </div>
                                     </div>
                                     <div class="is_private mt-2" <?php if($task['admin_id'] != $logged_user_id) echo 'style="display:none"' ?>  >
-                                        <input type="checkbox" name="is_private" value="1" <?php if($task['is_private'] == 1) echo 'checked' ?> > Private Task?
+                                        <input type="checkbox" name="is_private" value="1"  <?php if($task['is_private'] == 1) echo 'checked' ?> > Private Task?
                                     </div>
                                 </div>
                             </div>
@@ -487,7 +348,7 @@
                                     <textarea name="comments" class="form-control form-control-sm"></textarea>
                                 </div>
                             </div>
-                            <p><input type="checkbox" name="send_email" value="1" checked> Send Email to Customer (<?php echo $user->user_email ?>)</p>
+                            <p><input type="checkbox" name="send_email" value="1" checked> Send Email to Customer (<?php echo $customer_email ?>)</p>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -525,28 +386,10 @@
                                     if(count($admin_ids) == 0 && $task['admin_id'] > 0) $admin_ids[] = $task['admin_id'];
                                     ?>
                                     <div class="border">
-                                        <div style="max-height:200px;overflow-y:auto;padding:10px">
-                                            <div><input  type="checkbox" name="admin_id[]" value="<?php echo get_current_user_id() ?>" <?php echo (wcrm_in_array($logged_user_id,$admin_ids,true)) ? 'checked' : '' ?> >
-                                                <span class=" badge admin-initials-<?php echo get_current_user_id()?>" style="font-size:100%;font-weight:normal;" >You (<?php echo $logged_user->user_email ?>)</span></div>
+                                        <div style="max-height:200px;overflow-y:auto;padding:10px;padding:5px 10px">
                                             <?php 
-                                            foreach($wcrm_admins as $admin){
-                                                if(is_object(gArrayItem($admin,'data'))){
-                                                    $data = $admin['data'];
-                                                    $email = $data->user_email;
-                                                }else{
-                                                    $email = gArrayItem($admin,'user_email');
-                                                }
-                                                if($logged_user_id != $admin['ID']){
-                                                    ?>
-                                                    <div>
-                                                        <input  type="checkbox" name="admin_id[]" value="<?php echo $admin['ID'] ?>" <?php if(wcrm_in_array($admin['ID'],$admin_ids)) echo 'checked' ?> >
-                                                        <span class=" badge admin-initials-<?php echo $admin['ID']?>" style="font-size:100%;font-weight:normal;" >
-                                                            <?php  echo gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'('.$email.')'  ?>        
-                                                        </span>
-                                                    </div>
-                                                    <?php
-                                                }
-                                            }
+                                            $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+                                            wcrm_display_admin_fields('updateTaskAssigneeModal',$admin_ids);
                                             ?>
                                         </div>
                                     </div>
@@ -655,3 +498,5 @@
         }
     }
     ?>
+
+<br /><b>Warning</b>:  Undefined variable $company_name in <b>D:\laragon\www\labhjelp\wp-content\plugins\wiise-crm\admin\views\tasks\details-modals.php</b> on line <b>50</b><br />

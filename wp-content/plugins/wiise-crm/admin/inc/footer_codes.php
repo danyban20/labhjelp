@@ -165,10 +165,10 @@ if(gArrayItem($_SESSION,'main_logged_user_id') > 0){
         $(document).ready(function (){
             $wcrmConfirmModal = $('#wcrmConfirmModal');
             $wcrmConfirmModal.find('.btn-ok').click(function(){
-                console.log(wcrmConfirmCallback);
+                // /console.log(wcrmConfirmCallback);
                 if(typeof wcrmConfirmCallback == 'function'){ 
                     wcrmConfirmCallback();
-                    $wcrmConfirmModal.modal('hide');
+                    $('#site_logo').focus(); // button outside modal
                 }
                 $wcrmConfirmModal.modal('hide');
             });
@@ -182,7 +182,9 @@ if(gArrayItem($_SESSION,'main_logged_user_id') > 0){
                 showAlertMessages();    
             }                        
             ?>
-
+            $('#wcrmConfirmModal').on('hide.bs.modal', function () {
+                $('#someSafeElement').focus(); // button outside modal
+            });
 
             $('.wysiwyg-input').summernote({
                 height: 200,

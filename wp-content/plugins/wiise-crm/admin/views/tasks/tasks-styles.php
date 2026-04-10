@@ -213,7 +213,21 @@
         margin-left:-1px;
         margin-right:-1px;
     }
-
+    .fc-direction-ltr .fc-daygrid-more-link {
+        /* float: left; */
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #F78000;
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 3px;
+        font-size: 10px;
+    }
+    .fc .fc-daygrid-more-link:hover{
+        background-color: #0E5BA0;
+    }
 
     .calendar .calendar-header th:first-child{
     }

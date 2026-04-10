@@ -125,14 +125,7 @@ ob_start();
     .flag-normal{
         color:#999;
     }
-    .admin-initials{
-        width:18px;
-        height:18px;
-        line-height: 18px;
-        border-radius: 18px;
-        font-size:10px;
-    }
-
+ 
 </style>
 <?php 
 $head_codes = ob_get_clean();

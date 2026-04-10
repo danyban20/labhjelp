@@ -1521,14 +1521,8 @@ if(!function_exists('wcrm_get_task_data')){
             $data2['editable']      = true;
 
 
-            if(gArrayItem($task,'allday')){
-                $data2['allDay'] = true;
-                $data2['start'] = date("Y-m-d",strtotime(gArrayItem($task,'start'))).' 08:00:00';
-                $data2['end'] = date("Y-m-d",strtotime(gArrayItem($task,'end'))).' 16:00:00';
-            }else{
-                $data2['start'] = gArrayItem($task,'start');
-                $data2['end'] = gArrayItem($task,'end');
-            }
+            $data2['start'] = gArrayItem($task,'start');
+            $data2['end'] = gArrayItem($task,'end');
             $data2['id']             = date("Ymd",strtotime($task['dateadded'])).gArrayItem($task,'ID');
             
             $data2['start'] = date('Y-m-d\TH:i:s', strtotime($data2['start']));
@@ -1538,7 +1532,7 @@ if(!function_exists('wcrm_get_task_data')){
             $admin_ids = wcrm_get_task_admin_ids($task,$data2['start']);
 
             if(count($admin_ids) > 1) $class = 'admin-initials-multiple';
-            else $class = 'admin-initials-'.$admin_ids[0];
+            else $class = 'admin-initials-'.gArrayItem($admin_ids,0);
             $data2['classNames']    =  [$class];
 
             $start = new DateTime($data2['start']);
@@ -1560,7 +1554,6 @@ if(!function_exists('wcrm_get_task_data')){
                     $dayStart = clone $current;
                     $dayEnd = clone $current;
 
-
                     // If first day, keep original start time
                     if ($current->format('Y-m-d') === $start->format('Y-m-d')) {
                         $dayStart = clone $start;
@@ -1569,7 +1562,7 @@ if(!function_exists('wcrm_get_task_data')){
                     }
 
                     // If last day, keep original end time
-                    if ($current->format('Y-m-d') === $end->format('Y-m-d')) {
+                     if ($current->format('Y-m-d') === $end->format('Y-m-d')) {
                         $dayEnd = clone $end;
                     } else {
                         $dayEnd->setTime(16, 0, 0);
@@ -1582,6 +1575,7 @@ if(!function_exists('wcrm_get_task_data')){
      
                     $current->modify('+1 day');
                     array_push($data1,$data3);
+
 
                 }
 
@@ -2029,6 +2023,9 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
         ob_start();
         global $wpdb;
 
+        $wcrm_admins = get_wcrm_admins();
+
+ 
         $tasks_class = new wcrmTasks;
 
         $settings = json_decode(get_option('wcrm-sending_receiving_settings'),true);
@@ -2147,18 +2144,30 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                     ) );
 
                     $row = $wpdb->get_row("SELECT COUNT(*) AS num_rows FROM $wpdb->postmeta WHERE meta_key = 'source_email_id' and meta_value LIKE '".$uid."' ", ARRAY_A);
+
+                    $subject        = $overview[0]->subject;
+                    $decoded = imap_mime_header_decode($subject);
+                    $finalSubject = '';
+                    foreach ($decoded as $part) {
+                        $finalSubject .= $part->text;
+                    }                           
+                    $subject = $finalSubject;
+
+                    if(GET_Request('debug') > 0 && strpos($subject,'20260331482') !== false){
+                        //$row['num_rows'] = 0;                    
+                    }
+                    echo print_r_pre($row);
+
+
+
                     if(gArrayItem($row,'num_rows') > 0){
 
-                        $subject        = $overview[0]->subject;
-                        $decoded = imap_mime_header_decode($subject);
-                        $finalSubject = '';
-                        foreach ($decoded as $part) {
-                            $finalSubject .= $part->text;
-                        }                           
-                        $subject = $finalSubject;
                         echo 'subject='.$subject.'<br>';
                         echo 'existed<br>';
                     }else{
+                        echo 'subject='.$subject.'<br>';
+                        echo 'New<br>';
+
                         $has_new_inbox = 1;
                         $flattenedParts = wcrm_flattenParts($structure->parts);
 
@@ -2356,7 +2365,7 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                         }else{
                             if($sender_email != ''){
                                 // LOOK FOR ACTIVE TASKS BY CUSTOMER EMAIL
-                                $customer = get_user_by('email',$sender_email);
+                                $customer = wcrm_get_user_by_email($sender_email);
                                 if($customer){
                                     $customer_id = $customer->ID;
                                     $tasks = $wpdb->get_results("SELECT * FROM wcrm_tasks WHERE user_id = ".$customer_id." AND status != 'completed' AND datereceived >= '".date("Y-m-d H:i:s",strtotime("-14 Days"))."' ORDER BY dateupdated DESC LIMIT 1 ",ARRAY_A);
@@ -2382,32 +2391,19 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                             }
                         }
                         
+                        $post_parent = 0; 
                         if(gArrayItem($task,'ID') > 0){
                             $task_id = gArrayItem($task,'ID');
                             $added_to_task = $task_id;
                             $add_inbox = true;
 
-                            $r = $wpdb->get_row("SELECT * FROM wcrm_tasks_activities WHERE task_id = ".$task_id." AND message_id = '".$uid."' ",ARRAY_A);
-                            if(count($r)  == 0){
+                            $created_from = gArrayItem($task,'created_from');
 
-                                $tasks_class->update_task_status($task_id,'customer-replied');                    
-                                $tasks_class->mark_unread($task_id);
-
-                                update_post_meta($task_id,'is_read',0);
-
-                                $activity_data = [];    
-                                $activity_data['task_id']       = $task_id;
-                                $activity_data['action']        = 'customer_comment';   
-                                $activity_data['details']       = $message;
-                                $activity_data['message_id']    = $uid;
-                                $tasks_class->save_task_activity($activity_data);
-
-                                $admin = $tasks_class->get_last_admin($task_id);
-                                if($admin != null){
-                                    $customer = get_user_by('ID',$task['user_id']);
-                                    wcrm_send_email('admin_task_customer_replied',['receiver_email' => $admin->user_email, 'admin' => $admin, 'customer' => $customer, 'task' => $task, 'message' => $message]);    
-                                }
+                            if(strpos($created_from,'inbox-') !== false){ // IF TASK IS FOUND LOOK FOR INBOX ID AND ADD AS PARENT
+                                $post_parent = str_replace('inbox-','',$created_from);
                             }
+
+
                             
                             update_post_meta($inbox_id,'task_id',$task_id);
                         }else{
@@ -2417,7 +2413,7 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
 
                         // GET ALL INBOX FROM THE SAME SENDER AND CHECK IF ANY HAVE SIMILAR SUBJECT
 
-                        $post_parent = 0; 
+
                         $args = [
                             'post_type'      => WCRM_INBOX_POST_TYPE, // change if custom post type
                             'post_status'    => 'any',
@@ -2436,12 +2432,97 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                             while ($query->have_posts()) { 
                                 $query->the_post();
 
-                                $title = get_the_title();
-                                $score = wcrm_subject_similarity_score($subject, $title);
+                                if(strpos($subject,'Vi har mottatt en Serviceforespørsel') === false){
+                                    $title = get_the_title();
+                                    $score = wcrm_subject_similarity_score($subject, $title);
 
-                                if($score > 60) $post_parent = get_the_ID();
+                                    if($score > 60) $post_parent = get_the_ID();
+                                }
                             }
                         }
+
+
+                        if(gArrayItem($task,'ID') > 0 && strrpos(gArrayItem($task,'created_from'),'inbox-') !== false){
+                            $post_parent = intval(str_replace("inbox-",'',gArrayItem($task,'created_from')));
+
+                            echo 'post_parent='.$post_parent;
+
+                            if($post_parent > 0){
+                                $add_inbox = true;
+                            }
+                        }
+
+                        // IF MERGING INBOX CHECK IF PARENT HAS TASK AND ADD AS COMMENT IF FOUND
+                        if($post_parent > 0){
+                            $result = $wpdb->get_row("SELECT * FROM wcrm_tasks WHERE created_from = 'inbox-".$post_parent."' ",ARRAY_A);
+                            echo print_r_pre($result);
+                            if(gArrayItem($result,'ID') > 0){
+                                $task_id        = $result['ID'];
+                                $parent_task    = $tasks_class->get_task($task_id);
+
+                                $is_admin_reply = false;
+                                foreach($wcrm_admins as $wcrm_admin){
+                                    if(gArrayItem($wcrm_admin,'user_email') == $sender_email){
+                                        $is_admin_reply = true;
+                                        $admin_id = gArrayItem($wcrm_admin,'ID');
+                                    }
+                                }
+
+                                if($is_admin_reply){ // IF THE EMAIL CAME FROM THE ADMIN 
+                                    echo 'admin reply sending email to customer';
+
+                                    $activity_data = [];    
+                                    $activity_data['task_id']       = $task_id;
+                                    $activity_data['admin_id']      = $admin_id;
+                                    $activity_data['action']        = 'admin_comment';  
+                                    $activity_data['details']       = $message;
+                                    $activity_data['message_id']    = $uid;
+                                
+                                    $tasks_class->save_task_activity($activity_data);
+
+
+                                    $customer = get_user_by('ID',gArrayItem($task,'user_id'));
+                                    if($customer){
+                                        $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
+                                        if(!is_array($cc_emails)) $cc_emails = [];
+
+                                        wcrm_send_email('customer_task_admin_commented',['receiver_email' => $customer->user_email, 'customer' => $customer, 'task' => $task, 'message' => $message],$cc_emails);
+                                        $tasks_class->update_task_status($task_id,'waiting-on-customer');
+
+                                        $activity_data['email_sent'] = 1;
+                                    }
+
+                                }else{
+                                    echo 'customer reply sending email to admin';
+                                    $tasks_class->update_task_status($task_id,'customer-replied');                    
+                                    $tasks_class->mark_unread($task_id);
+
+                                    update_post_meta($task_id,'is_read',0);
+
+                                    $activity_data = [];    
+                                    $activity_data['task_id']       = $task_id;
+                                    $activity_data['action']        = 'customer_comment';   
+                                    $activity_data['details']       = $message;
+                                    $activity_data['message_id']    = $uid;
+                                    $tasks_class->save_task_activity($activity_data);
+
+                                    $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+                                    if(!is_array($admin_ids)) $admin_ids = [];
+                                    if(count($admin_ids) == 0 && gArrayItem($task,'admin_id') > 0) $admin_ids[] = $task['admin_id'];
+                                    foreach($admin_ids as $admin_id){
+                                        $admin =  get_user_by('ID',$admin_id);
+                                        echo print_r_pre($admin);
+                                        if($admin != null){
+                                            $customer = get_user_by('ID',$task['user_id']);
+                                            wcrm_send_email('admin_task_customer_replied',['receiver_email' => $admin->user_email, 'admin' => $admin, 'customer' => $customer, 'task' => $task, 'message' => $message]);    
+                                        }
+                                    }
+                                }
+
+                            }
+                        }
+
+
 
                         if($add_inbox){
 
@@ -2478,8 +2559,6 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
 
 
                                 $row = $wpdb->get_row("SELECT * FROM wcrm_email_contacts WHERE email LIKE '".$sender_email."' ",ARRAY_A);
-                                echo "SELECT COUNT(*) as num_found FROM wcrm_email_contacts WHERE email LIKE '".$sender_email."' <br>";
-                                echo print_r_pre($row);
                                 if(gArrayItem($row,'ID') > 0){
 
                                     $wpdb->update('wcrm_email_contacts',[   'num_sent' => gArrayItem($row,'num_sent')+1,
@@ -2858,10 +2937,14 @@ function wcrm_emails_to_task($limit = 100,$wcrm_last_email_cron = null){
                                 $activity_data['message_id']    = $uid;
                                 $tasks_class->save_task_activity($activity_data);
 
-                                $admin = $tasks_class->get_last_admin($task_id);
-                                if($admin != null){
-                                    $customer = get_user_by('ID',$task['user_id']);
-                                    wcrm_send_email('admin_task_customer_replied',['receiver_email' => $admin->user_email, 'admin' => $admin, 'customer' => $customer, 'task' => $task, 'message' => $message]);    
+
+                                if(count($admin_ids) == 0 && gArrayItem($task,'admin_id') > 0) $admin_ids[] = $task['admin_id'];
+                                foreach($admin_ids as $admin_id){
+                                    $admin =  get_user_by('ID',$admin_id);
+                                    echo print_r_pre($admin);
+                                    if($admin != null){
+                                        wcrm_send_email('admin_task_customer_replied',['receiver_email' => $admin->user_email, 'admin' => $admin, 'customer' => $customer, 'task' => $task, 'message' => $message]);    
+                                    }
                                 }
                             }
                         }
@@ -2993,7 +3076,9 @@ function wcrm_list_sort_header($url = '', $title = '', $var = '', $default = 0)
 }
 
 function wcrm_get_task_action_links($task){
-    $task_id = gArrayItem($task,'ID');
+    $task_id = gArrayItem($task,'ID'); 
+     $active_date = wcrm_get_task_active_date($task);
+    $task_number = wcrm_get_task_number($task,$active_date);
     ob_start();
     ?>
     <div class="dropdown">
@@ -3005,8 +3090,16 @@ function wcrm_get_task_action_links($task){
             <a class="dropdown-item" href="#" data-toggle="modal" data-target="#updateCustomerModal<?php echo $task['ID']?>" >Edit Customer</a>
             <a class="dropdown-item btnMarkTaskUnread" data-task_id="<?php echo $task_id ?>" href="#"  <?php echo ($task['is_read'] == 0) ? 'style="display:none"' : '' ?>  >Mark Unread</a>
             <hr class="mb-1 mt-1">
+            <?php if(gArrayItem($task,'status') == 'deleted'){
+                ?>
+                <a class="dropdown-item btnForceDeleteTask" data-task_id="<?php echo $task_id ?>" href="#"  >Delete Permanently</a>
+                <?php
+            }else{
+                ?>
             <a class="dropdown-item btnDeleteTask" data-task_id="<?php echo $task_id ?>" href="#"  >Archive</a>
-            <a class="dropdown-item btnForceDeleteTask" data-task_id="<?php echo $task_id ?>" href="#"  >Delete Permanently</a>
+                <?php
+            }
+            ?>
         </div>
     </div>     
     <?php
@@ -3042,5 +3135,331 @@ function wcrm_update_task_service_types(){
     }
     echo '</table>';
     die();
+
+}
+
+function wcrm_display_admin_fields($index = '',$admin_ids = []){
+    if(!is_array($admin_ids)) $admin_ids = [];
+     global $wcrm_admins;
+
+    $logged_user = wp_get_current_user();
+    $logged_user_id = $logged_user->ID;
+    $loggeed_user_email = $logged_user->user_email;
+    $loggeed_user_firstname = get_user_meta($logged_user_id, 'first_name',true);
+    $loggeed_user_lasstname = get_user_meta($logged_user_id, 'last_name',true);
+
+    $your_initials = wcrm_get_admin_initials($logged_user_id);
+    $checked1 = ((is_array($admin_ids) && count($admin_ids) == 0) || in_array($logged_user_id,$admin_ids,true)) ? ' checked ' : "";
+    foreach($wcrm_admins as $admin){
+        foreach($admin_ids as $admin_id){
+            if($logged_user_id == $admin_id)$checked1 = 'checked';
+        }
+    }
+    ?>
+
+
+    <?php 
+    if(get_user_meta($logged_user_id,'task_assignable',true) == 1){
+        ?>
+        <div>
+            <label  class="d-block" for="admin_field_<?php echo $index.'_'.$logged_user_id ?>">
+                <input type="checkbox" name="admin_id[]" value="<?php echo $logged_user_id ?>" id="admin_field_<?php echo $index.'_'.$logged_user_id ?>" class="add_<?php echo $task_type ?>_task_admin_id"  data-initials="<?php echo $your_initials ?>" <?php echo $checked1  ?> >
+                <span class="admin-initials admin-initials-<?php echo $logged_user_id ?>"><?php echo $your_initials ?></span> <?php echo 'You ('.$loggeed_user_email.')' ?>
+            </label>
+        </div>
+        <?php 
+    }
+    foreach($wcrm_admins as $admin){
+        $firstname = gArrayItem($admin,'firstname');
+        $lastname = gArrayItem($admin,'lastname');
+        if($logged_user_id != $admin['ID']){
+            if(get_user_meta($admin['ID'],'task_assignable',true) == 1){
+            $admin_initials = wcrm_get_admin_initials($admin['ID']);
+            $checked2 = in_array($admin['ID'], $admin_ids,true) ? 'checked' : '';
+                ?>
+                <div>
+                    <label  class="d-block" for="admin_field_<?php echo $index.'_'.$admin['ID'] ?>">
+                        <input type="checkbox" name="admin_id[]" value="<?php echo $admin['ID'] ?>" id="admin_field_<?php echo $index.'_'.$admin['ID'] ?>" class="add_<?php echo $task_type ?>_task_admin_id"  data-initials="<?php echo $admin_initials ?>" <?php echo $checked2 ?> >
+                        <span class="admin-initials admin-initials-<?php echo $admin['ID'] ?>"><?php echo $admin_initials ?></span> <?php echo $firstname .' '.$lastname.'('.gArrayItem($admin,'user_email').')' ?>
+                    </label>
+                </div>
+                <?php
+            }
+        }
+    }
+
+}
+
+
+function display_date_fields($task = [],$cols = 1,$suffix = ''){
+    $start = gArrayItem($task,'start');
+    $end = gArrayItem($task,'end');
+
+    //echo print_r_pre($task);
+    if($end == '0000-00-00 00:00:00') $end = $start;
+    if($start != '0000-00-00 00:00:00' && $start != '' && $start != null){
+
+        $task_start = new DateTime($start);
+        $task_end   = new DateTime($end);
+
+        $start_date = $task_start->format("Y-m-d");
+        $start_hour = $task_start->format("H");
+        $start_min  = $task_start->format("i");
+
+        $end_date   = $task_end->format("Y-m-d");
+        $end_hour   = $task_end->format("H");
+        $end_min    = $task_end->format("i");
+
+
+        $show_time  = (gArrayItem($task,'allday') == 1) ? 0 : 1;
+        if($start_date == $end_date) $show_time = 1;
+
+    }else{
+        $start_date = '';
+        $start_hour = '';
+        $start_min = '';
+
+        $end_date   = '';
+        $end_hour   = 12;
+        $end_min    = '';
+        $show_time  = 0;
+    }
+
+    ?>
+    <div class="form-group date_type_single">
+        <div>Schedule Date</div>
+        <div class="row mb-2 mt-2">
+            <div class="col-md-<?php echo ($cols == 1) ? '3' : '4' ?>">
+                <label>Start Date</label>
+            </div>
+            <div class="col-md-<?php echo ($cols == 1) ? '9' : '8' ?>">
+                <div>
+                    <div class="field-with-icon float-left w-auto d-inline mr-1">
+                        <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="start_date" id="start_date_<?php echo $suffix ?>" data-suffix="<?php echo $suffix ?>" value="<?php echo wcrm_date_format($start_date) ?>" class="form-control form-control-sm create_task_datepicker" type="text" style="width:130px"  >
+                    </div>
+                    <div class="float-left mr-3 task_end_wrap task_time_wrap2"   <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?> >
+                        <div class="timepicker2">
+                            <img src="<?php echo wcrm_icon('clock-2.svg') ?>" >
+                            <select name="start_time_hr" class="form-control form-control-sm" >
+                                <?php 
+                                for($i = 0; $i < 24; $i++){
+                                    $hr = ($i < 10) ? '0'.$i : $i;
+                                    echo '<option value="'.$hr.'" ';
+                                    if($hr == $start_hour) echo ' selected ';
+                                    echo ' >';
+                                    echo $hr;
+                                    echo '</option>';
+                                }
+                                ?>
+                            </select>
+                            <span>:</span>
+                            <select name="start_time_min" class="form-control form-control-sm" >
+                                <?php 
+                                for($i = 0; $i < 60; $i++){
+                                    $min = ($i < 10) ? $min = '0'.$i : $i;
+                                    echo '<option value="'.$min.'" ';
+                                    if($min == $start_min) echo ' selected ';
+                                    echo ' >'.$min.'</option>';
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-<?php echo ($cols == 1) ? '3' : '4' ?>">
+                <label>End Date</label>
+            </div>
+            <div class="col-md-<?php echo ($cols == 1) ? '9' : '8' ?>">
+                <div>
+                    <div class="field-with-icon float-left w-auto d-inline mr-1">
+                        <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="end_date" id="end_date_<?php echo $suffix ?>" data-suffix="<?php echo $suffix ?>" value="<?php echo wcrm_date_format($end_date) ?>" class="form-control form-control-sm create_task_datepicker" type="text" style="width:130px"  >
+                    </div>
+                    <div class="float-left mr-3 task_end_wrap task_time_wrap2"  <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?>>
+                        <div class="timepicker2">
+                            <img src="<?php echo wcrm_icon('clock-2.svg') ?>" >
+                             <select name="end_time_hr" class="form-control form-control-sm" >
+                                <?php 
+                                for($i = 0; $i < 24; $i++){
+                                    $hr = ($i < 10) ? '0'.$i : $i;
+                                    echo '<option value="'.$hr.'" ';
+                                    if($hr == $end_hour) echo ' selected ';
+                                    echo ' >';
+                                    echo $hr;
+                                    echo '</option>';
+                                }
+                                ?>
+                            </select>
+                            <span>:</span>
+                            <select name="end_time_min" class="form-control form-control-sm" >
+                                <?php 
+                                for($i = 0; $i < 60; $i++){
+                                    $min = ($i < 10) ? $min = '0'.$i : $i;
+                                    echo '<option value="'.$min.'" ';
+                                    if($min == $end_min) echo ' selected ';
+                                    echo ' >'.$min.'</option>';
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row task_time_wrap"  <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?>>
+            <div class="col-md-<?php echo ($cols == 1) ? '3' : '4' ?>">
+                <label>All Day </label>
+            </div>
+            <div class="col-md-<?php echo ($cols == 1) ? '9' : '8' ?>">
+                <input type="checkbox" name="allday_single" class="chkAllDay" value="1" <?php echo (gArrayItem($task,'allday') == 1 ) ? 'checked' : '' ?>   > <label></label> 
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row date_type_recurring" style="display:none">
+        <div class="col-12">
+            <div class="form-group date_type_recurring">
+                <div class="float-left mr-4 recurring_task">
+                    <div class="form-group">
+                        <label>Recur Every</label>
+                        <select name="recur_every" class="form-control form-control-sm w-auto">
+                            <option value="every_day">Every Day</option>
+                            <option value="every_week">Every Week</option>
+                            <option value="every_month">Every Month</option>
+                            <option value="every_year">Every Year</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="float-left mr-4 recurring_task">
+                    <div class="form-group recur_every_week" style="display:none">
+                        <label>Every</label>
+                        <select name="recur_every_dayofweek" class="form-control form-control-sm w-auto">
+                            <option value="0">Sunday</option>
+                            <option value="1">Monday</option>
+                            <option value="2">Tuesday</option>
+                            <option value="3">Wednesday</option>
+                            <option value="4">Thursday</option>
+                            <option value="5">Friday</option>
+                            <option value="6">Saturday</option>
+                        </select>
+                    </div>
+                    <div class="form-group recur_every_month" style="display:none">
+                        <label>Every</label>
+                        <?php /*
+                        <input name="recur_every_dateofyear" class="form-control form-control-sm dayofmonthpicker" type="text"  >
+                        */ ?>
+                        <div>
+                            <select name="recur_every_month1" class="form-control form-control-sm w-auto d-inline mr-2">
+                                <option value="1st">1st</option>
+                                <option value="2nd">2nd</option>
+                                <option value="3rd">3rd</option>
+                                <option value="4th">4th</option>
+                            </select>
+                            <select name="recur_every_month2" class="form-control form-control-sm w-auto d-inline">
+                                <option value="Sunday">Sunday</option>
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group recur_every_year" style="display:none">
+                        <label>Every</label>
+                        <div class="field-with-icon">
+                            <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="recur_every_dayofyear" class="form-control form-control-sm datepicker" type="text" style="width:150px"   >
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="clear:both"></div>
+            <div class="mb-3">
+                <div class="d-inline float-left mr-3">
+                    <label>All day task?  </label> <input type="checkbox" name="allday_recurring" class="chkAllDay_R" value="1" class="ml-1" >
+                    <div class="form-group">
+                        
+                    </div>
+                </div>
+                <div class="float-left mr-3 recur_task_time_wrap2" style="display:inline;">
+                    <label>Time Start</label>
+                    <div class="timepicker2">
+                        <img src="<?php echo wcrm_icon('clock-2.svg') ?>" >
+                        <select name="recur_start_time_hr" class="form-control form-control-sm" >
+                            <?php 
+                            for($i = 0; $i < 24; $i++){
+                                $hr = ($i < 10) ? '0'.$i : $i;
+                                echo '<option value="'.$hr.'" ';
+                                if($hr == 8) echo ' selected ';
+                                echo ' >';
+                                echo $hr;
+                                echo '</option>';
+                            }
+                            ?>
+                        </select>
+                        <span>:</span>
+                        <select name="recur_start_time_min" class="form-control form-control-sm" >
+                            <?php 
+                            for($i = 0; $i < 60; $i++){
+                                $min = ($i < 10) ? $min = '0'.$i : $i;
+                                echo '<option value="'.$min.'" >'.$min.'</option>';
+                            }
+                            ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="float-left mr-3 recur_task_time_wrap2" style="display:inline;">
+                    <label>Time End</label>
+                    <div class="timepicker2">
+                        <img src="<?php echo wcrm_icon('clock-2.svg') ?>" >
+                        <select name="recur_end_time_hr" class="form-control form-control-sm" >
+                            <?php 
+                            for($i = 0; $i < 24; $i++){
+                                $hr = ($i < 10) ? '0'.$i : $i;
+                                echo '<option value="'.$hr.'" ';
+                                if($hr == 16) echo ' selected ';
+                                echo ' >';
+                                echo $hr;
+                                echo '</option>';
+                            }
+                            ?>
+                        </select>
+                        <span>:</span>
+                        <select name="recur_end_time_min" class="form-control form-control-sm" >
+                            <?php 
+                            for($i = 0; $i < 60; $i++){
+                                $min = ($i < 10) ? $min = '0'.$i : $i;
+                                echo '<option value="'.$min.'" >'.$min.'</option>';
+                            }
+                            ?>
+                        </select>
+                    </div>
+                </div>
+                <div style="clear: both;"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        
+        $(document).ready(function (){
+            $('.chkAllDay').click(function (){
+                if($(this).is(":checked")){
+                    $('.task_time_wrap2').hide();
+                }else{
+                    $('.task_time_wrap2').show();
+                }
+            });
+
+        });
+
+    </script>
+
+    <?php
 
 }

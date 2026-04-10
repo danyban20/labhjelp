@@ -18,6 +18,8 @@ class wcrmUsers{
 			$this->send_customer_registration_email_to_customer(GET_Request('user'),false,1);
 		}elseif($action == 'login_as'){
 			$this->login_as();
+		}elseif($action == 'get_user_from_email'){
+			$this->get_user_from_email();
 		}
 	}
 
@@ -265,6 +267,7 @@ class wcrmUsers{
 				}
 				update_user_meta($user_id,'wcrm_icon_bg_color',POST_Request('icon_bg_color'));
 				update_user_meta($user_id,'wcrm_icon_text_color',POST_Request('icon_text_color'));
+				update_user_meta($user_id,'task_assignable',intval(POST_Request('task_assignable')));
 
 				wcrm_set_admins_session(true);
 				if(POST_Request('user_level') == 'admin' && intval(POST_Request('send_admin_notification')) == 1){
@@ -475,6 +478,28 @@ class wcrmUsers{
 		return ['status' => 0, 'error_msg' => $error_msg, 'user_id' => $user_id];
 	}
 
+	public function get_user_from_email(){
+		global $wpdb;
+
+
+		$email = GET_Request('email');
+		$user 	= [];
+
+		if($email != ''){
+
+			$sql 	= "SELECT * FROM $wpdb->users WHERE user_email LIKE '%".$email."%' ";
+			$result = $wpdb->get_row($sql,ARRAY_A);
+			if($result){
+				$user = $result;
+			}
+		}
+
+
+		header('Content-Type: application/json');
+		echo json_encode($user);
+		die();
+
+	}
 
 public function get_users($filter = array()) {
 

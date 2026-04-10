@@ -67,7 +67,7 @@ $meta_title = wrcm_get_app_admin_name().' | '.$pg_title;
 
                         if (trim($sender_email) !== '') {
                             $user = $wpdb->get_row("SELECT * FROM $wpdb->users WHERE user_email LIKE '%".strtolower($sender_email)."%'");
-                            //$user = get_user_by('email', $sender_email);
+                            //$user = wcrm_get_user_by_email( $sender_email);
                         } else {
                             $user = false;
                         }

@@ -248,6 +248,11 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                             if($admin_id == '')         $admin_id           = gArrayItem($task,'admin_id');
                             if($is_read == '')          $is_read            = gArrayItem($task,'is_read');
 
+                            $admin_ids          = json_decode(wcrm_get_task_meta(['task_id' => $task_id, 'task_date' => $active_date],'admin_ids'),true);
+                            if(!is_array($admin_ids)) $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+
+                            if(!is_array($admin_ids)) $admin_ids = [];
+
 
                             $status_label     = wcrm_get_status_name_text($status);
 
@@ -270,15 +275,27 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                 }
                             }
 
-                            $assigned_to = '<span class="text-danger">none</span>';
-                            if($admin_id > 0){
-                                foreach($wcrm_admins as $admin){
-                                    if($admin['ID'] == $task['admin_id']){
-                                        $assigned_to = gArrayItem($admin,'firstname');
-                                    }
+                            $assigned_to = '';
+                            if(count($admin_ids) > 0){
+                                foreach($admin_ids as $admin_id){                                
+                                    foreach($wcrm_admins as $admin){
+                                        if($admin['ID'] == $admin_id){
+                                            $assigned_to .= '<div class="admin-initials admin-initials-'.$admin_id.'" data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                        }
 
+                                    }
+                                }
+                            }else{
+                                if($admin_id > 0){
+                                    foreach($wcrm_admins as $admin){
+                                        if($admin['ID'] == $admin_id){
+                                            $assigned_to = '<div class="admin-initials admin-initials-'.$admin_id.'"data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                        }
+
+                                    }
                                 }
                             }
+
                             $subject  = gArrayItem($task,'subject');
                             $admin_id = $task['admin_id'];
                             $initials = wcrm_get_admin_initials($task['admin_id']);
@@ -289,16 +306,8 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                 <td>#<?php echo $task_number ?></td>
                                 <td><div style="font-size:11px"><?php echo $customer_name ?></div></td>
                                 <td><div class="subject" data-toggle="tooltip" title="<?php echo addslashes($subject) ?>"><?php echo $subject ?></div></td>
-                                <td class="text-center">
-                                    <?php 
-                                    if($initials != ''){ 
-                                        ?>
-                                        <span class="admin-initials admin-initials-<?php echo $admin_id ?>"><?php echo $initials ?></span>
-                                        <?php
-                                    }else{
-                                        '-';
-                                    }
-                                    ?>
+                                <td class="text-left">
+                                   <?php echo (trim($assigned_to) != '') ? $assigned_to : '-'  ?>
                                 </td>
                                 <td><?php echo wcrm_date_format(gArrayItem($task,'datereceived')) ?></td>
                                 <td class="status-wrap"><span class="status-badge status-<?php echo $status ?>" ><?php echo $status_label ?></span></td>
@@ -380,7 +389,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                 if($source == '') $source = 'email';
                                 $company_id     = 0;
                                 $company_name   = '';
-                                $user           = get_user_by('email',$sender_email);
+                                $user           = wcrm_get_user_by_email($sender_email);
                                 if($user){
                                     if($sender_name == '') {
                                         $sender_name = trim(get_user_meta($user->ID,'first_name',true).' '.get_user_meta($user->ID,'last_name',true));
@@ -402,15 +411,36 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                 $initials = '';
                                 $admin_id = '';
                                 if($task){
-                                    $active_date = wcrm_get_task_active_date($task);
-                                    $task_number = wcrm_get_task_number($task,$active_date);
-                                    $admin_ids = wcrm_get_task_admin_ids($task,$active_date);
+                                    $active_date    = wcrm_get_task_active_date($task);
+                                    $task_number    = wcrm_get_task_number($task,$active_date);
+                                    $admin_ids      = wcrm_get_task_admin_ids($task,$active_date);
+
+                                    if(!is_array($admin_ids)) $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+
+                                    if(!is_array($admin_ids)) $admin_ids = [];
+
+                                    $assigned_to = '';
                                     if(count($admin_ids) > 0){
-                                        $admin_id = $admin_ids[0];
+                                        foreach($admin_ids as $admin_id){                                
+                                            foreach($wcrm_admins as $admin){
+                                                if($admin['ID'] == $admin_id){
+                                                    $assigned_to .= '<div class="admin-initials admin-initials-'.$admin_id.'" data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                                }
+
+                                            }
+                                        }
                                     }else{
-                                        $admin_id = gArrayItem($task,'admin_id');
+                                        if($admin_id > 0){
+                                            foreach($wcrm_admins as $admin){
+                                                if($admin['ID'] == $admin_id){
+                                                    $assigned_to = '<div class="admin-initials admin-initials-'.$admin_id.'"data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                                }
+
+                                            }
+                                        }
                                     }
-                                    $initials = wcrm_get_admin_initials($admin_id);
+
+
                                 }
                                 //echo print_r_pre($wcrm_admins);
 
@@ -446,11 +476,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                             </a>
                                             <?php
                                         }
-                                        if($initials != ''){
-                                            ?>
-                                            <span class="admin-initials admin-initials-<?php echo $admin_id ?>"><?php echo $initials ?></span>
-                                            <?php 
-                                        }
+                                        echo $assigned_to;
                                         ?>
                                     </td>
                                     <td class="text-right actions">
@@ -626,7 +652,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                     <div class="card-header">
                         <div class="row">
                             <div class="col-9"><h4 class="card-title mb-0">Channels</h4></div>
-                            <div class="col-3 text-right">w
+                            <div class="col-3 text-right">
                                 <div class="dropdown">
                                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         <?php echo date("Y") ?>
@@ -795,14 +821,6 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                     if($is_read == '')          $is_read            = gArrayItem($task,'is_read');
 
 
-                                    $initials   = '';
-                                    $admin_ids = wcrm_get_task_admin_ids($task,$active_date);
-                                    if(count($admin_ids) > 0){
-                                        $admin_id = intval($admin_ids[0]);
-                                    }else{
-                                        $admin_id = intval(gArrayItem($task,'admin_id'));
-                                    }
-
                                     $status_label     = wcrm_get_status_name_text($status);
 
                                     $email      = '';
@@ -816,17 +834,34 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                     }
 
                                     $assigned_to = '<span class="text-danger">none</span>';
-                                    $initials = '';
-                                    if($admin_id > 0){
-                                        foreach($wcrm_admins as $admin){
-                                            if($admin['ID'] == $task['admin_id']){
-                                                $assigned_to = gArrayItem($admin,'firstname');
+
+
+                                    $admin_ids      = wcrm_get_task_admin_ids($task,$active_date);
+
+                                    if(!is_array($admin_ids)) $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+
+                                    if(!is_array($admin_ids)) $admin_ids = [];
+
+                                    $assigned_to = '';
+                                    if(count($admin_ids) > 0){
+                                        foreach($admin_ids as $admin_id){                                
+                                            foreach($wcrm_admins as $admin){
+                                                if($admin['ID'] == $admin_id){
+                                                    $assigned_to .= '<div class="admin-initials admin-initials-'.$admin_id.'" data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                                }
+
                                             }
-
                                         }
-                                        $initials = wcrm_get_admin_initials($admin_id);
-                                    }
+                                    }else{
+                                        if($admin_id > 0){
+                                            foreach($wcrm_admins as $admin){
+                                                if($admin['ID'] == $admin_id){
+                                                    $assigned_to = '<div class="admin-initials admin-initials-'.$admin_id.'"data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                                }
 
+                                            }
+                                        }
+                                    }
 
                                     //echo print_r_pre($task);
 
@@ -836,11 +871,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                         <td><div style="font-size:11px"><?php echo $firstname.' '.$lastname ?></div></td>
                                         <td>
                                             <?php
-                                            if($initials != ''){
-                                                ?>
-                                                <span class="admin-initials admin-initials-<?php echo $admin_id ?>"><?php echo $initials ?>
-                                                <?php 
-                                            }
+                                           echo $assigned_to 
                                             ?>
 
                                         </td>
@@ -922,10 +953,33 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                         $lastname = gArrayItem($user,'lastname');
                                     }
 
-                                    $assigned_to = '<span class="text-danger">none</span>';
-                                    if($admin_id > 0){
-                                        $initials = wcrm_get_admin_initials($admin_id);
+                                    $admin_ids      = wcrm_get_task_admin_ids($task,$active_date);
+
+                                    if(!is_array($admin_ids)) $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+
+                                    if(!is_array($admin_ids)) $admin_ids = [];
+
+                                    $assigned_to = '';
+                                    if(count($admin_ids) > 0){
+                                        foreach($admin_ids as $admin_id){                                
+                                            foreach($wcrm_admins as $admin){
+                                                if($admin['ID'] == $admin_id){
+                                                    $assigned_to .= '<div class="admin-initials admin-initials-'.$admin_id.'" data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                                }
+
+                                            }
+                                        }
+                                    }else{
+                                        if($admin_id > 0){
+                                            foreach($wcrm_admins as $admin){
+                                                if($admin['ID'] == $admin_id){
+                                                    $assigned_to = '<div class="admin-initials admin-initials-'.$admin_id.'"data-toggle="tooltip" title="'.gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'">'.wcrm_get_admin_initials($admin_id).'</div>';
+                                                }
+
+                                            }
+                                        }
                                     }
+
 
                                     ?>
                                     <tr data-task_id="<?php echo $task_id ?>" data-task_number="<?php echo $task_number ?>" class="assigned_to_<?php echo intval($admin_id) ?>  task_link <?php echo ($is_read == 1) ? 'status-read' : 'status-unread' ?>" >
@@ -933,11 +987,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                         <td><div style="font-size:11px"><?php echo $firstname.' '.$lastname ?></div></td>
                                         <td>
                                             <?php
-                                            if($initials != ''){
-                                                ?>
-                                                <span class="admin-initials admin-initials-<?php echo $admin_id ?>"><?php echo $initials ?>
-                                                <?php 
-                                            }
+                                            echo $assigned_to;
                                             ?>
                                             
                                         </td>

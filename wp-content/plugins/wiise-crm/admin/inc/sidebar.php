@@ -12,7 +12,7 @@ $logged_user_level = wcrm_get_logged_user_level();
 <aside class="menu-sidebar d-none d-lg-block" style="overflow: visible; z-index: 9;">
     <div class="logo">
         <a href="#">
-           <img src="<?php echo wcrm_plugins_url().'admin/images/wiise-crm-logo.png' ?>" >
+           <img src="<?php echo wcrm_plugins_url().'admin/images/wiise-crm-logo.png' ?>" id="site_logo" >
             </a>
     </div>
     <div class="menu-sidebar__content <?php /*js-scrollbar1*/ ?>">

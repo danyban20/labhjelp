@@ -1,6 +1,9 @@
 <?php
 $logged_user_id = get_current_user_id();
 
+$users_class = new wcrmUsers;
+$tasks_class = new wcrmTasks;
+
 $product_quotes = [];
 
     $task_id                = $task['ID'];
@@ -40,7 +43,7 @@ $product_quotes = [];
             if($service_type_obj) $task_service_type = $service_type_obj->post_title;
         }
 
-        $data = $this->tasks_class->get_activities(['task_id' => $task_id,'parent_id' => 0, 'task_date' => $active_date]);
+        $data = $tasks_class->get_activities(['task_id' => $task_id,'parent_id' => 0, 'task_date' => $active_date]);
         $activities = gArrayItem($data,'activities');
 
     }else{
@@ -57,7 +60,7 @@ $product_quotes = [];
 
         $scheduled          = '';
 
-        if($task['start'] != '0000-00-00 00:00:00'){
+        if($task['start'] != '0000-00-00 00:00:00' && $task['start'] != null){
             $start          = gArrayItem($task,'start');
             $start_date     = date("Y-m-d",strtotime($start));
             $start_hour     = date("H",strtotime($start));
@@ -74,7 +77,7 @@ $product_quotes = [];
             $scheduled      = wcrm_date_format($start_date,false).' '.$hr_str;
         }
 
-        $data = $this->tasks_class->get_activities(['task_id' => $task_id,'parent_id' => 0]);
+        $data = $tasks_class->get_activities(['task_id' => $task_id,'parent_id' => 0]);
         $activities = gArrayItem($data,'activities');
     }
 
@@ -103,7 +106,7 @@ $product_quotes = [];
     $customer_firstname2     = '-';
     $customer_email          = '';
     if(gArrayItem($task,'user_id') > 0){
-        $user                   = $this->users_class->get_user(gArrayItem($task,'user_id'));
+        $user                   = $users_class->get_user(gArrayItem($task,'user_id'));
         $customer_email         = gArrayItem($user,'user_email');
         $customer_firstname     = gArrayItem($user,'firstname');
         $customer_lastname      = gArrayItem($user,'lastname');
@@ -135,7 +138,7 @@ $product_quotes = [];
             }
         }
     }elseif($admin_id > 0){
-        $assignee = $this->users_class->get_user($admin_id);
+        $assignee = $users_class->get_user($admin_id);
         if(gArrayItem($assignee,'ID') == $logged_user_id){
             $assignee_name = 'You';
             $assignee_link = wcrm_admin_url('admins/edit').'?id='.$assignee['ID'];
@@ -151,14 +154,14 @@ $product_quotes = [];
     // GET ACTIVITIES
 
 
-    $data = $this->tasks_class->get_history_entries(['task_id' => $task_id, 'task_date' => $active_date]);
+    $data = $tasks_class->get_history_entries(['task_id' => $task_id, 'task_date' => $active_date]);
     $history_entries = gArrayItem($data,'history_entries');
 
     //echo print_r_pre($activities);
 
 
     // MARK TASK AS READ
-    if(gArrayItem($task,'admin_id') == $logged_user_id)$this->tasks_class->mark_read($task_id, $active_date);
+    if(gArrayItem($task,'admin_id') == $logged_user_id)$tasks_class->mark_read($task_id, $active_date);
 
     //echo print_r_pre($task);
     //echo print_r_pre($activities);
@@ -194,13 +197,13 @@ $product_quotes = [];
 
 
     // LAST ACTION
-    $last_activity      = $this->tasks_class->get_last_activity(['task_id' => $task['ID'], 'task_date' => $active_date]);
+    $last_activity      = $tasks_class->get_last_activity(['task_id' => $task['ID'], 'task_date' => $active_date]);
     $last_action_name   = '-';
 
     if(gArrayItem($last_activity,'admin_id') > 0){
         $admin = get_user_by('ID',gArrayItem($last_activity,'admin_id'));
         if($admin){
-            $last_action_name = get_user_meta($admin->ID,'first_name',true).' '.get_user_meta($admin->ID,'last_name',true);
+            $last_action_name = get_user_meta($admin->ID,'first_name',true);
         }
     }else{
         $last_action_name = 'Customer';
@@ -233,12 +236,12 @@ $product_quotes = [];
     // OTHER CASES
     $other_cases = [];
     if(gArrayItem($task,'user_id') > 0){
-        $data2 = $this->tasks_class->get_tasks(['user_id' => gArrayItem($task,'user_id'), 'exclude' => [gArrayItem($task,'ID')]]);
+        $data2 = $tasks_class->get_tasks(['user_id' => gArrayItem($task,'user_id'), 'exclude' => [gArrayItem($task,'ID')]]);
         $other_cases = gArrayItem($data2,'tasks');
     }
 
 
-    $inspection_data = $this->tasks_class->get_inspection_data($task, $active_date);
+    $inspection_data = $tasks_class->get_inspection_data($task, $active_date);
 
 
     $task_completion_default_actions = explode("\n",get_option('wcrm-task_completion_default_actions'));

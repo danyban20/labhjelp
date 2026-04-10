@@ -94,4 +94,12 @@
         cursor: pointer;
         font-weight: bold;
     }
+    .admin_dropdowns .dropdown-toggle::after{
+        position:absolute;
+        top:50%;
+        right:15px;
+    }
+    .admin_dropdowns .admin-initials{
+        vertical-align: top;
+    }
 </style>

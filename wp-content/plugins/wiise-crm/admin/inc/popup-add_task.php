@@ -20,33 +20,35 @@ $logged_user_id = get_current_user_id();
     var addTaskSearchResult2 = new Array();
     var inboxId;
     var SE_DateFields = '';
-    function showHideTimeFields(){
-            start_date = $('#start_date').val();
-            end_date = $('#end_date').val();
-            //alert(start_date + ' ' + end_date);
-            console.log('start_date = '+start_date +"\n"+'end_date='+end_date);
+    function showHideTimeFields(suffix = ''){
+        start_date = $('#start_date_'+suffix).val();
+        end_date = $('#end_date_'+suffix).val();
+        console.log('start_date = '+start_date +"\n"+'end_date='+end_date);
 
-            $('.task_time_wrap').hide();
-            if( start_date != '' ){
-                if(end_date == ''){
-                    $('.task_time_wrap').show();
-                }else{
-                    if(start_date != end_date){
-                        $('.task_time_wrap').hide();
-
-                    }else{
-                        $('.task_time_wrap').show();
-                    }
-                }
+        $('.task_time_wrap').hide();
+        if( start_date != '' ){
+            if(end_date == ''){
+                $('.task_time_wrap').show();
             }else{
+                if(start_date == end_date){
+                    $('.task_time_wrap').show();
+                    $('.task_time_wrap2').show();
+
+
+                }else{
+                    $('.task_time_wrap').show();
+                    $('.chkAllDay').click();
+                    $('.task_time_wrap2').hide();
+                }
             }
+        }
     }
     function showAddTask(){
         let $form = $addTaskModal.find('form');
 
 
         $("#formAddSingleTask").find('select[name="start_time_hr"]').val('08');
-        $("#formAddSingleTask").find('select[name="end_time_hr"]').val('16');
+        $("#formAddSingleTask").find('select[name="end_time_hr"]').val('12');
         $addTaskModal.find('input[name="search"]').closest('.form-group').show();
         $addTaskModal.find('input[name="search2"]').closest('.col-md-6').show();
         $form.find('input[name="task_id"]').val('');
@@ -67,6 +69,7 @@ $logged_user_id = get_current_user_id();
         $addTaskModal.find('input[name="is_recurring"]').prop('checked',false);
         $addTaskModal.find('.date_type.recurring').hide();
 
+        $addTaskModal.find('.task_time_wrap2').hide();
         $addTaskModal.find('.error_msgs').html('');
         $addTaskModal.find('.todo_tasks_default').show();
         $addTaskModal.find('.todo_tasks_default').find('input[type="checkbox"]').prop('checked',false);
@@ -80,10 +83,21 @@ $logged_user_id = get_current_user_id();
           keyboard: false // Prevent closing with 'Esc' key
         });
 
-        $('.create_task_datepicker').on('change',function (){
-            showHideTimeFields();
-        });
+        suffixes = ['single','recurring','holiday','details','calendar'];
+
+        for(i = 0; i < suffixes.length; i++){
+            $('#start_date_'+suffixes[i]).on('change',function (){
+                suffix = $(this).attr('data-suffix');
+                $('#end_date_single').val($(this).val());
+                showHideTimeFields(suffix);
+            });
+            $('#end_date_'+suffixes[i]).on('change',function (){
+                suffix = $(this).attr('data-suffix');
+                showHideTimeFields(suffix);
+            });
         }
+        
+    }
 
     function showEditTask(task_id){
 
@@ -121,7 +135,7 @@ $logged_user_id = get_current_user_id();
 
                     if(data.allday == '1'){
                         //$addTaskModal.find('input[name="allday"]').prop('checked',true);
-                        $addTaskModal.find('input[name="allday"]').trigger('click');
+                        $addTaskModal.find('.chkAllDay"]').trigger('click');
                     }else{
                         start_time = data.recurring_data.start_time.split('T')[1];
                         $addTaskModal.find('select[name="start_time_hr"]').val(start_time.split(':')[0]);
@@ -140,7 +154,7 @@ $logged_user_id = get_current_user_id();
                     $addTaskModal.find('input[name="start_date"]').val(date_start.toISOString().split('T')[0]);
                     
                     if(data.allday == '1'){
-                        $addTaskModal.find('input[name="allday"]').trigger('click');
+                        $addTaskModal.find('.chkAllDay').trigger('click');
                     }else{
                         time_start_hr = date_start.getHours();
                         if(time_start_hr < 10) time_start_hr = '0'+time_start_hr;
@@ -211,6 +225,7 @@ $logged_user_id = get_current_user_id();
     var cc_email_tags = [];
     var input;
     var hidden;
+    var addTaskUser
 
     var SE_DateField;
     function remove_SE_DateField(obj){
@@ -239,7 +254,8 @@ $logged_user_id = get_current_user_id();
                 closeOnSelect: true,
                 firstDayOfWeek: 1,
                 onChange: function(selectedDates, dateStr, instance) {
-                        showHideTimeFields();
+                    var suffix = instance.element.dataset.suffix;
+                        showHideTimeFields(suffix);
                     }                
             });            
         });
@@ -306,6 +322,29 @@ $logged_user_id = get_current_user_id();
             $addTaskModal.find('.step1').show();
         });
 
+        var  syncing = true;
+
+        $addTaskModal.find('input[name="customer_email"]').on('keyup', function () {
+            //if (syncing) return;
+
+            let email = this.value;
+            addTaskUserID = 0;
+
+            $('#addTaskModal input[name="search"]')
+                .val(email)
+                .trigger('keyup')
+                .trigger('autocomplete.search', email); // ✅ CORRECT EVENT
+
+            syncing = false;
+        });
+
+        $addTaskModal.find('input[name="customer_email"]').on('change', function (){
+            $.get("<?php echo wcrm_admin_url().'?wcrm_action=get_user_from_email&email='?>"+encodeURIComponent($(this).val()),function (data){
+                if(data.ID > 0){
+                    addTaskUserID = data.ID;
+                }
+            });
+        });
 
         $addTaskModal.find('input[name="search"]').autoComplete({
             resolverSettings: {
@@ -318,7 +357,7 @@ $logged_user_id = get_current_user_id();
         	$addTaskModal.find('input[name="user_id"]').val(0);
             $addTaskModal.find('input[name="task_id"]').val(0);
             $addTaskModal.find('input[name="company_id"]').val(0);
-            $addTaskModal.find('input[name="customer_email"]').val('');
+            //$addTaskModal.find('input[name="customer_email"]').val('');
         	$addTaskModal.find('input[name="customer_firstname"]').val('');
             $addTaskModal.find('input[name="customer_lastname"]').val('');
         	$addTaskModal.find('input[name="company_name"]').val('');
@@ -326,7 +365,7 @@ $logged_user_id = get_current_user_id();
             $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
 
         });
-        $addTaskModal.find('input[name="search"]').on('autocomplete.select', function (evt, item) {
+        $addTaskModal.find('input[name="search_SE"]').on('autocomplete.select', function (evt, item) {
             console.log(item);
             if(typeof item == 'undefined'){
                 $addTaskModal.find('input[name="customer_email"]').focus();
@@ -336,7 +375,7 @@ $logged_user_id = get_current_user_id();
                     $addTaskModal.find('input[name="customer_email"]').focus();
                     $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
                 }else{
-                    $addTaskModal.find('input[name="customer_email"]').prop('readonly',true);
+                    $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
 
                     $addTaskModal.find('input[name="user_id"]').val(item.value);
                     $addTaskModal.find('input[name="customer_email"]').val(item.email);
@@ -347,8 +386,30 @@ $logged_user_id = get_current_user_id();
                 }
             }
         });    
-
+        $addTaskModal.find('input[name="search"]').on('autocomplete.select', function (evt, item) {
+            console.log(item);
+            if(typeof item == 'undefined'){
+                $addTaskModal.find('input[name="customer_email"]').focus();
+            }else{
+                if(item.value == 'new'){ 
+                    //console.log('addTaskSearchVal = '+addTaskSearchVal);
+                    $addTaskModal.find('input[name="customer_email"]').focus();
+                    $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
+                }else{
+                    $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
+                    addTaskUserID = item.value;
+                    $addTaskModal.find('input[name="user_id"]').val(item.value);
+                    $addTaskModal.find('input[name="customer_email"]').val(item.email);
+                    $addTaskModal.find('input[name="customer_name"]').val(item.firstname+ ' '+item.lastname);
+                    //$addTaskModal.find('input[name="customer_lastname"]').val(item.lastname);
+                    $addTaskModal.find('input[name="company_id"]').val(item.company_id);
+                    $addTaskModal.find('input[name="company_name"]').val(item.company_name);
+                }
+            }
+        });   
         $addTaskModal.find('.txtsearch_SE').autoComplete({
+            resolver: 'ajax',
+            minLength: 2,
             resolverSettings: {
                 url: '<?php echo wcrm_admin_url().'?wcrm_action=add_task_autocomplete&task_type=service_agreement' ?>'
             }
@@ -428,19 +489,20 @@ $logged_user_id = get_current_user_id();
         		$addTaskModal.find('.recur_every_week').hide();
         	}
         });
-        $addTaskModal.find('input[name="allday"]').click(function (){
+        $('.chkAllDay').click(function (){
         	if($(this).is(":checked")){
-        		$(this).closest('.task_type').find('.task_end_wrap').hide();
+        		$('.task_time_wrap2').hide();
+                $addTaskModal.find('select[name="end_time_hr"]').val(16);
         	}else{
-        		$(this).closest('.task_type').find('.task_end_wrap').show();
+        		$('.task_time_wrap2').show();
         	}
         });
 
-        $addTaskModal.find('input[name="recur_allday"]').click(function (){
+        $addTaskModal.find('.chkAllDay_R').click(function (){
         	if($(this).is(":checked")){
-        		$addTaskModal.find('.recur_task_end_wrap').hide();
+        		$addTaskModal.find('.recur_task_time_wrap2').hide();
         	}else{
-        		$addTaskModal.find('.recur_task_end_wrap').show();
+        		$addTaskModal.find('.recur_task_time_wrap2').show();
         	}
         });
 
@@ -506,21 +568,50 @@ $logged_user_id = get_current_user_id();
                             $.get('<?php echo wcrm_admin_url() ?>?wcrm_action=get_created_task_send_email&task_id='+addedTaskData.task_id+'&task_number='+addedTaskData.task_number, function (data2){
                                 $addTaskModal.find('.task_type').hide();
                                 $addTaskModal.find('.send_email_wrap').show();
-                                $addTaskModal.find('.send_email_wrap').html('<div class="alert alert-success">'+data.success_msg+'</div>'+data2);
+                                $addTaskModal.find('.send_email_wrap').html('<div class="alert alert-success">'+data.success_msg+'</div><div class="text-center"><a href="<?php echo wcrm_admin_url('tasks/details') ?>?id='+data.task_number+'" class="btn btn-plain btn-sm" >Go To Case</a></div>'+data2);
                             });
                         }else{
 
 
-                            html = '<div class="alert alert-success">'+data.success_msg+'</div>';
-                            html += '<div class="text-center mt-4"><a href="#" class="btn btn-plain" onclick="closeTaskForm(0); return false;" >Close</a> <a href="<?php echo wcrm_admin_url('tasks/details') ?>?id='+data.task_number+'" class="btn btn-primary" >View Task</a></div>';
+                            html = '<div class="alert alert-success">'+data.success_msg+'</div><div class="text-center mt-4"><a href="#" class="btn btn-plain" onclick="closeTaskForm(0); return false;" >Close</a> <a href="<?php echo wcrm_admin_url('tasks/details') ?>?id='+data.task_number+'" class="btn btn-primary" >Go To Case</a></div>';
 
                             $addTaskModal.find('.task_type').hide();
                             $addTaskModal.find('.send_email_wrap').show();
                             $addTaskModal.find('.send_email_wrap').html(html);
                         }
+                        $addTaskModal.modal('show');
                         if(parseInt(addingTaskFromCalendar) == 1){
                             wcrmCalendar.refetchEvents();
                         }
+                        <?php if($admin_file == 'tasks/list'){
+                            ?>
+                            $.get('<?php echo wcrm_admin_url().'?wcrm_action=get_added_task_list_item&task_id=' ?>'+addedTaskData.task_id,function(data){
+
+                                // Convert returned HTML into jQuery object
+                                var $row = $(data).hide();
+
+                                // Add highlight class to all tds
+                                $row.find('td').addClass('row-highlight');
+
+                                // Prepend to top of table
+                                var $tbody = $('#formTasks table.table-wcrm tbody');
+                                $tbody.prepend($row);
+
+                                // Fade in row
+                                $row.fadeIn(1000);
+                                $.get('<?php echo wcrm_admin_url().'?wcrm_action=get_added_task_list_item_modals&task_id=147' ?>',function(data){
+                                    $('body').append(data);
+                                });
+                                init_task_list_items();
+
+                                // Remove highlight after 3 seconds
+                                setTimeout(function () {
+                                    $row.find('td').removeClass('row-highlight');
+                                }, 10000);
+                            });
+                            <?php 
+                        }
+                        ?>
                         if(addingFromInbox > 0){
                             d = new Date();
                             time = d.getTime();
@@ -580,6 +671,21 @@ $logged_user_id = get_current_user_id();
             e.preventDefault();
         });
 
+        $addTaskModal.find('.admin_dropdowns').find('.dropdown-item').click(function (e){ e.stopPropagation();})
+        
+        $(document).on('change', '.add_single_task_admin_id', function () {
+            const value = $(this).val();
+            const isChecked = $(this).is(':checked');
+
+            html = '';
+            $addTaskModal.find('.add_single_task_admin_id:checked').each(function(){
+                val = $(this).val();
+                initials = $(this).data('initials');
+                html += '<span class="admin-initials admin-initials-'+val+'">'+initials+'</span>'
+            });
+            $addTaskModal.find('.admin_dropdowns').find('.btn-dropdown').html(html);
+        });        
+
         function initEmailTags(wrapper) {
             const input = wrapper.find(".email-tags-input");
             const hidden = wrapper.next(".email-tags-hidden");
@@ -589,19 +695,28 @@ $logged_user_id = get_current_user_id();
                 type = wrapper.attr('data-type');
                 if(type == 'to'){
                     email_tags = to_email_tags;
+                    email_tags.forEach(email => {
+                        input.before(`
+                            <div class="email-tag">
+                                <span>${email}</span>
+                                <span class="remove to" data-email="${email}">&times;</span>
+                            </div>
+                        `);
+                    });
 
                 }else{
                     email_tags = cc_email_tags;
+                    email_tags.forEach(email => {
+                        input.before(`
+                            <div class="email-tag">
+                                <span>${email}</span>
+                                <span class="remove cc" data-email="${email}">&times;</span>
+                            </div>
+                        `);
+                    });
                 }
+                console.log(email_tags);
 
-                email_tags.forEach(email => {
-                    input.before(`
-                        <div class="email-tag">
-                            <span>${email}</span>
-                            <span class="remove" data-email="${email}">&times;</span>
-                        </div>
-                    `);
-                });
 
                 hidden.val(email_tags.join(","));
             }
@@ -647,7 +762,11 @@ $logged_user_id = get_current_user_id();
             });
             wrapper.on("click", ".remove", function () {
                 const email = $(this).data("email");
-                email_tags = email_tags.filter(e => e !== email);
+                if($(this).hasClass('to')){
+                    to_email_tags = to_email_tags.filter(e => e !== email);
+                }else{
+                    cc_email_tags = cc_email_tags.filter(e => e !== email);
+                }
                 renderTags();
             });
         }
@@ -721,7 +840,7 @@ $logged_user_id = get_current_user_id();
                 showAddTask();
                 $('#formAddSingleTask').find('input[name="allday"]').trigger('click');
                 $("#formAddSingleTask").find('select[name="start_time_hr"]').val('08');
-                 $("#formAddSingleTask").find('select[name="end_time_hr"]').val('16');
+                 $("#formAddSingleTask").find('select[name="end_time_hr"]').val('12');
 
                 let description = data.description;
                 //$('#formAddSingleTask').find('input[name="customer_email"]').next('.cc_emails').remove();

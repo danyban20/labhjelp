@@ -328,6 +328,7 @@ function get_date_format_map($selected_format = 'DD-MM-YYYY'){
     return $php_format;
 }
 function wcrm_date_format($date = '', $add_hour = true){
+	if($date == '') return '';
     // Get selected format from options
     $selected_format = get_option('wcrm_date_format', 'DD-MM-YYYY'); // default if not set
 
@@ -344,6 +345,24 @@ function wcrm_date_format($date = '', $add_hour = true){
 
 function wcrm_hour_format($date = ''){
 	return date("H:i",strtotime($date));
+}
+
+function wcrm_get_user_by_email($email) {
+	global $wpdb;
+
+	$email = sanitize_email(trim((string) $email));
+
+	$user = false;
+
+	if ($email && is_email($email)) {
+		$user = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT * FROM {$wpdb->users} WHERE user_email = %s LIMIT 1",
+				$email
+			)
+		);
+	}
+	return $user;
 }
 
 
@@ -566,21 +585,13 @@ if(!function_exists('wcrm_get_admin_initials')){
 	function wcrm_get_admin_initials($admin_id = 0){
 		global $wcrm_admins;
 
-		if(!is_array($wcrm_admins)){
-			$users_class 	= new wcrmUsers;
-			$admins 		= $users_class->get_admins();
-			$wcrm_admins 	= gArrayItem($admins,'users');
-		}
+		$firstname = get_user_meta($admin_id,'first_name',true);
+		$lastname = get_user_meta($admin_id,'last_name',true);
 
 		$initials = '';
-        foreach($wcrm_admins as $admin){
-            if($admin_id == gArrayItem($admin,'ID')){
-                $initials = substr(gArrayItem($admin,'firstname'),0,1).substr(gArrayItem($admin,'lastname'),0,1);
-                if($initials == ''){
+        $initials = substr($firstname,0,1).substr($lastname,0,1);
 
-                }
-            }
-        }
+        if($initials == '') $initials = '&nbsp;';
 
         return $initials;
 
@@ -590,7 +601,7 @@ if(!function_exists('wcrm_get_admin_initials')){
 
 if(!function_exists('wcrm_get_status_name')){
 	function wcrm_get_status_name($status = 0){
-		if($status == 1) return 'Inactive';
+		if($status == 1) return 'In-active';
 		else return 'Active';
 	}
 }
@@ -1196,6 +1207,9 @@ if(!function_exists('wcrm_get_default_status_colors')){
 
 			if(!$found) array_push($status,['status' => $es, 'bgcolor' => '#FD780E', 'txtcolor' => '#fff']);
 		}
+		
+		array_push($status,['status' => 'in-active', 'bgcolor' => '#ff0000', 'txtcolor' => '#fff']);
+
 		return $status;
 	}
 }
@@ -1242,6 +1256,7 @@ if(!function_exists('wcrm_get_theme_classes')){
 		$theme_classes = [	'body_text_color',
 							'body_bg_color',
 							'body_link_color',
+							'body_hover_text_color',
 							'body_link_hover_color',
 							'header_bg_color',
 							'headline_text_color',
@@ -1249,6 +1264,12 @@ if(!function_exists('wcrm_get_theme_classes')){
 							'boxes_head_bg_color',
 							'table_head_bg_color',
 							'table_head_text_color',
+							'table_row_text_color',
+							'table_row_bg_color',
+							'table_row_link_text_color',
+							'table_row_hover_text_color',
+							'table_row_hover_bg_color',
+							'table_row_link_hover_text_color',
 							'primary_button_bg_color',
 							'primary_button_text_color',
 							'secondary_button_bg_color',
@@ -1903,3 +1924,21 @@ function wcrm_get_company_types($filter = array()){
 	return ['company_types' => $company_types, 'num_rows' => $num_rows];
 }
 
+function get_wcrm_admins(){
+	$admin_filter = ['per_page' => 50,'wcrm_user_level' => ['admin','manager','premium','developer']];
+
+	global $logged_user_id, $wcrm_logged_user, $wcrm_logged_user_role, $wcrm_admins;
+
+	if ($wcrm_logged_user_role != 'superadmin' && $wcrm_logged_user_role != 'admin' && $wcrm_logged_user_role != 'developer') {
+	    $company_id = get_user_meta(get_current_user_id(),'company_id',true);
+	    if($company_id > 0){
+	        $admin_filter['company_id'] = $company_id;
+	    }
+	}
+
+	$users_class 	= new wcrmUsers;
+
+	$data           = $users_class->get_users($admin_filter);
+	$wcrm_admins      = gArrayItem($data,'users');
+	return $wcrm_admins;
+}

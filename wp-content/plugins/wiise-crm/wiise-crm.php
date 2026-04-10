@@ -38,6 +38,7 @@ define('WCRM_SERVICE_POST_TYPE','wcrm_service');
 define('WCRM_LEAD_GENERATOR_POST_TYPE','wcrm_leadgenerator');
 define('WCRM_INBOX_POST_TYPE','wcrm_unassigned');
 define('WCRM_SERVICE_ACTIVITY_POST_TYPE','wcrm_srvc_activity');
+define('WCRM_SERVICE_AGREEMENTS_DATES','wcrm_service_agreement_dates');
 if(!class_exists('wiiseCRM')){
 	class wiiseCRM{
 
@@ -424,7 +425,7 @@ if(!class_exists('wiiseCRM')){
 				
 			}elseif($action == 'forgotpass'){
 				$email = POST_Request('login');
-				$admin = get_user_by('email',$email);
+				$admin = wcrm_get_user_by_email($email);
 				if($admin){
 					$token = wp_generate_password(16,false);
 					update_user_meta($admin->ID,'resetpass_token',$token);

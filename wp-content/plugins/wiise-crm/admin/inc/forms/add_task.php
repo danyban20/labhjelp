@@ -16,7 +16,7 @@
 				<div class="row">
 					<dic class="col-4 text-center">
 						<a href="#" class="btnSetTaskType" data-task_type="single">
-							<img src="<?php echo wcrm_icon('create-task-single.png') ?>" ><br>Single/Recurring Service Task
+							<img src="<?php echo wcrm_icon('create-task-single.png') ?>" ><br>New Service Case
 						</a>
 					</dic>
 					<dic class="col-4 text-center">
@@ -50,6 +50,7 @@
 				    <input type="hidden" name="task_type" value="single">
 				    <input type="hidden" name="created_from" value="">
 				    <input type="hidden" name="return_url" value="<?php echo curPageURL() ?>">
+
                     <div class="form-group">
 	                    <label>Search to Add Customer/Company</label>
                         <div class="field-with-icon">
@@ -61,7 +62,7 @@
 		                <div class="col-md-4">
 		                    <div class="form-group">
 		                        <label>Customer Email</label>
-		                        <input type="text" name="customer_email" value="" class="form-control form-control-sm"   >
+		                        <input type="text" name="customer_email" value="" autocomplete="new-email" class="form-control form-control-sm"   >
 		                        <div></div>
 		                    </div>
 		                </div>
@@ -133,15 +134,16 @@
 					</div>
 					<div class="row">
 						<div class="col-md-6">
-							<div class="row">
+							<?php display_date_fields([],1,'single')?>
+							<div class="row mb-3"  style="margin-top:-10px">
 								<div class="col-12">
-									<input type="checkbox" name="is_recurring" value="1" > Is Recurring Task
+									Recurring Task  <input type="checkbox" name="is_recurring" value="1" > 
 								</div>
 							</div>
-							<?php include('dates-fields.php');?>
 		                </div>
 						<div class="col-md-6">
-							<?php include('admins-field.php');?>
+							<?php $task_type = 'single';
+							include('admins-field.php');?>
 		                </div>
 		            </div>
 		            <div class="form-group">
@@ -209,7 +211,8 @@
 		                            }?>
 		                        </select>
 		                    </div>
-							<?php include('admins-field.php');?>
+							<?php 
+							$task_type = 'recurring';  include('admins-field.php');?>
 		                </div>
 		            </div>
 		            <div class="form-group">
@@ -376,7 +379,7 @@
 			</div>
 			<div class="task_type service_agreement" style="display:none">
             	<div class="row">
-                    <div class="col-8"><h3 class="mb-4">Single Service Task</h3></div>
+                    <div class="col-8"><h3 class="mb-4">Service Agreement</h3></div>
                     <div class="col-4 text-right"><a href="#" class="btnBack" ><i class="fa fa-angle-left"></i> Back</a></div>
                 </div>
 				
@@ -389,7 +392,18 @@
 				    <input type="hidden" name="task_type" value="service_agreement">
 				    <input type="hidden" name="created_from" value="">
 				    <input type="hidden" name="return_url" value="<?php echo curPageURL() ?>">
-                    <div class="form-group">
+				    <?php
+                    foreach($services_types as $service_type){                     	
+                    	if(trim(gArrayItem($service_type,'post_title')) == 'Service Agreement'){
+                    		?>
+                    		<input type="hidden" name="service_type_id" value="<?php echo gArrayItem($service_type,'ID') ?>">
+                    		<?php 
+                    	} 
+                    }
+
+                    ?>
+ 
+                   <div class="form-group">
 	                    <label>Search to Add Customer/Company</label>
                         <div class="field-with-icon">
                         	<img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/mail-2.svg" >
@@ -443,7 +457,7 @@
 						<div class="col-md-6">
 							<div id="SE_DateFields" >
 								<?php 
-								include('dates-fields.php');
+								include('dates-fields_SE.php');
 								?>
 							</div>
 							<div class="text-center"><button type="button"  class="btr btn-sm btn-primary btnAddDate_SE"><i class="fa fa-plus"></i> Add Date</button></div>
@@ -451,7 +465,7 @@
 					</div>
 					<div class="row">
 						<div class="col-md-6">
-							<?php include('admins-field.php');?>
+							<?php $task_type = 'holidays';include('admins-field.php');?>
 		                </div>
 		            </div>
 		            <div class="form-group">

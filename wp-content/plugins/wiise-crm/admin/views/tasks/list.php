@@ -65,6 +65,10 @@ $overdue_only      = gArrayItem($data2,'total_tasks');
 ob_start();
 ?>
 <style>
+.row-highlight {
+    background-color: #fff3cd !important; /* light yellow */
+    transition: background-color 1.5s ease;
+}
     .table-wcrm tr.status-unread{
         font-weight:bold !important
     }
@@ -301,8 +305,11 @@ $head_codes = ob_get_clean();
                 </thead>
                 <tbody>
                     <?php 
+                    $tasks_class = new wcrmTasks;
                     foreach($tasks as $task){
                         $status = wcrm_get_task_status($task);
+                        $task_id    = gArrayItem($task,'ID');
+                        $num_actions = $tasks_class->count_actions($task_id);
                         if($status != 'task_completed'){
                             include('task-list-item.php');
                         }
@@ -389,21 +396,7 @@ ob_start();
                         $logged_user  = get_user(get_current_user_id());
                         ?>
                         <div class="form-group">
-                            <label>Select new assignee</label>
-                            <div style="max-height:200px;overflow-y:auto">
-                                <div><input  type="checkbox" name="admin_id[]" value="<?php echo get_current_user_id() ?>"  >You (<?php echo $logged_user->user_email ?>)</div>
-                                <?php 
-                                foreach($wcrm_admins as $admin){
-                                    if($logged_user_id != $admin['ID']){
-                                        ?>
-                                        <div>
-                                            <input  type="checkbox" name="admin_id[]" value="<?php echo $admin['ID'] ?>"  >
-                                            <?php  echo gArrayItem($admin,'firstname').' '.gArrayItem($admin,'lastname').'('.gArrayItem($admin,'user_email').')'  ?>        
-                                        </div>
-                                        <?php
-                                    }
-                                }
-                                ?>
+                            <?php wcrm_display_admin_fields('changeTasksAssigneeModal'); ?>
                             </div>
                             <div><button type="button" id="" class="btn btn-sm btn-primary" >Submit</button></div>
                         </div>
@@ -506,7 +499,171 @@ ob_start();
         var task_date;
         var yes_action;
         var yes_action2;
+
+        function init_task_list_items(){
+            $('.task_link').children('td').click(function (){
+                if(!$(this).hasClass('actions')){
+                    window.location = '<?php echo wcrm_admin_url('tasks/details').'?id=' ?>' + $(this).parent('tr').attr('data-task_num');
+                }
+            });
+
+            $('.btnDeleteTask').click(function (e){
+    
+                deleteTaskID = $(this).attr('data-task_id');
+                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=delete_task&id=' ?>'+deleteTaskID;                     
+                e.preventDefault();
+            });
+            $('.btnForceDeleteTask').click(function (e){
+    
+                deleteTaskID = $(this).attr('data-task_id');
+                yes_action = function (){
+                    yes_action2 = function (){  
+                        window.location = '<?php echo wcrm_admin_url().'?wcrm_action=force_delete_task&id=' ?>'+deleteTaskID; 
+                    }
+                    setTimeout(function (){
+                        wcrmConfirm('Are you sure you want to delete the task permanently<br><div style="font-size:12px">(The task is already archieved and cannot be restored)</div>','Permanently Delete Task',yes_action2)},500);
+                    $wcrmConfirmModal.find('.btn-ok').html('DELETE');
+                    
+                }
+                wcrmConfirm('Do you want to permanently delete the task?','Delete task',yes_action);
+                e.preventDefault();
+            });
+
+            $('.btnMarkUnread').click(function (){
+                if(confirm('Mark task unread?')){
+                    actionTaskId = $(this).attr('data-task_id');
+                    $.post('<?php echo wcrm_admin_url() ?>', { wcrm_action : 'mark_task_unread', id : actionTaskId }, function (){
+                        $('#row_task_'+actionTaskId).addClass('status-unread');
+                        $('#row_task_'+actionTaskId).removeClass('status-read');
+                    });
+                }
+            });
+
+            $('.btnSetPriority').click(function (e){
+                priority = $(this).attr('data-priority');
+                task_date = $(this).attr('data-active_date');
+                task_id = $(this).attr('data-task_id');
+                yes_action = function (){
+                    window.location = '<?php echo wcrm_admin_url().'?wcrm_action=set_task_priority&id=' ?>' + task_id + '&priority='+priority+'&task_date='+task_date;
+                }
+                wcrmConfirm('Set priority to "<b>' + priority +'</b>"?','Confirm action',yes_action);
+                
+                e.preventDefault();
+            });
+
+            $('.btnUpdateStatus').click(function (e) {
+                e.preventDefault();
+
+                // preserve clicked button
+                var $btn = $(this);
+
+                // shared variables (accessible everywhere below)
+                var task_id         = $btn.data('task_id');
+                var newstatus       = $btn.data('status');
+                var newstatuslabel  = $btn.html();
+
+                var $row            = $('tr[data-task_id="' + task_id + '"]');
+                var $dropdownStatus = $row.find('.dropdown-status');
+
+                var oldstatus       = $dropdownStatus.find('.btn').html();
+                var oldAssignee     = $dropdownStatus.find('button').html();
+
+                var yes_action = function () {
+
+                    var postdata = {
+                        wcrm_action : 'update_task_details',
+                        active_date : $btn.data('active_date'),
+                        task_num    : $btn.data('task_number'),
+                        task_id     : task_id,
+                        status      : newstatus
+                    };
+
+                    $dropdownStatus.find('.btn')
+                        .html('<img src="<?php echo wcrm_plugins_url() ?>/admin/images/ajax-loader.gif"> Updating...');
+
+                    $.post('<?php echo wcrm_admin_url() ?>?isajax=1', postdata, function (data) {
+
+                        if (data.success == 1) {
+
+                            $dropdownStatus.find('.btn').html(
+                                '<span class="status-badge status-' + newstatus + '">' +
+                                newstatuslabel +
+                                '</span>'
+                            );
+
+                            wcrmShowNotification(
+                                '<div class="alert alert-success">' +
+                                data.success_msg +
+                                ' <span class="btnCloseNotification">&times;</span></div>'
+                            );
+
+                        } else {
+
+                            // rollback safely
+                            $dropdownStatus.find('.btn').html(oldstatus);
+
+                            wcrmShowNotification(
+                                '<div class="alert alert-danger">' +
+                                data.error_msg +
+                                ' <span class="btnCloseNotification">&times;</span></div>'
+                            );
+                        }
+                    });
+                };
+
+                wcrmConfirm(
+                    'Confirm Action',
+                    'Update status to "' + newstatus + '"?',
+                    yes_action
+                );
+            });
+            $('.btnUpdateAssignee').click(function (e){
+                $updateAssigneeObj  = $(this)
+                task_id             = $(this).attr('data-task_id');
+                $dropdownAssignee   = $('tr[data-task_id="'+task_id+'"]').find('.dropdown-assigned_to');
+                admin_id            = $(this).attr('data-admin_id');
+                admin_initials     = $(this).attr('data-admin_initials');
+                admin_name          = $(this).html();
+                oldAssignee         = $dropdownAssignee.find('.btn').html()
+
+                if(confirm('Assign task to "'+admin_name+'"?')){
+                    postdata = {    wcrm_action : 'update_task_assignee',
+                                    active_date : $updateAssigneeObj.attr('data-active_date'), 
+                                    task_num : $updateAssigneeObj.attr('data-task_number'),
+                                    task_id : task_id,
+                                    admin_id : admin_id,
+                                };
+                    
+                    $dropdownAssignee.find('.btn').html('<img src="<?php echo wcrm_plugins_url() ?>/admin/images/ajax-loader.gif" >Updating...');
+                    $.post('<?php echo wcrm_admin_url() ?>?isajax=1', postdata , function (data){
+                         task_id            = $updateAssigneeObj.attr('data-task_id');
+                        $dropdownAssignee   = $('tr[data-task_id="'+task_id+'"]').find('.dropdown-assigned_to');
+                        admin_id            = $updateAssigneeObj.attr('data-admin_id');
+                        admin_initials      = $updateAssigneeObj.attr('data-admin_initials');
+                        admin_name          = $updateAssigneeObj.html();
+                        old_admin_name      = $dropdownAssignee.find('.btn').html()
+   
+                        admin_initials = admin_initials;
+                        if(data.success == 1){
+                            $dropdownAssignee.find('.btn').html('<div class="admin-initials admin-initials-'+admin_id+'" >'+admin_initials+'</div>');
+                            wcrmShowNotification('<div class="alert alert-success" >'+data.success_msg+' <span class="btnCloseNotification">&times;</span></div>');
+                        }else{
+                            $dropdownAssignee.find('.btn').html(oldAssignee);
+                            wcrmShowNotification('<div class="alert alert-danger" >'+data.error_msg+' <span class="btnCloseNotification">&times;</span></div>');
+                        }
+
+                    });
+
+                }
+                e.preventDefault();
+
+            });
+
+
+        }
        $(document).ready(function (){
+
+
 
             $('#formTasks').find('input[name="task_id[]"]').click(function (){
                 if($('#formTasks').find('input[name="task_id[]"]:checked').length > 0){
@@ -633,136 +790,7 @@ ob_start();
                 $('input[name="task_id[]"]').prop('checked',$(this).is(':checked'));
             });
 
-            $('.task_link').children('td').click(function (){
-                if(!$(this).hasClass('actions')){
-                    window.location = '<?php echo wcrm_admin_url('tasks/details').'?id=' ?>' + $(this).parent('tr').attr('data-task_num');
-                }
-            });
-
-            $('.btnDeleteTask').click(function (e){
-    
-                deleteTaskID = $(this).attr('data-task_id');
-                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=delete_task&id=' ?>'+deleteTaskID;                     
-                e.preventDefault();
-            });
-            $('.btnForceDeleteTask').click(function (e){
-    
-                deleteTaskID = $(this).attr('data-task_id');
-                yes_action = function (){
-                    yes_action2 = function (){  
-                        window.location = '<?php echo wcrm_admin_url().'?wcrm_action=force_delete_task&id=' ?>'+deleteTaskID; 
-                    }
-                    setTimeout(function (){
-                        wcrmConfirm('Are you sure you want to delete the task permanently<br><div style="font-size:12px">(The task is already archieved and cannot be restored)</div>','Permanently Delete Task',yes_action2)},500);
-                    $wcrmConfirmModal.find('.btn-ok').html('DELETE');
-                    
-                }
-                wcrmConfirm('Do you want to permanently delete the task?','Delete task',yes_action);
-                e.preventDefault();
-            });
-
-            $('.btnMarkUnread').click(function (){
-                if(confirm('Mark task unread?')){
-                    actionTaskId = $(this).attr('data-task_id');
-                    $.post('<?php echo wcrm_admin_url() ?>', { wcrm_action : 'mark_task_unread', id : actionTaskId }, function (){
-                        $('#row_task_'+actionTaskId).addClass('status-unread');
-                        $('#row_task_'+actionTaskId).removeClass('status-read');
-                    });
-                }
-            });
-
-            $('.btnSetPriority').click(function (e){
-                priority = $(this).attr('data-priority');
-                task_date = $(this).attr('data-active_date');
-                task_id = $(this).attr('data-task_id');
-                yes_action = function (){
-                    window.location = '<?php echo wcrm_admin_url().'?wcrm_action=set_task_priority&id=' ?>' + task_id + '&priority='+priority+'&task_date='+task_date;
-                }
-                wcrmConfirm('Set priority to "<b>' + priority +'</b>"?','Confirm action',yes_action);
-                
-                e.preventDefault();
-            });
-
-            $('.btnUpdateStatus').click(function (e){
-
-                task_id         = $(this).attr('data-task_id');
-                $dropdownStatus = $('tr[data-task_id="'+task_id+'"]').find('.dropdown-status');
-                newstatus       = $(this).attr('data-status');
-                newstatuslabel  = $(this).html();
-                oldAssignee       = $dropdownStatus.find('button').html();
-
-
-                if(confirm('Update status to "'+newstatus+'"?')){
-                    postdata = {    wcrm_action : 'update_task_details',
-                                    active_date : $(this).attr('data-active_date'), 
-                                    task_num : $(this).attr('data-task_number'),
-                                    task_id : task_id,
-                                    status : newstatus
-                                };
-                    
-                    $dropdownStatus.find('.btn').html('<img src="<?php echo wcrm_plugins_url() ?>/admin/images/ajax-loader.gif" >Updating...');
-                    $.post('<?php echo wcrm_admin_url() ?>?isajax=1', postdata , function (data){
-                            
-                        if(data.success == 1){
-                            $dropdownStatus.find('.btn').html('<span class="status-badge status-'+newstatus+'" >'+newstatuslabel+'</span>');
-                            wcrmShowNotification('<div class="alert alert-success" >'+data.success_msg+' <span class="btnCloseNotification">&times;</span></div>');
-                        }else{
-                            $dropdownStatus.find('.btn').html(oldstatus);
-                            wcrmShowNotification('<div class="alert alert-danger" >'+data.error_msg+' <span class="btnCloseNotification">&times;</span></div>');
-                        }
-
-                    });
-
-                }
-
-                e.preventDefault();
-            });
-
-            $('.btnUpdateAssignee').click(function (e){
-                $updateAssigneeObj  = $(this)
-                task_id             = $(this).attr('data-task_id');
-                $dropdownAssignee   = $('tr[data-task_id="'+task_id+'"]').find('.dropdown-assigned_to');
-                admin_id            = $(this).attr('data-admin_id');
-                admin_initials     = $(this).attr('data-admin_initials');
-                admin_name          = $(this).html();
-                oldAssignee         = $dropdownAssignee.find('.btn').html()
-
-                if(confirm('Assign task to "'+admin_name+'"?')){
-                    postdata = {    wcrm_action : 'update_task_assignee',
-                                    active_date : $updateAssigneeObj.attr('data-active_date'), 
-                                    task_num : $updateAssigneeObj.attr('data-task_number'),
-                                    task_id : task_id,
-                                    admin_id : admin_id,
-                                };
-                    
-                    $dropdownAssignee.find('.btn').html('<img src="<?php echo wcrm_plugins_url() ?>/admin/images/ajax-loader.gif" >Updating...');
-                    $.post('<?php echo wcrm_admin_url() ?>?isajax=1', postdata , function (data){
-                         task_id            = $updateAssigneeObj.attr('data-task_id');
-                        $dropdownAssignee   = $('tr[data-task_id="'+task_id+'"]').find('.dropdown-assigned_to');
-                        admin_id            = $updateAssigneeObj.attr('data-admin_id');
-                        admin_initials      = $updateAssigneeObj.attr('data-admin_initials');
-                        admin_name          = $updateAssigneeObj.html();
-                        old_admin_name      = $dropdownAssignee.find('.btn').html()
-   
-                        admin_initials = admin_initials;
-                        if(data.success == 1){
-                            $dropdownAssignee.find('.btn').html('<div class="admin-initials admin-initials-'+admin_id+'" >'+admin_initials+'</div>');
-                            wcrmShowNotification('<div class="alert alert-success" >'+data.success_msg+' <span class="btnCloseNotification">&times;</span></div>');
-                        }else{
-                            $dropdownAssignee.find('.btn').html(oldAssignee);
-                            wcrmShowNotification('<div class="alert alert-danger" >'+data.error_msg+' <span class="btnCloseNotification">&times;</span></div>');
-                        }
-
-                    });
-
-                }
-
-
-
-                e.preventDefault();
-            });
-
-
+            init_task_list_items();
 
         });
     </script>
