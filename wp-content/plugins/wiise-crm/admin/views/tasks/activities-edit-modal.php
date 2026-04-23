@@ -25,7 +25,7 @@ if($action == 'updated_assignee'){
 }elseif($action == 'updated_task_description'){
     $edit_title = 'Edit Activity: Edit Task Description';
 }elseif($action == 'admin_comment'){
-     $edit_title = 'Edit Comment';
+     $edit_title = 'Edit Content';
 }
 
 
@@ -319,7 +319,7 @@ if($action == 'updated_assignee'){
                             }
                             ?>  
                             <div class="form-group">
-                                <label>Edit  Comment:</label>
+                                <label>Edit  Content:</label>
                                 <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"><?php echo $value ?></textarea>
                             </div>
                             <div class="mt-4">

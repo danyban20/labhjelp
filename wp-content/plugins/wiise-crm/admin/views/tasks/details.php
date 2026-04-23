@@ -343,7 +343,7 @@ if(gArrayItem($task,'ID') > 0){
         <div class="details-2">
             <div class="card">
                 <div class="card-header"><h4 class="card-title mb-0">Activity</h4></div>
-                <div class="card-body">
+                <div class="card-body" style="padding-bottom:50px">
                     <?php
                     if(count($activities) > 0){
                         $has_pinned = false;
@@ -357,6 +357,7 @@ if(gArrayItem($task,'ID') > 0){
                         echo ' >';
                         echo $activities_html;
                         echo '</div>';
+                        include('activities-action_wall.php');
 
                         /*
                         ?>

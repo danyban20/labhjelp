@@ -2,7 +2,7 @@
         <div class="collapse" id="writeComment" data-parent_id="">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title mb-0">Write Comment</h4>
+                    <h4 class="card-title mb-0">Add Content</h4>
                     <div class="position-absolute" style="top:10px;right:15px"><a href="#" data-toggle="closeActivityBox" data-target="#writeComment" ><img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/close-1.svg" ></a></div>
                 </div>
                 <div class="card-body">                    
@@ -14,33 +14,7 @@
                         <div class="form-group">
                             <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"></textarea>
                         </div>
-                        <?php 
-                        $customer_id = gArrayItem($task,'user_id');
-                        if($customer_id > 0){
-                            $user = get_user_by('ID',$customer_id,true);
-
-                            $reply_to_emails = json_decode(gArrayItem($task,'reply_to_emails'),true);
-                            if(!is_array($reply_to_emails))$reply_to_emails = [];
-
-                            $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
-                            if(!is_array($cc_emails))$cc_emails = [];
-
-                            if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
-                                $reply_to_emails   = wcrm_removeEmails($reply_to_emails,$user->user_email);
-                                if(is_array($cc_emails) && count($cc_emails) > 0){
-                                    $cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
-                                    $cc_emails = array_merge($cc_emails,$reply_to_emails);
-                                }
-                            }
-                            if(!is_array($cc_emails))$cc_emails = [];
-                            ?>
-                            <p><input type="checkbox" name="send_email" value="1" > Send Email to Customer (<?php echo $user->user_email ?>)</p>
-                            <?php if(!is_array($cc_emails))$cc_emails = []; ?>
-
-                            <p><input type="checkbox" name="send_cc_email" value="1" > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
-                            <?php
-                        }
-                        ?>
+                        <?php display_send_email_to_assignee($task);?>
                         <div class="mt-0">
                             <button class="btn btn-primary btn-sm" >Submit</button>
                         </div>
@@ -65,29 +39,7 @@
                             <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"></textarea>
                         </div>
                         <?php 
-                        $customer_id = gArrayItem($task,'user_id');
-                        if($customer_id > 0){
-                            $user = get_user_by('ID',$customer_id,true);
-
-                            $reply_to_emails = json_decode(gArrayItem($task,'reply_to_emails'),true);
-                            if(!is_array($reply_to_emails))$reply_to_emails = [];
-
-                            $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
-                            if(!is_array($cc_emails))$cc_emails = [];
-
-                            if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
-                                $reply_to_emails   = wcrm_removeEmails($reply_to_emails,$user->user_email);
-                                if(is_array($cc_emails) && count($cc_emails) > 0){
-                                    $cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
-                                    $cc_emails = array_merge($cc_emails,$reply_to_emails);
-                                }
-                            }
-                            ?>
-                            <p><input type="checkbox" name="send_email" value="1"  > Send Email to Customer (<?php echo $user->user_email ?>)</p>
-                            <?php if(!is_array($cc_emails))$cc_emails = []; ?>
-                            <p><input type="checkbox" name="send_cc_email" value="1"  > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
-                            <?php 
-                        }
+                        display_send_email_to_customer($task);
                         ?>
                         <div class="mt-0">
                             <button class="btn btn-primary btn-sm" >Submit</button>
@@ -140,29 +92,7 @@
                             <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"></textarea>
                         </div>
                         <?php 
-                        $customer_id = gArrayItem($task,'user_id');
-                        if($customer_id > 0){
-                            $user = get_user_by('ID',$customer_id,true);
-                           
-                            $reply_to_emails = json_decode(gArrayItem($task,'reply_to_emails'),true);
-                            if(!is_array($reply_to_emails))$reply_to_emails = [];
-
-                            $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
-                            if(!is_array($cc_emails))$cc_emails = [];
-
-                            if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
-                                $reply_to_emails   = wcrm_removeEmails($reply_to_emails,$user->user_email);
-                                if(is_array($cc_emails) && count($cc_emails) > 0){
-                                    $cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
-                                    $cc_emails = array_merge($cc_emails,$reply_to_emails);
-                                }
-                            }
-                            ?>
-                            <p><input type="checkbox" name="send_email" value="1"  > Send Email to Customer (<?php echo $user->user_email ?>)</p>
-                            <?php if(!is_array($cc_emails))$cc_emails = []; ?>
-                            <p><input type="checkbox" name="send_cc_email" value="1"  > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
-                            <?php 
-                        }
+                        display_send_email_to_customer($task)
                         ?>
                         <div class="mt-0">
                             <button class="btn btn-primary btn-sm" >Submit</button>
@@ -215,29 +145,7 @@
                             <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"></textarea>
                         </div>
                         <?php 
-                        $customer_id = gArrayItem($task,'user_id');
-                        if($customer_id > 0){
-                            $user = get_user_by('ID',$customer_id,true);
-
-                            $reply_to_emails = json_decode(gArrayItem($task,'reply_to_emails'),true);
-                            if(!is_array($reply_to_emails))$reply_to_emails = [];
-
-                            $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
-                            if(!is_array($cc_emails))$cc_emails = [];
-
-                            if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
-                                $reply_to_emails   = wcrm_removeEmails($reply_to_emails,$user->user_email);
-                                if(is_array($cc_emails) && count($cc_emails) > 0){
-                                    $cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
-                                    $cc_emails = array_merge($cc_emails,$reply_to_emails);
-                                }
-                            }
-                            ?>
-                            <p><input type="checkbox" name="send_email" value="1"  > Send Email to Customer (<?php echo $user->user_email ?>)</p>
-                            <?php if(!is_array($cc_emails))$cc_emails = []; ?>
-                            <p><input type="checkbox" name="send_cc_email" value="1"  > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
-                            <?php 
-                        }
+                        display_send_email_to_customer($task)
                         ?>
                         <div class="mt-0">
                             <button class="btn btn-primary btn-sm" >Submit</button>
@@ -336,29 +244,7 @@
                             <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"></textarea>
                         </div>
                         <?php 
-                        $customer_id = gArrayItem($task,'user_id');
-                        if($customer_id > 0){
-                            $user = get_user_by('ID',$customer_id,true);
-
-                            $reply_to_emails = json_decode(gArrayItem($task,'reply_to_emails'),true);
-                            if(!is_array($reply_to_emails))$reply_to_emails = [];
-
-                            $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
-                            if(!is_array($cc_emails))$cc_emails = [];
-
-                            if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
-                                $reply_to_emails   = wcrm_removeEmails($reply_to_emails,$user->user_email);
-                                if(is_array($cc_emails) && count($cc_emails) > 0){
-                                    $cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
-                                    $cc_emails = array_merge($cc_emails,$reply_to_emails);
-                                }
-                            }
-                            ?>
-                            <p><input type="checkbox" name="send_email" value="1"  > Send Email to Customer (<?php echo $user->user_email ?>)</p>
-                            <?php if(!is_array($cc_emails))$cc_emails = []; ?>
-                            <p><input type="checkbox" name="send_cc_email" value="1"  > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
-                            <?php 
-                        }
+                         display_send_email_to_customer($task)
                         ?>
                         <div class="mt-0">
                             <button class="btn btn-primary btn-sm" >Create Order</button>

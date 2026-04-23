@@ -736,7 +736,7 @@
         }
         #wall_action{
             position: absolute;
-            bottom: 0;
+            bottom: 10px;
             width: calc(100% - 30px);
             left: 15px;            
         }

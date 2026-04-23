@@ -82,7 +82,9 @@
                     </div>
                     <div class="form-group">
                         <label>Message</label>
-                        <div class="form-control form-control-sm" style="overflow:auto"><?php echo gArrayItem($row,'message') ?></div>
+                        <div class="form-control form-control-sm" style="overflow:auto">
+                            <iframe frameborder="0" class="inboxContentiFrame" src="<?php echo wcrm_admin_url().'?wcrm_action=view_inbox_content&inbox='.$row['ID'] ?>" ></iframe>
+                        </div>
                     </div>
                     <?php
                     if(is_array($children) && count($children) > 0){
@@ -208,7 +210,9 @@
                             </div>
                             <div class="form-group">
                                 <label>Message</label>
-                                <div class="form-control form-control-sm" style="overflow:auto"><?php echo gArrayItem($child_row,'message') ?></div>
+                                <div class="form-control form-control-sm" style="overflow:auto">
+                                    <iframe frameborder="0" class="inboxContentiFrame" src="<?php echo wcrm_admin_url().'?wcrm_action=view_inbox_content&inbox='.$child_row['ID'] ?>" ></iframe>
+                                </div>
                             </div>
                             <?php
                         }

@@ -1174,6 +1174,7 @@ if(!function_exists('wcrm_get_email_template_types')){
 		array_push($templates, array('code' => 'customer_task_completed', 'name' => 'Task: Task Completed'));
 
 		array_push($templates, array('code' => 'admin_account_created', 'name' => 'Admin Account Created'));
+		array_push($templates, array('code' => 'admin_content_added', 'name' => 'Admin Content Added'));
 		array_push($templates, array('code' => 'admin_forgot_password', 'name' => 'Admin Forgot Password'));
 		array_push($templates, array('code' => 'admin_password_updated', 'name' => 'Admin Password Updated'));
 		array_push($templates, array('code' => 'admin_task_received', 'name' => 'Task: New'));

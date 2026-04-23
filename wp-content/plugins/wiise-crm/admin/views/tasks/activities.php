@@ -41,7 +41,7 @@ foreach($activities as $activity){
                             <div class="dropdown">
                                 <button class="pt-1 pb-1 pl-0 pr-0 dropdown-toggle btn-sm" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/more-vertical-2.svg" ></button>
                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
-                                    <a class="dropdown-item"  href="#" data-toggle="openActivityBox" data-target="#writeComment" data-activity_id="<?php echo $activity['ID'] ?>" data-activity_parent_id="<?php echo $activity['ID'] ?>">Comment</a>
+                                    <a class="dropdown-item"  href="#" data-toggle="openActivityBox" data-target="#writeComment" data-activity_id="<?php echo $activity['ID'] ?>" data-activity_parent_id="<?php echo $activity['ID'] ?>">Add Content</a>
                                     <?php if($logged_user_level != 'contact'){ ?>
                                         <?php echo $action_dropdown ?>
                                     <?php } ?>
@@ -328,7 +328,7 @@ global $foot_codes;
             target = $(this).attr('data-target');
             $(target).find('.detailSubReply').hide();
             $(target).find('.action-btn').children('div').slideDown().promise().done(function (){
-                    ps2.update();
+                ps2.update();
             });
 
             e.preventDefault();
@@ -336,6 +336,10 @@ global $foot_codes;
 
         $('.activityActionBoxes').find('.collapse').on('show.bs.collapse', function (e) {
             currentCollapse - $(this);
+        });
+        $('#activities').find('.collapse').on('hidden.bs.collapse', function (e) {
+           $('#wall_action').show();
+            $('[data-toggle="closeWriteComment"]').trigger('click');
         });
 
         /*
@@ -372,6 +376,7 @@ global $foot_codes;
             if(typeof activity_parent_id != 'undefined' && activity_parent_id > 0) $target.find('input[name="parent_id"]').val(activity_parent_id);
 
             $('#activities').find('.collapse').not($target).collapse('hide');
+            $('#wall_action').hide();
             if($activity.hasClass('pinned')){
                 $target.insertAfter($activity.next('.activity-spacer'));
             }else{

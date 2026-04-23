@@ -164,6 +164,11 @@ ob_start();
         font-size:10px;
     }
 
+    .inboxContentiFrame{
+        width:100%;
+        height: calc(100vh - 450px);
+    }
+
 </style>
 <?php 
 $head_codes = ob_get_clean();

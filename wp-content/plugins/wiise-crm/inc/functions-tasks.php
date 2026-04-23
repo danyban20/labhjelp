@@ -162,21 +162,51 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
             $entry = gArrayItem($entries,count($entries)-1); 
             if(is_array($entry)){
                 if(gArrayItem($entry,'new') != ''){
-                    $teaser             = '<b>New comment:</b> '.gArrayItem($entry,'new');
-                    $details_html       = '<b>Old comment:</b> '.gArrayItem($entry,'old').'<b>'.'<br>New comment: </b>'.gArrayItem($entry,'new');
+                    $teaser             = '<b>New content:</b> '.gArrayItem($entry,'new');
+                    $details_html       = '<b>Old content:</b> '.gArrayItem($entry,'old').'<b>'.'<br>New content: </b>'.gArrayItem($entry,'new');
                 }
             }
         }else{
 
-            $teaser             = wcrm_get_task_teaser_text(gArrayItem($activity,'details'));
+            $teaser             = str_replace('Comments','Content',wcrm_get_task_teaser_text(gArrayItem($activity,'details')));
             $details_html       = nl2br($activity['details']);
         }
 
-        $data['title']      = 'Comment by '.$firstname;
-        $data['title_3']    = 'Comment by '.$firstname;
+        $data['title']      = 'Content Added by '.$firstname;
+        $data['title_3']    = 'Content Added by '.$firstname;
 
         if(gArrayItem($activity,'email_sent')){
             $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/customer-comment-2.svg" >';
+        }else{
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
+        }
+    }elseif($activity['action'] == 'admin_email_reply'){
+        $admin      = get_user_by('ID',$activity['admin_id']);
+        $firstname  = get_user_meta($admin->ID,'first_name',true);
+        $lastname   = get_user_meta($admin->ID,'last_name',true);
+        if($firstname == '') $firstname = 'Admin';
+
+        $details = json_decode(gArrayItem($activity,'details'),true);
+        $entries = gArrayItem($details,'entries');
+        if(is_array($entries) && count($entries) > 0){
+            $entry = gArrayItem($entries,count($entries)-1); 
+            if(is_array($entry)){
+                if(gArrayItem($entry,'new') != ''){
+                    $teaser             = '<b>New content:</b> '.gArrayItem($entry,'new');
+                    $details_html       = '<b>Old content:</b> '.gArrayItem($entry,'old').'<b>'.'<br>New content: </b>'.gArrayItem($entry,'new');
+                }
+            }
+        }else{
+
+            $teaser             = str_replace('Comments','Content',wcrm_get_task_teaser_text(gArrayItem($activity,'details')));
+            $details_html       = nl2br($activity['details']);
+        }
+
+        $data['title']      = 'Email Reply Added by '.$firstname;
+        $data['title_3']    = 'Email Reply Added by '.$firstname;
+
+        if(gArrayItem($activity,'email_sent')){
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/email-sent.svg" >';
         }else{
             $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
         }
@@ -204,8 +234,8 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         }
         //$details_html .= print_r_pre($details);
 
-        $data['title']      = 'Comment by '.$firstname;
-        $data['title_3']    = 'Comment by '.$firstname;
+        $data['title']      = 'Content by '.$firstname;
+        $data['title_3']    = 'Content by '.$firstname;
         $data['show_activity'] = false;
 
         if(gArrayItem($activity,'email_sent')){
@@ -835,7 +865,9 @@ function wcrm_get_action_shot_title($action){
     }elseif($action == 'customer_comment'){
         return 'Comment by customer';
     }elseif($action == 'admin_comment'){
-        return 'Comment by admin';
+        return 'Content by admin';
+    }elseif($action == 'admin_email_reply'){
+        return 'Email Reply by  admin';
     }elseif($action == 'inspection_date_suggested'){
         return 'Inspection date suggested';
     }elseif($action == 'inspection_date_added'){
@@ -3523,3 +3555,67 @@ function display_date_fields($task = [],$cols = 1,$suffix = ''){
     <?php
 
 }
+
+function display_send_email_to_customer($task = []){
+    $logged_user_level = wcrm_get_logged_user_level();
+
+    $customer_id = gArrayItem($task,'user_id');
+    if($customer_id > 0){
+        $users_class = new wcrmUsers;
+        $user = $users_class->get_user($customer_id);
+       
+        $reply_to_emails = json_decode(gArrayItem($task,'reply_to_emails'),true);
+        if(!is_array($reply_to_emails))$reply_to_emails = [];
+
+        $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
+        if(!is_array($cc_emails))$cc_emails = [];
+
+        if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
+            $reply_to_emails   = wcrm_removeEmails($reply_to_emails,gArrayItem($user,'user_email'));
+            if(is_array($cc_emails) && count($cc_emails) > 0){
+                $cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
+                $cc_emails = array_merge($cc_emails,$reply_to_emails);
+            }
+        }
+
+        ?>
+        <?php if($logged_user_level != 'contact'){ ?>
+            <p><input type="checkbox" name="send_email" value="1" checked > Send Email to Customer (<?php echo gArrayItem($user,'user_email') ?>)</p>
+            <?php if(!is_array($cc_emails))$cc_emails = []; ?>
+
+            <p><input type="checkbox" name="send_cc_email" value="1" > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
+            <?php
+        }
+    }
+}
+
+    function display_send_email_to_assignee($task = []){
+        global $wcrm_admins;
+        $logged_user_level = wcrm_get_logged_user_level();
+
+        if($logged_user_level != 'contact'){
+            $cc_emails = [];
+            $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+            if(!is_array($admin_ids)) $admin_ids = [];
+            if(count($admin_ids) == 0) array_push($admin_ids, gArrayItem($task,'admin_id'));
+
+            foreach($admin_ids as $admin_id){
+                $found = false;
+                foreach($wcrm_admins as $wcrm_admin){
+                    if(gArrayItem($wcrm_admin,'ID') == $admin_id){
+                        $admin = $wcrm_admin;
+                        $found = true;
+                    }
+                }                                                
+                if($found){
+                    ?>
+                    <p><input type="checkbox" name="send_assignee_email[]" value="<?php echo $admin_id ?>"  > Send Email to Assignee (<?php echo gArrayItem($admin,'user_email') ?>)</p>
+                    <?php
+                }
+            }
+            ?>
+            <p><input type="checkbox" name="send_cc_email" value="1" > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
+            <?php 
+        }
+
+    }

@@ -78,6 +78,8 @@ class wcrmTasks{
 			$this->get_added_task_list_item();
 		}elseif($action == 'get_added_task_list_item_modals'){
 			$this->get_added_task_list_item_modals();
+		}elseif($action == 'view_inbox_content'){
+			$this->view_inbox_content();
 		}
 	}
 
@@ -190,7 +192,44 @@ class wcrmTasks{
 			$this->update_task_schedule();
 		}elseif($action == 'merge_inbox'){
 			$this->merge_inbox();
+		}elseif($action == 'save_task_email_reply'){
+			$this->save_task_email_reply();
 		}
+	}
+
+	public function view_inbox_content(){
+		$inbox_id = GET_Request('inbox');
+		$inbox = get_post($inbox_id);
+
+		if($inbox){
+			?>
+			<!DOCTYPE html>
+			<html>
+			<head>
+			<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title><?php echo $inbox->post_title ?></title>
+			<style>
+				body{
+					font-size: 14px;
+					padding: 0;
+					margin: 0;
+					font-family: "Poppins", sans-serif;
+					font-weight: 400;
+					font-size: 14px;
+					line-height: 1.625;
+				}
+			</style>
+			</head>
+			<body>
+				<?php echo $inbox->post_content; ?>
+			</body>
+			</html>
+			<?php 
+		}
+
+		die();
+
 	}
 
 	public function get_added_task_list_item(){
@@ -2560,6 +2599,69 @@ public function move_calendar_task(){
 				$activity_data = [];
 				$parent_id  = POST_Request('parent_id');
 
+				$send_assignee = POST_Request('send_assignee_email');
+
+				if(is_array($send_assignee)){
+
+					$customer = get_user_by('ID',gArrayItem($task,'user_id'));
+
+					foreach($send_assignee as $admin_id){
+
+						$admin = get_user_by('ID',$admin_id);
+						if($admin){
+							$cc_emails = [];
+							if(POST_Request('send_cc_email')){
+								$message = POST_Request('message');
+								$cc_emails = array_map('trim', explode(',', POST_Request('cc_emails')));
+
+							}
+
+							$message = nl2br(POST_Request('comments'));
+							wcrm_send_email('admin_content_added',['receiver_email' => $admin->user_email, 'admin' => $admin, 'customer' => $customer, 'task' => $task, 'message' => $message],$cc_emails);
+							$this->update_task_status($task_id,'waiting-on-customer');
+
+							$activity_data['email_sent'] = 1;
+
+						}
+					}
+					setSuccessMsg('Content Added. Email sent.');	
+				}else{
+					setSuccessMsg('Content Added.');	
+					$this->update_task_status($task_id,'comment-posted');
+				}
+
+
+				$activity_data['task_id'] 	= $task_id;
+				$activity_data['admin_id'] 		= get_current_user_id();
+				$activity_data['action'] 		= 'admin_comment';	
+				$activity_data['details'] 		= POST_Request('comments');
+				$activity_data['parent_id'] 	= $parent_id;
+			
+				$this->save_task_activity($activity_data);
+			}else{
+				setErrorMsg('Invalid Task');
+				wp_redirect(wcrm_admin_url('tasks'));
+			}
+		}else{
+			setErrorMsg('Empty Comment');
+		}
+
+		wp_redirect(wcrm_get_task_detail_url($this->get_task($task_id)));
+
+		die();
+	}
+	public function save_task_email_reply(){
+		global $wpdb;
+
+		$task_id = POST_Request('task_id');
+		$task 	= $this->get_task($task_id);
+
+		if(trim(POST_Request('comments')) != ''){
+
+			if(gArrayItem($task,'ID') > 0){
+				$activity_data = [];
+				$parent_id  = POST_Request('parent_id');
+
 				if(POST_Request('send_email')){
 					$customer = get_user_by('ID',gArrayItem($task,'user_id'));
 					if($customer){
@@ -2577,16 +2679,16 @@ public function move_calendar_task(){
 						$activity_data['email_sent'] = 1;
 
 					}
-					setSuccessMsg('Comment posted. Email sent.');	
+					setSuccessMsg('Email Reply Added. Email sent.');	
 				}else{
-					setSuccessMsg('Comment posted.');	
+					setSuccessMsg('Email Reply Added.');	
 					$this->update_task_status($task_id,'comment-posted');
 				}
 
-
+ 
 				$activity_data['task_id'] 	= $task_id;
 				$activity_data['admin_id'] 		= get_current_user_id();
-				$activity_data['action'] 		= 'admin_comment';	
+				$activity_data['action'] 		= 'admin_email_reply';	
 				$activity_data['details'] 		= POST_Request('comments');
 				$activity_data['parent_id'] 	= $parent_id;
 			

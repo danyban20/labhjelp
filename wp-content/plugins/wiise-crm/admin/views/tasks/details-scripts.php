@@ -29,7 +29,7 @@
                             //ps4 = new PerfectScrollbar('.task_detail_wrap .details-4');
 
                             if($activities.length > 0){
-                                $activities.css('height','calc(100vh - 160px)');
+                                $activities.css('height','calc(100vh - 200px)');
                                 $activities.scrollTop($activities[0].scrollHeight);
                             }
                         }
