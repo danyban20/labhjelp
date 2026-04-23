@@ -1,7 +1,7 @@
 <?php
 global $wpdb;
 
-if(GET_Request('filter') == 'deleted'){
+if(GET_Request('filter') == 'archived'){
 $pg_title   = 'Archived Tasks';
 
 }else{
@@ -207,6 +207,29 @@ ob_start();
     .action_toolbar .btn-primary{
         background-color: #142D46 !important;
     }
+
+    .clickable-td {
+        position: relative !important;
+        padding: 0 !important;
+        min-height: 53px;
+    }
+
+    .td-link {
+        left: 0;
+        right: 0;
+        display: block;
+        height: 100%;
+    }
+
+    .cell-content {
+        padding: 4px7px;
+    }
+    .table-wcrm tr td .subject{
+        overflow: hidden;
+    }
+    .clickable-td a:hover, .clickable-td a:hover div{
+        text-decoration:none !important;
+    }
 </style>
 <?php 
 $head_codes = ob_get_clean();
@@ -278,12 +301,12 @@ $head_codes = ob_get_clean();
         <a href="<?php echo wcrm_admin_url('tasks/list').'?filter=completed' ?>"  class="btn <?php echo ($filter == 'completed') ? 'btn-blue' : 'btn-white' ?> mb-2" >COMPLETED</a> 
         <a href="<?php echo wcrm_admin_url('tasks/list').'?filter=only_email' ?>"  class="btn <?php echo ($filter == 'only_email') ? 'btn-blue' : 'btn-white' ?> mb-2" >ONLY EMAIL</a> 
         <a href="<?php echo wcrm_admin_url('tasks/list').'?filter=only_web' ?>"  class="btn <?php echo ($filter == 'only_web') ? 'btn-blue' : 'btn-white' ?> mb-2" >ONLY WEB</a> 
-        <a href="<?php echo wcrm_admin_url('tasks/list').'?filter=deleted' ?>"  class="btn <?php echo ($filter == 'deleted') ? 'btn-blue' : 'btn-white' ?> mb-2" >ARCHIVED</a> 
+        <a href="<?php echo wcrm_admin_url('tasks/list').'?filter=archived' ?>"  class="btn <?php echo ($filter == 'archived') ? 'btn-blue' : 'btn-white' ?> mb-2" >ARCHIVED</a> 
         <a href="<?php echo wcrm_admin_url('tasks/list').'?filter=holidays' ?>"  class="btn <?php echo ($filter == 'holidays') ? 'btn-blue' : 'btn-white' ?> mb-2" >HomeOffice/Holidays</a> 
     </div>
 
     <form method="post" id="formTasks" style="overflow:auto">
-        <div class="">
+        <div class="table-scroll drag-scroll">
             <table class="table-wcrm">
                 <thead>
                     <tr>
@@ -323,22 +346,23 @@ $head_codes = ob_get_clean();
                     ?>
                 </tbody>
             </table>
-            <div class="pagination">
-                <?php echo renderPagination($total_tasks,$per_page,$pgnum); ?>
-            </div>
             <div id="new_admin_ids_Wrap" style="display:none"></div>
+        </div>
+        <div class="pagination">
+            <?php echo renderPagination($total_tasks,$per_page,$pgnum); ?>
         </div>
         <div class="action_toolbar_wrap">
             <div class="action_toolbar">
                 <span class="d-inline">with Selected:</span>
                 <select name="wcrm_action" class="form-control form-control-sm d-inline w-auto">
                     <option value="">select action</option>
-                    <?php if(GET_Request('filter') == 'deleted'){  ?>
+                    <?php if(GET_Request('filter') == 'archived'){  ?>
                         <option value="force_delete_selected_task">Permanently Delete Selected</option>
                     <?php }else{ ?>
                         <option value="delete_selected_task">Delete Selected</option>
                         <?php 
                     } ?>
+                    <option value="restore_tasks">Restore</option>
                     <option value="mark_tasks_unread">Mark Tasks Unread</option>
                     <option value="set_critical_priority">Set to Critical Priority</option>
                     <option value="set_medium_priority">Set to Medium Priority</option>
@@ -501,18 +525,33 @@ ob_start();
         var yes_action2;
 
         function init_task_list_items(){
+            /*
             $('.task_link').children('td').click(function (){
                 if(!$(this).hasClass('actions')){
                     window.location = '<?php echo wcrm_admin_url('tasks/details').'?id=' ?>' + $(this).parent('tr').attr('data-task_num');
                 }
             });
+            */
 
-            $('.btnDeleteTask').click(function (e){
+            $('.btnArchiveTask').click(function (e){
     
                 deleteTaskID = $(this).attr('data-task_id');
-                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=delete_task&id=' ?>'+deleteTaskID;                     
+                yes_action = function(){
+                    window.location = '<?php echo wcrm_admin_url().'?wcrm_action=archive_task&id=' ?>'+deleteTaskID;                     
+                }
+                wcrmConfirm('Archive this task"?','Confirm action',yes_action);
                 e.preventDefault();
             });
+            $('.btnRestoreTask').click(function (e){
+    
+                deleteTaskID = $(this).attr('data-task_id');
+                yes_action = function (){
+                        window.location = '<?php echo wcrm_admin_url().'?wcrm_action=restore_task&id=' ?>'+deleteTaskID; 
+                }
+                wcrmConfirm('Restore this task?','Restore task',yes_action);
+                e.preventDefault();
+            });
+
             $('.btnForceDeleteTask').click(function (e){
     
                 deleteTaskID = $(this).attr('data-task_id');
@@ -521,7 +560,7 @@ ob_start();
                         window.location = '<?php echo wcrm_admin_url().'?wcrm_action=force_delete_task&id=' ?>'+deleteTaskID; 
                     }
                     setTimeout(function (){
-                        wcrmConfirm('Are you sure you want to delete the task permanently<br><div style="font-size:12px">(The task is already archieved and cannot be restored)</div>','Permanently Delete Task',yes_action2)},500);
+                        wcrmConfirm('Are you sure you want to delete the task permanently<br><div style="font-size:12px">(The task is already archieved and cannot be restoresd)</div>','Permanently Delete Task',yes_action2)},500);
                     $wcrmConfirmModal.find('.btn-ok').html('DELETE');
                     
                 }
@@ -572,6 +611,7 @@ ob_start();
 
                     var postdata = {
                         wcrm_action : 'update_task_details',
+                        mark_read   : 1,
                         active_date : $btn.data('active_date'),
                         task_num    : $btn.data('task_number'),
                         task_id     : task_id,
@@ -717,6 +757,14 @@ ob_start();
                             $('#formTasks').modal('hide');
                         }
                         wcrmConfirm('<p>This will downlaod the selected task(s) so it can be imported to device calendar. Continue?</p>','Confirm Action',yes_action,no_action);
+                    }else if(action == 'restore_tasks'){
+                        yes_action  = function(){
+                            $('#formTasks').submit();
+                        }
+                        no_action = function(){
+                            $('#formTasks').modal('hide');
+                        }
+                        wcrmConfirm('<p>Restore selected task(s)?</p>','Confirm Action',yes_action,no_action);
                     }else if(action == 'set_normal_priority'){
                         yes_action  = function(){
                             $('#formTasks').submit();
@@ -787,12 +835,16 @@ ob_start();
             $(window).resize(function (){ ps_kpi.update(); });
 
             $('input[name="checkAll"]').click(function (){
-                $('input[name="task_id[]"]').prop('checked',$(this).is(':checked'));
+                //$('input[name="task_id[]"]').prop('checked',$(this).is(':checked'));
+                $('input[name="task_id[]"]').trigger('click');
             });
 
             init_task_list_items();
 
         });
+
+
+
     </script>
 
 <?php 

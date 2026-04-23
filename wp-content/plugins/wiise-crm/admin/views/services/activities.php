@@ -12,7 +12,7 @@ foreach($activities as $activity){
     ob_start();
     include('activities-box-action-links.php');
     $action_dropdown = ob_get_clean();
-    if(gArrayItem($tmp_data,'show_activity')){
+    if(gArrayItem($tmp_data,'show_activity') == true){
         ?>
         <div class="activity activity-<?php echo $activity['ID'] ?> <?php echo ($activity['admin_id'] > 0) ? 'author-admin' : ' author-customer' ?> action-<?php echo $activity['action'] ?> <?php echo ($is_pinned) ? 'pinned' : '' ?>" >
             <div class="activity-item" data-action="<?php echo $activity['action'] ?>">

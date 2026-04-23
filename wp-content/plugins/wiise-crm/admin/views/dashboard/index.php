@@ -305,7 +305,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                             <tr data-task_id="<?php echo $task_id ?>" data-task_number="<?php echo $task_number ?>" class="assigned_to_<?php echo intval($admin_id) ?>  task_link <?php echo ($is_read == 1) ? 'status-read' : 'status-unread' ?>" >
                                 <td>#<?php echo $task_number ?></td>
                                 <td><div style="font-size:11px"><?php echo $customer_name ?></div></td>
-                                <td><div class="subject" data-toggle="tooltip" title="<?php echo addslashes($subject) ?>"><?php echo $subject ?></div></td>
+                                <td style="overflow:hidden"><div class="subject" data-toggle="tooltip" title="<?php echo addslashes($subject) ?>"><?php echo $subject ?></div></td>
                                 <td class="text-left">
                                    <?php echo (trim($assigned_to) != '') ? $assigned_to : '-'  ?>
                                 </td>
@@ -407,15 +407,16 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
 
                                 //if($sender_email != '') $sender_email = '<a href="'.wcrm_admin_url('customers/edit/').'?id='.$user->ID.'" target="_blank">'.$sender_email.'</a>';
 
-                                $task = $this->tasks_class->get_task_from_inbox($inbox['ID']);
+                                $task1 = $this->tasks_class->get_task_from_inbox($inbox['ID']);
                                 $initials = '';
                                 $admin_id = '';
-                                if($task){
-                                    $active_date    = wcrm_get_task_active_date($task);
-                                    $task_number    = wcrm_get_task_number($task,$active_date);
-                                    $admin_ids      = wcrm_get_task_admin_ids($task,$active_date);
+                                $assigned_to = '';
+                                if(gArrayItem($task1,'ID') > 0){
+                                    $active_date    = wcrm_get_task_active_date($task1);
+                                    $task_number    = wcrm_get_task_number($task1,$active_date);
+                                    $admin_ids      = wcrm_get_task_admin_ids($task1,$active_date);
 
-                                    if(!is_array($admin_ids)) $admin_ids = json_decode(gArrayItem($task,'admin_ids'),true);
+                                    if(!is_array($admin_ids)) $admin_ids = json_decode(gArrayItem($task1,'admin_ids'),true);
 
                                     if(!is_array($admin_ids)) $admin_ids = [];
 
@@ -447,7 +448,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                 $subject = gArrayItem($inbox,'subject');
                                 $read_status = 'status-'.$inbox['read_status'];
 
-                                if($task && gArrayItem($task,'ID') > 0) $read_status = 'status-task_created';
+                                if($task && gArrayItem($task1,'ID') > 0) $read_status = 'status-task_created';
                                 ?>
                                 <tr data-inbox_id="<?php echo $inbox['ID'] ?>" class="inbox_link <?php echo $read_status ?> <?php echo ($ctr >= $inbox_display_limit) ? 'hidden_row' : '' ?> "  >
                                     <td>#<?php echo wcrm_get_task_number($inbox) ?></td>
@@ -463,7 +464,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
                                     <td><div data-toggle="tooltip" title="<?php echo wcrm_date_format(gArrayItem($inbox,'dateadded'),true) ?>" ><?php echo wcrm_date_format(gArrayItem($inbox,'dateadded'),false) ?></div></td>
                                     <td class="actions" id="inbox-case-actions-<?php echo $inbox['ID']?>">
                                         <?php 
-                                        if($task && gArrayItem($task,'ID') > 0){
+                                        if($task && gArrayItem($task1,'ID') > 0){
                                             ?>
                                             <a href="<?php echo wcrm_admin_url('tasks/details').'?id='.$task_number ?>" target="_blank"  >
                                                 <i class="fas fa-suitcase status-case-created"  data-toggle="tooltip" title="View Case" ></i>
@@ -1011,6 +1012,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
         </div>
         <div class="task-detail">
         </div>
+        </div>
     </div>
 </div>
 
@@ -1388,6 +1390,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
         font-size: 14px;
         background-color: transparent !important;
         color: #999 !important;
+        vertical-align: top;
     }
     .table-wcrm tr td .fa-suitcase.status-case-created{
         color:#358100 !important;
@@ -1762,7 +1765,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
         });
         $('.btnDeleteInbox').click(function (e){
             yes_action = function(){
-                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=delete_task&id=' ?>' + $(this).attr('data-inbox_id');
+                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=archive_task&id=' ?>' + $(this).attr('data-inbox_id');
             }
             if(confirm('Delete Inbox?')){
             }
@@ -1776,6 +1779,7 @@ $logged_user = $this->users_class->get_user(get_current_user_id());
             e.preventDefault();
         });
 
+        initAddTaskFromInbox();
             
     });
 </script>

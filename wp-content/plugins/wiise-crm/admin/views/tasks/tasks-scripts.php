@@ -93,12 +93,10 @@
             }
        });
 
-        $('.btnDeleteTask').click(function (e){
+        $('.btnArchiveTask').click(function (e){
             smallTaskID = $(this).attr('data-task_id');
-                alert(smallTaskID);
             yes_action = function (){
-                alert(smallTaskID);
-                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=delete_task&id='?>'+ smallTaskID ;
+                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=archive_task&id='?>'+ smallTaskID ;
             }
             wcrmConfirm('Archive this task?','Confirm Action',yes_action);
             e.preventDefault();
@@ -133,8 +131,13 @@
             closeOnSelect: true,
             firstDayOfWeek: 1,
             onChange: function(selectedDates, dateStr, instance) {
-                    showHideTimeFields();
-                }                
+                        const el = instance.element;
+                        const suffix = el.dataset.suffix; // data-suffix
+
+                        console.log(suffix);
+
+                        showHideTimeFields(suffix);
+                    }                
         });            
 
         $('.btnMarkTaskUnread').click(function (e){
@@ -156,7 +159,6 @@
             wcrmConfirm('Mark This Task as Unread?','Confirm Action',yes_action);
             e.preventDefault();
         });
-
     }
 
     var wcrmCalendar;

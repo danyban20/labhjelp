@@ -24,6 +24,8 @@ if($action == 'updated_assignee'){
     $edit_title = 'Edit Activity: Edit Subject';
 }elseif($action == 'updated_task_description'){
     $edit_title = 'Edit Activity: Edit Task Description';
+}elseif($action == 'admin_comment'){
+     $edit_title = 'Edit Comment';
 }
 
 
@@ -48,6 +50,7 @@ if($action == 'updated_assignee'){
                         <input type="hidden" name="activity_id" value="<?php echo $activity_2['ID'] ?>" > 
 
                         <?php 
+                        //echo print_r_pre($activity_2);
                         if($action == 'updated_assignee'){
                             $details    = json_decode($activity_2['details'],true);
                             $entries    = gArrayItem($details,'entries');
@@ -79,8 +82,7 @@ if($action == 'updated_assignee'){
                                 </div>
                             </div>
                             <?php
-                        }
-                        if($action == 'updated_schedule_date'){
+                        }elseif($action == 'updated_schedule_date'){
                             $details    = json_decode($activity_2['details'],true);
                             $entries    = gArrayItem($details,'entries');
                             $last_entry = gArrayItem($entries,count($entries)-1);
@@ -245,8 +247,7 @@ if($action == 'updated_assignee'){
                                 </div>
                             </div>
                             <?php
-                        }   
-                        if($action == 'updated_subject'){
+                        }elseif($action == 'updated_subject'){
                             $details    = json_decode($activity_2['details'],true);
                             $entries    = gArrayItem($details,'entries');
                             $last_entry = gArrayItem($entries,count($entries)-1);
@@ -258,9 +259,7 @@ if($action == 'updated_assignee'){
                                 <input type="text" name="subject" value="<?php echo $old_data ?>" class="form-control form-control-sm" >
                             </div>
                             <?php 
-                        }
-
-                        if($action == 'updated_task_description'){
+                        }elseif($action == 'updated_task_description'){
                             $details    = json_decode($activity_2['details'],true);
                             $entries    = gArrayItem($details,'entries');
                             $last_entry = gArrayItem($entries,count($entries)-1);
@@ -303,16 +302,32 @@ if($action == 'updated_assignee'){
                                 </div>
                             </div>
                             <?php                            
-                        }
-                        ?>  
+                        }elseif($action == 'admin_comment'){
+                            $details = json_decode(gArrayItem($activity,'details'),true);
+                            $entries = gArrayItem($details,'entries');
+                            $value = '';
+                            if(is_array($entries) && count($entries) > 0){
+                                $entry = gArrayItem($entries,count($entries)-1); 
+                                if(is_array($entry)){
+                                    if(gArrayItem($entry,'new') != ''){
+                                        $value = gArrayItem($entry,'new');
+                                    }
+                                }
+                            }else{
 
-                        <div class="form-group">
-                            <label>Write Comment:</label>
-                            <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"></textarea>
-                        </div>
-                        <div class="mt-4">
-                            <button class="btn btn-primary" >Submit</button>
-                        </div>
+                                $value = gArrayItem($activity,'details');
+                            }
+                            ?>  
+                            <div class="form-group">
+                                <label>Edit  Comment:</label>
+                                <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"><?php echo $value ?></textarea>
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-primary" >Submit</button>
+                            </div>
+                            <?php 
+                        }
+                        ?>
                     </form>
                 </div>
             </div>

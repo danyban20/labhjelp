@@ -14,6 +14,7 @@ foreach($activities as $activity){
     //echo print_r_pre($activity);
     $activity_2 = $activity;
     $tmp_data   = wcrm_get_task_activity_template_data($activity,$task);
+    //echo print_r_pre($tmp_data);
 
     $is_pinned = false;
     if($activity_ctr == 0) $is_pinned = true;
@@ -23,41 +24,43 @@ foreach($activities as $activity){
     $activity_2['is_activity'] = 1;
     include('activities-box-action-links.php');
     $action_dropdown = ob_get_clean();
-        ?>
-        <div class="activity activity-<?php echo $activity['ID'] ?> <?php echo ($activity['admin_id'] > 0) ? 'author-admin' : ' author-customer' ?> action-<?php echo $activity['action'] ?> <?php echo ($is_pinned) ? 'pinned' : '' ?>" >
-            <div class="activity-item" data-action="<?php echo $activity['action'] ?>">
-                <div class="icon">
-                    <div data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>"><?php echo $tmp_data['icon'] ?></div>
-                </div>
-                <div class="detail">
-                    <div class="title" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>">
-                        <?php echo ($activity['email_sent']) ? '<img src="'.wcrm_plugins_url().'admin/images/icon/email-sent.svg" style="height:20px" >' : '<img src="'.wcrm_plugins_url().'admin/images/icon/admin-note.svg" style="height:20px" >'; ?>
-                        <?php echo $tmp_data['title'] ?>
+    if(gArrayItem($tmp_data,'show_activity') == true){
+            ?>
+            <div class="activity activity-<?php echo $activity['ID'] ?> <?php echo ($activity['admin_id'] > 0) ? 'author-admin' : ' author-customer' ?> action-<?php echo $activity['action'] ?> <?php echo ($is_pinned) ? 'pinned' : '' ?>" >
+                <div class="activity-item" data-action="<?php echo $activity['action'] ?>">
+                    <div class="icon">
+                        <div data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>"><?php echo $tmp_data['icon'] ?></div>
                     </div>
-                    <div class="date" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>"><?php echo $tmp_data['date'] ?></div>
-                    <div class="action">
-                        <div class="dropdown">
-                            <button class="pt-1 pb-1 pl-0 pr-0 dropdown-toggle btn-sm" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/more-vertical-2.svg" ></button>
-                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
-                                <a class="dropdown-item"  href="#" data-toggle="openActivityBox" data-target="#writeComment" data-activity_id="<?php echo $activity['ID'] ?>" data-activity_parent_id="<?php echo $activity['ID'] ?>">Comment</a>
-                                <?php if($logged_user_level != 'contact'){ ?>
-                                    <?php echo $action_dropdown ?>
-                                <?php } ?>
+                    <div class="detail">
+                        <div class="title" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>">
+                            <?php echo ($activity['email_sent']) ? '<img src="'.wcrm_plugins_url().'admin/images/icon/email-sent.svg" style="height:20px" >' : '<img src="'.wcrm_plugins_url().'admin/images/icon/admin-note.svg" style="height:20px" >'; ?>
+                            <?php echo $tmp_data['title'] ?>
+                        </div>
+                        <div class="date" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>"><?php echo $tmp_data['date'] ?></div>
+                        <div class="action">
+                            <div class="dropdown">
+                                <button class="pt-1 pb-1 pl-0 pr-0 dropdown-toggle btn-sm" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/more-vertical-2.svg" ></button>
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
+                                    <a class="dropdown-item"  href="#" data-toggle="openActivityBox" data-target="#writeComment" data-activity_id="<?php echo $activity['ID'] ?>" data-activity_parent_id="<?php echo $activity['ID'] ?>">Comment</a>
+                                    <?php if($logged_user_level != 'contact'){ ?>
+                                        <?php echo $action_dropdown ?>
+                                    <?php } ?>
+                                </div>
                             </div>
                         </div>
+                        <div class="teaser" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>">
+                            <?php echo gArrayItem($tmp_data,'teaser') ?>
+                        </div>
                     </div>
-                    <div class="teaser" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>">
-                        <?php echo gArrayItem($tmp_data,'teaser') ?>
+                    <div class="arrow">
+                        <a href="#" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>" >
+                            <i class="fa fa-angle-right"></i>
+                        </a>
                     </div>
-                </div>
-                <div class="arrow">
-                    <a href="#" data-toggle="openDetail" data-target="#detail<?php echo $activity['ID'] ?>" >
-                        <i class="fa fa-angle-right"></i>
-                    </a>
                 </div>
             </div>
-        </div>
-        <?php
+            <?php
+    }
     $activity_id_2 = $activity['ID'];
     include('activities-box-complete_inspection.php');
     
@@ -123,70 +126,6 @@ foreach($activities as $activity){
 }
 
 ?>
-                    <div class="activity-action" id="wall_action" >
-                        <div class="action-btn">
-                            <div>
-                                <button data-toggle="openWriteComment" data-target="#wall_write_comment" class="btn btn-secondary">Add Comment</button>
-                                <div class="dropdown">
-                                    <a href="#" class="pt-1 pb-1 pl-0 pr-0 dropdown-toggle btn-sm" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/more-vertical-2.svg" ></a>
-                                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
-                                        <a class="dropdown-item"  href="#" data-toggle="openWriteComment" data-target="#wall_write_comment">Comment</a>
-                                        <?php echo $action_dropdown ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="collapse detailSubReply ml-0" id="wall_write_comment" data-parent_id="0">
-                            <div class="card mb-0">
-                                <div class="card-header position-relative">
-                                    <h4 class="card-title mb-0">Write Comment</h4>
-                                    <div class="position-absolute" style="top:10px;right:10px"><a href="#" data-toggle="closeWriteComment" data-target="#wall_action"><img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/close-1.svg" ></a></div>
-                                </div>
-                                <div class="card-body">                    
-                                    <form method="post">
-                                        <input type="hidden" name="wcrm_action" value="save_task_comment">
-                                        <input type="hidden" name="task_id" value="<?php echo $task_id ?>" >
-                                        <input type="hidden" name="active_date" value="<?php echo $active_date ?>" >
-                                        <input type="hidden" name="parent_id" value="">
-                                        <div class="form-group">
-                                            <textarea name="comments" class="form-control form-control-sm bg-white" style="min-height: 150px;"></textarea>
-                                        </div>
-                                        <?php 
-                                        $customer_id = gArrayItem($task,'user_id');
-                                        if($customer_id > 0){
-                                            $user = get_user_by('ID',$customer_id,true);
-
-                                            $reply_to_emails = json_decode(gArrayItem($task,'reply_to_emails'),true);
-                                            if(!is_array($reply_to_emails))$reply_to_emails = [];
-
-                                            $cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
-                                            if(!is_array($cc_emails))$cc_emails = [];
-
-                                            if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
-                                                $reply_to_emails   = wcrm_removeEmails($reply_to_emails,$user->user_email);
-                                                if(is_array($cc_emails) && count($cc_emails) > 0){
-                                                    $cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
-                                                    $cc_emails = array_merge($cc_emails,$reply_to_emails);
-                                                }
-                                            }
-                                            ?>
-                                            <?php if($logged_user_level != 'contact'){ ?>
-                                                <p><input type="checkbox" name="send_email" value="1" checked> Send Email to Customer (<?php echo $user->user_email ?>)</p>
-                                                <?php if(!is_array($cc_emails))$cc_emails = []; ?>
-
-                                                <p><input type="checkbox" name="send_cc_email" value="1" checked> Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
-                                                <?php
-                                            }
-                                        }
-                                        ?>
-                                        <div class="mt-0">
-                                            <button class="btn btn-primary btn-sm" >Submit</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
 <?php
 
@@ -393,6 +332,10 @@ global $foot_codes;
             });
 
             e.preventDefault();
+        });
+
+        $('.activityActionBoxes').find('.collapse').on('show.bs.collapse', function (e) {
+            currentCollapse - $(this);
         });
 
         /*

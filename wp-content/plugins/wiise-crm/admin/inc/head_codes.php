@@ -883,6 +883,16 @@
             line-height: 20px;
         }
     }
+.table-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    cursor: grab;
+    user-select: none;
+}
+
+.table-scroll.active {
+    cursor: grabbing;
+}    
 
     <?php 
     $theme_colors = wcrm_get_theme_colors(1);
@@ -903,7 +913,6 @@
     .table-wcrm tbody tr:hover td a{
         <?php if(gArrayItem($theme_colors,'table_row_link_hover_text_color') != '') echo 'color:'.$theme_colors['table_row_link_hover_text_color'].' !important;'."\n"; ?>
         <?php if(gArrayItem($theme_colors,'table_row_link_hover_bg_color') != '') echo 'background-color:'.$theme_colors['table_row_link_hover_bg_color'].' !important;'."\n"; ?>
-        text-decoration: underline;
     }
     .card .card-body,.table-wcrm tbody td{
         <?php if(gArrayItem($theme_colors,'body_text_color') != '') echo 'color:'.$theme_colors['body_text_color'].' !important;'."\n"; ?>
@@ -1003,6 +1012,10 @@
     }
 
     ?>
+
+    .table-wcrm tr td > div{
+        max-height: unset !important;
+    }
     .admin-initials-multiple{
         background-color: #18477a  !important;
         color:#fff;

@@ -8,7 +8,7 @@ function wcrm_get_service_activity_template_data($activity, $service = []){
     //echo print_r_pre($activity);
 
     $data['ID']             = $activity['ID'];
-    $data['icon']          = '<img src="'.wcrm_plugins_url().'admin/images/icon/customer-comment.svg" >';
+    $data['icon']          = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/customer-comment.svg" >';
     $data['date']           = wcrm_date_format($activity['dateadded']);
     $data['title_2']       = wcrm_get_status_name_text($activity['action']);
     $data['show_activity'] = true;

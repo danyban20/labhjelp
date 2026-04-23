@@ -75,7 +75,7 @@
 		                <div class="col-md-4">
 		                    <div class="form-group">
 		                        <label>Company Name</label>
-		                        <input type="text" name="company_name" value="" class="form-control form-control-sm"   >
+		                        <input type="text" name="company_name" value=""autocomplete="new-email" class="form-control form-control-sm"   >
 		                    </div>
 		                </div>
 		            </div>

@@ -230,6 +230,7 @@
             ?>
         </div>
         <script>
+
             $('.pg_title').html('Inbox (<?php echo $total_unread ?>) <a href="<?php echo wcrm_admin_url('dashboard/inbox')?>?read_status=unread" class="btn btn-secondary btn-sm"><?php echo $total_unread ?> unread</a> <a href="<?php echo wcrm_admin_url('dashboard/inbox')?>?read_status=all" class="btn btn-secondary btn-sm"><?php echo $total_all ?> all</a');
         </script>
         <?php $foot_codes .= ob_get_clean();

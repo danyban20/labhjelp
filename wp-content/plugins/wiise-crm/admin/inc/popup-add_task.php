@@ -21,6 +21,7 @@ $logged_user_id = get_current_user_id();
     var inboxId;
     var SE_DateFields = '';
     function showHideTimeFields(suffix = ''){
+        console.log('suffix = '+suffix);
         start_date = $('#start_date_'+suffix).val();
         end_date = $('#end_date_'+suffix).val();
         console.log('start_date = '+start_date +"\n"+'end_date='+end_date);
@@ -89,6 +90,7 @@ $logged_user_id = get_current_user_id();
             $('#start_date_'+suffixes[i]).on('change',function (){
                 suffix = $(this).attr('data-suffix');
                 $('#end_date_single').val($(this).val());
+
                 showHideTimeFields(suffix);
             });
             $('#end_date_'+suffixes[i]).on('change',function (){
@@ -327,7 +329,7 @@ $logged_user_id = get_current_user_id();
         $addTaskModal.find('input[name="customer_email"]').on('keyup', function () {
             //if (syncing) return;
 
-            let email = this.value;
+            let email = this.value; 
             addTaskUserID = 0;
 
             $('#addTaskModal input[name="search"]')
@@ -365,27 +367,6 @@ $logged_user_id = get_current_user_id();
             $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
 
         });
-        $addTaskModal.find('input[name="search_SE"]').on('autocomplete.select', function (evt, item) {
-            console.log(item);
-            if(typeof item == 'undefined'){
-                $addTaskModal.find('input[name="customer_email"]').focus();
-            }else{
-                if(item.value == 'new'){ 
-                    //console.log('addTaskSearchVal = '+addTaskSearchVal);
-                    $addTaskModal.find('input[name="customer_email"]').focus();
-                    $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
-                }else{
-                    $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
-
-                    $addTaskModal.find('input[name="user_id"]').val(item.value);
-                    $addTaskModal.find('input[name="customer_email"]').val(item.email);
-                    $addTaskModal.find('input[name="customer_name"]').val(item.firstname+ ' '+item.lastname);
-                    //$addTaskModal.find('input[name="customer_lastname"]').val(item.lastname);
-                    $addTaskModal.find('input[name="company_id"]').val(item.company_id);
-                    $addTaskModal.find('input[name="company_name"]').val(item.company_name);
-                }
-            }
-        });    
         $addTaskModal.find('input[name="search"]').on('autocomplete.select', function (evt, item) {
             console.log(item);
             if(typeof item == 'undefined'){
@@ -407,6 +388,59 @@ $logged_user_id = get_current_user_id();
                 }
             }
         });   
+        $addTaskModal.find('input[name="company_name"]').autoComplete({
+            resolverSettings: {
+                url: '<?php echo wcrm_admin_url().'?wcrm_action=company_autocomplete' ?>'
+            }
+        });
+
+        $addTaskModal.find('.company_name').on('keyup',function (){
+            if($(this).val()!= '') addTaskSearchVal = $(this).val();
+            $addTaskModal.find('input[name="company_id"]').val(0);
+            //$addTaskModal.find('input[name="customer_email"]').val('');
+            $addTaskModal.find('input[name="customer_firstname"]').val('');
+            $addTaskModal.find('input[name="customer_lastname"]').val('');
+            $addTaskModal.find('input[name="company_name"]').val('');
+            $addTaskModal.find('.dropdown_task_num').html('');
+            $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
+
+        });
+        $addTaskModal.find('input[name="company_name"]').on('autocomplete.select', function (evt, item) {
+            console.log(item);
+            if(typeof item == 'undefined'){
+                $addTaskModal.find('input[name="customer_email"]').focus();
+            }else{
+                if(item.value == 'new'){ 
+                    //console.log('addTaskSearchVal = '+addTaskSearchVal);
+                    $addTaskModal.find('input[name="customer_email"]').focus();
+                    $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
+                }else{
+                    $addTaskModal.find('input[name="company_id"]').val(item.company_id);
+                }
+            }
+        });   
+        $addTaskModal.find('input[name="search_SE"]').on('autocomplete.select', function (evt, item) {
+            console.log(item);
+            if(typeof item == 'undefined'){
+                $addTaskModal.find('input[name="customer_email"]').focus();
+            }else{
+                if(item.value == 'new'){ 
+                    //console.log('addTaskSearchVal = '+addTaskSearchVal);
+                    $addTaskModal.find('input[name="customer_email"]').focus();
+                    $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
+                }else{
+                    $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
+
+                    $addTaskModal.find('input[name="user_id"]').val(item.value);
+                    $addTaskModal.find('input[name="customer_email"]').val(item.email);
+                    $addTaskModal.find('input[name="customer_name"]').val(item.firstname+ ' '+item.lastname);
+                    //$addTaskModal.find('input[name="customer_lastname"]').val(item.lastname);
+                    $addTaskModal.find('input[name="company_id"]').val(item.company_id);
+                    $addTaskModal.find('input[name="company_name"]').val(item.company_name);
+                }
+            }
+        });    
+
         $addTaskModal.find('.txtsearch_SE').autoComplete({
             resolver: 'ajax',
             minLength: 2,
@@ -771,11 +805,13 @@ $logged_user_id = get_current_user_id();
             });
         }
 
-        // Initialize all fields
-        $(document).ready(function () {
-            $(".email-tags-wrapper").each(function () {
-                initEmailTags($(this));
-            });
+        $(".email-tags-wrapper").each(function () {
+            initEmailTags($(this));
+        });
+        $('.btnClearDateFields').click(function (){
+            suffix = $(this).data('suffix');
+            $('.datefield_'+suffix).val('');
+            showHideTimeFields(suffix);
         });
         <?php 
         if(GET_Request('add_task') == 1){

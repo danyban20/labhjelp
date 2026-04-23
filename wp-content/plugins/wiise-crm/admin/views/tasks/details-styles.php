@@ -573,7 +573,6 @@
         }
 
         body.sticky .task_detail_wrap > div{
-            overflow: visible;
             height:calc(100vh - 80px);
         }
 

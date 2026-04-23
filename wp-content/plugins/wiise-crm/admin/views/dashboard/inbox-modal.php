@@ -219,3 +219,14 @@
         </form>
     </div>
 </div>
+<script>
+    $(document).ready(function (){
+        $('#inboxModal<?php echo $row['ID'] ?>').on('shown.bs.modal', function () {
+            $.post('<?php echo wcrm_admin_url()?>',{'wcrm_action': 'mark_read', 'type' : 'inbox', 'id' : <?php echo $row['ID'] ?>},function (data){
+                $('tr[data-inbox_id="<?php echo $row['ID'] ?>"]').removeClass('status-unread');
+                $('tr[data-inbox_id="<?php echo $row['ID'] ?>"]').addClass('status-read');
+            })        
+        });
+    });
+    
+</script>

@@ -15,10 +15,15 @@ $company_name       = '';
 
 if(gArrayItem($task,'ID') > 0){
 
+    $wpdb->update('wcrm_tasks',['is_read' => 1],['ID' => gArrayItem($task,'ID')]);
+
+    $task['is_read'] = 1;
+
     include('details-init.php');
     //echo $date_to_complete;
 
     //echo print_r_pre($activities);
+
 
     ?>
 
@@ -49,7 +54,7 @@ if(gArrayItem($task,'ID') > 0){
                             ?>
                             <a class="dropdown-item btnForceDeleteTask" data-task_id="<?php echo $task['ID'] ?>" href="#"  >Permanently Delete Task</a>
                         <?php }else{ ?>
-                            <a class="dropdown-item btnDeleteTask" data-task_id="<?php echo $task['ID'] ?>" href="#"  >Delete Task</a>
+                            <a class="dropdown-item btnArchiveTask" data-task_id="<?php echo $task['ID'] ?>" href="#"  >Archive Task</a>
                             <?php 
                         }
                         ?>
@@ -61,7 +66,7 @@ if(gArrayItem($task,'ID') > 0){
     </div>
     <div class="topboxes">
         <div class="position-relative">
-            <div class="boxes">
+            <div class="boxes" style="overflow:visible !important;">
                 <div class="box">
                     <div>
                         <h5><?php echo ($task_type == 'recurring') ? 'Scheduled' : 'Received' ?></h5>
@@ -100,6 +105,28 @@ if(gArrayItem($task,'ID') > 0){
                         </a>
                     </div>
                 </div>
+                <div class="box">
+                    <div  data-toggle="tooltip" title="Click to Edit">
+                        <h5>Status</h5>
+                        <div class="dropdown dropdown-status">
+                            <h4 class="btn btn-plain dropdown-toggle btn-sm w-100 m-0 p-0" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" data-status="<?php echo $status ?>" ><span class="status-badge status-<?php echo $task_status ?>" ><?php echo wcrm_get_status_name_text($task_status) ?></span></h4>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton" style="font-size:12px">
+                                <?php 
+                                global $wcrm_configs;
+                                $task_status_d  = gArrayItem($wcrm_configs,'task_status');
+
+                                foreach($task_status_d as $ts){
+                                    ?>
+                                    <a class="dropdown-item btnUpdateStatus" href="#" data-task_id="<?php echo $task_id ?>" data-status="<?php echo $ts ?>" data-active_date="<?php echo $active_date ?>" data-task_number="<?php echo $task_number ?>" ><?php  echo wcrm_get_status_name_text($ts)  ?></a>
+                                    <?php
+                                }
+                                ?>
+                            </div>
+                        </div>     
+                    </div>
+                </div>
+
+
             </div>
             <div class="action">
                 <div class="dropdown">
@@ -403,9 +430,9 @@ if(gArrayItem($task,'ID') > 0){
                                             }
                                         }
                                         ?>
-                                        <p><input type="checkbox" name="send_email" value="1" checked> Send Email to Customer (<?php echo $user->user_email ?>)</p>
+                                        <p><input type="checkbox" name="send_email" value="1" > Send Email to Customer (<?php echo $user->user_email ?>)</p>
                                         <?php if(!is_array($cc_emails))$cc_emails = []; ?>
-                                        <p><input type="checkbox" name="send_cc_email" value="1" checked> Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
+                                        <p><input type="checkbox" name="send_cc_email" value="1" > Send CC to <input type="text" name="cc_emails" class="form-control form-control-sm d-inline " style="width:calc(100% - 100px);font-size:12px" value="<?php echo implode(", ",$cc_emails) ?>" ></p>
                                         <?php 
                                     }
                                     ?>

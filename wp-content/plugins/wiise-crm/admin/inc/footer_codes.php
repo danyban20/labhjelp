@@ -240,9 +240,81 @@ if(gArrayItem($_SESSION,'main_logged_user_id') > 0){
                 e.preventDefault();
             });
 
+            $('.drag-scroll').each(function () {
+                let isDown = false;
+                let startX;
+                let scrollLeft;
+                let $el = $(this);
+
+                $el.on('mousedown', function (e) {
+                    isDown = true;
+                    $el.addClass('active');
+                    startX = e.pageX - $el.offset().left;
+                    scrollLeft = $el.scrollLeft();
+                });
+
+                $el.on('mouseleave mouseup', function () {
+                    isDown = false;
+                    $el.removeClass('active');
+                });
+
+                $el.on('mousemove', function (e) {
+                    if (!isDown) return;
+                    e.preventDefault();
+
+                    const x = e.pageX - $el.offset().left;
+                    const walk = (x - startX) * 1.5;
+                    $el.scrollLeft(scrollLeft - walk);
+                });
+            });
+
 
         });
 
+
+
+        var currentModal = null;
+        var currentCollapse = null;
+
+        // Track modals
+        $(document).on('shown.bs.modal', '.modal', function () {
+            currentModal = this;
+        });
+
+        $(document).on('hidden.bs.modal', '.modal', function () {
+            if (currentModal === this) {
+                currentModal = null;
+            }
+        });
+
+        // Track collapse panels
+        $(document).on('shown.bs.collapse', '.collapse', function () {
+            currentCollapse = this;
+        });
+
+        $(document).on('hidden.bs.collapse', '.collapse', function () {
+            if (currentCollapse === this) {
+                currentCollapse = null;
+            }
+        });
+
+        $(document).on('keydown', function (e) {
+            if (e.key === 'Escape' || e.keyCode === 27) {
+
+                // Close modal first (priority)
+                if (currentModal) {
+                    $(currentModal).modal('hide');
+                    return;
+                }
+
+                // Otherwise close collapse
+                if (activityTarget) {
+                    $(activityTarget).find('a[data-toggle="closeDetail"]').trigger('click');
+                    activityTarget = null;
+                    return;
+                }
+            }
+        });
     </script>
     <?php /*
 

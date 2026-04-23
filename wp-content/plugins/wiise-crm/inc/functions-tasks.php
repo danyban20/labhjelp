@@ -156,11 +156,57 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         $lastname   = get_user_meta($admin->ID,'last_name',true);
         if($firstname == '') $firstname = 'Admin';
 
-        $teaser             = wcrm_get_task_teaser_text(gArrayItem($activity,'details'));
-        $details_html       = nl2br($activity['details']);
+        $details = json_decode(gArrayItem($activity,'details'),true);
+        $entries = gArrayItem($details,'entries');
+        if(is_array($entries) && count($entries) > 0){
+            $entry = gArrayItem($entries,count($entries)-1); 
+            if(is_array($entry)){
+                if(gArrayItem($entry,'new') != ''){
+                    $teaser             = '<b>New comment:</b> '.gArrayItem($entry,'new');
+                    $details_html       = '<b>Old comment:</b> '.gArrayItem($entry,'old').'<b>'.'<br>New comment: </b>'.gArrayItem($entry,'new');
+                }
+            }
+        }else{
+
+            $teaser             = wcrm_get_task_teaser_text(gArrayItem($activity,'details'));
+            $details_html       = nl2br($activity['details']);
+        }
 
         $data['title']      = 'Comment by '.$firstname;
         $data['title_3']    = 'Comment by '.$firstname;
+
+        if(gArrayItem($activity,'email_sent')){
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/customer-comment-2.svg" >';
+        }else{
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
+        }
+    }elseif($activity['action'] == 'admin_comment_updated'){
+        $admin      = get_user_by('ID',$activity['admin_id']);
+        $firstname  = get_user_meta($admin->ID,'first_name',true);
+        $lastname   = get_user_meta($admin->ID,'last_name',true);
+        if($firstname == '') $firstname = 'Admin';
+
+        $details = json_decode(gArrayItem($activity,'details'),true);
+        $entries = gArrayItem($details,'entries');
+        if(is_array($entries) && count($entries) > 0){
+            $entry = gArrayItem($entries,count($entries)-1); 
+            $details_html .= print_r_pre($entry);
+           if(is_array($entry)){
+                if(gArrayItem($entry,'new') != ''){
+                    $teaser             = '<b>New comment:</b> '.gArrayItem($entry,'new');
+                    $details_html       = '<b>Old comment:</b> '.gArrayItem($entry,'old').'<br>'.'<b>New comment: </b>'.gArrayItem($entry,'new');
+                }
+            }
+        }else{
+
+            $teaser             = wcrm_get_task_teaser_text(gArrayItem($activity,'details'));
+            $details_html       = nl2br($activity['details']);
+        }
+        //$details_html .= print_r_pre($details);
+
+        $data['title']      = 'Comment by '.$firstname;
+        $data['title_3']    = 'Comment by '.$firstname;
+        $data['show_activity'] = false;
 
         if(gArrayItem($activity,'email_sent')){
             $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/customer-comment-2.svg" >';
@@ -549,7 +595,9 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
                 if(is_int($entry['old'])){
                     $old_admin_ids[] = $entry['old'];
                 }else{
-                    $old_admin_ids = json_decode($entry['old'],true);
+                    $old = gArrayItem($entry,'old');
+                    if($old == null) $old = '';
+                    $old_admin_ids = json_decode($old,true);
                     if(!is_array($old_admin_ids))$old_admin_ids  = [];
                 }
 
@@ -2152,9 +2200,10 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                         $finalSubject .= $part->text;
                     }                           
                     $subject = $finalSubject;
+                    $subject = mb_convert_encoding($subject, 'UTF-8', 'UTF-8, ISO-8859-1, Windows-1252');
 
-                    if(GET_Request('debug') > 0 && strpos($subject,'20260331482') !== false){
-                        //$row['num_rows'] = 0;                    
+                    if(GET_Request('debug') > 0 && strpos($subject,'Service på vekt') !== false){
+                        $row['num_rows'] = 0;                    
                     }
                     echo print_r_pre($row);
 
@@ -2256,6 +2305,7 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                         $attachments_fn = array();
                                                 
                         $messages = array();
+                        $subject = mb_convert_encoding($subject, 'UTF-8', 'UTF-8, ISO-8859-1, Windows-1252');
 
                         echo 'subject:'.$subject.'|'.$sender_email.'<br>';
 
@@ -2414,30 +2464,38 @@ function wcrm_read_emails_cron($limit = 100,$last_cron = null){
                         // GET ALL INBOX FROM THE SAME SENDER AND CHECK IF ANY HAVE SIMILAR SUBJECT
 
 
+
                         $args = [
-                            'post_type'      => WCRM_INBOX_POST_TYPE, // change if custom post type
+                            'post_type'      => WCRM_INBOX_POST_TYPE,
                             'post_status'    => 'any',
-                            'posts_per_page' => 100, // safety limit
+                            'posts_per_page' => 100,
                             'meta_query'     => [
+                                'relation' => 'OR',
+
+                                // Match sender_email exactly
                                 [
                                     'key'     => 'sender_email',
                                     'value'   => $sender_email,
                                     'compare' => '=',
                                 ],
+
+                                // Match serialized to_list email
+                                [
+                                    'key'     => 'to_list',
+                                    'value'   => '"' . $sender_email . '"',
+                                    'compare' => 'LIKE',
+                                ],
                             ],
                         ];
-
                         $query = new WP_Query($args);
                         if ($query->have_posts()) {
                             while ($query->have_posts()) { 
                                 $query->the_post();
 
-                                if(strpos($subject,'Vi har mottatt en Serviceforespørsel') === false){
-                                    $title = get_the_title();
-                                    $score = wcrm_subject_similarity_score($subject, $title);
+                                $title = get_the_title();
+                                $score = wcrm_subject_similarity_score($subject, $title);
 
-                                    if($score > 60) $post_parent = get_the_ID();
-                                }
+                                if($score > 60) $post_parent = get_the_ID();
                             }
                         }
 
@@ -3079,7 +3137,7 @@ function wcrm_get_task_action_links($task){
     $task_id = gArrayItem($task,'ID'); 
      $active_date = wcrm_get_task_active_date($task);
     $task_number = wcrm_get_task_number($task,$active_date);
-    ob_start();
+    ob_start(); 
     ?>
     <div class="dropdown">
         <button class="btn btn-plain dropdown-toggle btn-sm pl-0 pr-0" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-ellipsis-v"></i></button>
@@ -3090,13 +3148,14 @@ function wcrm_get_task_action_links($task){
             <a class="dropdown-item" href="#" data-toggle="modal" data-target="#updateCustomerModal<?php echo $task['ID']?>" >Edit Customer</a>
             <a class="dropdown-item btnMarkTaskUnread" data-task_id="<?php echo $task_id ?>" href="#"  <?php echo ($task['is_read'] == 0) ? 'style="display:none"' : '' ?>  >Mark Unread</a>
             <hr class="mb-1 mt-1">
-            <?php if(gArrayItem($task,'status') == 'deleted'){
+            <?php if(gArrayItem($task,'status') == 'archived'){
                 ?>
+                <a class="dropdown-item btnRestoreTask" data-task_id="<?php echo $task_id ?>" href="#"  >Restore</a>
                 <a class="dropdown-item btnForceDeleteTask" data-task_id="<?php echo $task_id ?>" href="#"  >Delete Permanently</a>
                 <?php
             }else{
                 ?>
-            <a class="dropdown-item btnDeleteTask" data-task_id="<?php echo $task_id ?>" href="#"  >Archive</a>
+            <a class="dropdown-item btnArchiveTask" data-task_id="<?php echo $task_id ?>" href="#"  >Archive</a>
                 <?php
             }
             ?>
@@ -3235,7 +3294,7 @@ function display_date_fields($task = [],$cols = 1,$suffix = ''){
             <div class="col-md-<?php echo ($cols == 1) ? '9' : '8' ?>">
                 <div>
                     <div class="field-with-icon float-left w-auto d-inline mr-1">
-                        <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="start_date" id="start_date_<?php echo $suffix ?>" data-suffix="<?php echo $suffix ?>" value="<?php echo wcrm_date_format($start_date) ?>" class="form-control form-control-sm create_task_datepicker" type="text" style="width:130px"  >
+                        <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="start_date" id="start_date_<?php echo $suffix ?>" data-suffix="<?php echo $suffix ?>" value="<?php echo wcrm_date_format($start_date) ?>" class="form-control form-control-sm create_task_datepicker datefield_<?php echo $suffix ?>" type="text" style="width:130px"  >
                     </div>
                     <div class="float-left mr-3 task_end_wrap task_time_wrap2"   <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?> >
                         <div class="timepicker2">
@@ -3276,7 +3335,7 @@ function display_date_fields($task = [],$cols = 1,$suffix = ''){
             <div class="col-md-<?php echo ($cols == 1) ? '9' : '8' ?>">
                 <div>
                     <div class="field-with-icon float-left w-auto d-inline mr-1">
-                        <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="end_date" id="end_date_<?php echo $suffix ?>" data-suffix="<?php echo $suffix ?>" value="<?php echo wcrm_date_format($end_date) ?>" class="form-control form-control-sm create_task_datepicker" type="text" style="width:130px"  >
+                        <img src="<?php echo wcrm_icon('calendar-3.svg') ?>" ><input name="end_date" id="end_date_<?php echo $suffix ?>" data-suffix="<?php echo $suffix ?>" value="<?php echo wcrm_date_format($end_date) ?>" class="form-control form-control-sm create_task_datepicker datefield_<?php echo $suffix ?>" type="text" style="width:130px"  >
                     </div>
                     <div class="float-left mr-3 task_end_wrap task_time_wrap2"  <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?>>
                         <div class="timepicker2">
@@ -3310,12 +3369,14 @@ function display_date_fields($task = [],$cols = 1,$suffix = ''){
                 </div>
             </div>
         </div>
-        <div class="row task_time_wrap"  <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?>>
+        <div class="row "  >
             <div class="col-md-<?php echo ($cols == 1) ? '3' : '4' ?>">
-                <label>All Day </label>
+                <label class="task_time_wrap" <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?>>All Day </label>
             </div>
             <div class="col-md-<?php echo ($cols == 1) ? '9' : '8' ?>">
-                <input type="checkbox" name="allday_single" class="chkAllDay" value="1" <?php echo (gArrayItem($task,'allday') == 1 ) ? 'checked' : '' ?>   > <label></label> 
+                <div class="task_time_wrap" <?php echo ($show_time == 1 ) ? '' : 'style="display:none"' ?>>
+                <input type="checkbox" name="allday_single" class="chkAllDay" value="1" <?php echo (gArrayItem($task,'allday') == 1 ) ? 'checked' : '' ?>   > <label></label> </div>
+                <div class=""><a class="btn btn-plain btn-sm btnClearDateFields" data-suffix="<?php echo $suffix ?>">Clear Dates</a></div>
             </div>
         </div>
     </div>
@@ -3455,7 +3516,6 @@ function display_date_fields($task = [],$cols = 1,$suffix = ''){
                     $('.task_time_wrap2').show();
                 }
             });
-
         });
 
     </script>

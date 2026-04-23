@@ -120,7 +120,7 @@ if(count($admin_ids) > 0){
                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
                     <a class="dropdown-item btnMarkPending"  data-target="#completeTask" data-task_id="<?php echo $task_data['ID'] ?>"  >Mark as Pending</a>
                     <a class="dropdown-item btnCompleteTask"  data-target="#completeTask" data-task_id="<?php echo $task_data['ID'] ?>"  >Complete Task</a>
-                    <a class="dropdown-item btnDeleteTask" data-task_id="<?php echo $task_data['ID'] ?>" href="#"  >Delete Task</a>
+                    <a class="dropdown-item btnArchiveTask" data-task_id="<?php echo $task_data['ID'] ?>" href="#"  >Arhive Task</a>
                     <a class="dropdown-item btnAddToDeviceCalendar" data-task_id="<?php echo $task['ID'] ?>" href="<?php echo wcrm_admin_url().'?wcrm_action=add_to_device_calendar&id='.$task_data['ID'] ?>"  >Add to Device Calendar</a>
                 </div>
             </div>

@@ -245,7 +245,7 @@ function wcrm_init_configs(){
 												'updated',
 												'canceled',
 												'case-created',
-												'deleted'
+												'archived'
 											];
 
 	$wcrm_configs['events_status'] 			= [	'pending', 

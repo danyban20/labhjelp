@@ -25,6 +25,8 @@ class wcrmCompanies{
 			$this->get_company_services_json();
 		}elseif($action == 'set_companys_company_type'){
 			$this->set_companys_company_type();
+		}elseif($action == 'company_autocomplete'){
+			$this->company_autocomplete();
 		}
 	}
 
@@ -51,6 +53,53 @@ class wcrmCompanies{
 			$this->complete_company_inspection();
 		}
 	}
+
+	public function company_autocomplete(){
+		global $wpdb;
+
+		header('Content-Type: application/json');
+
+		$search_term 	= strtolower(GET_Request('q'));		
+
+	    $result 		= [];
+
+
+		// GET COMPANIES
+
+		$q = sanitize_text_field(GET_Request('q'));
+	    $rows = $wpdb->get_results("SELECT * FROM ".$wpdb->posts." WHERE post_type = 'wcrm_companies' AND LCASE(post_title) LIKE '%".$q."%' LIMIT 10");
+
+
+
+	    // Check if posts were found
+	    foreach($rows as $row){
+	    	$company_data = json_decode($row->post_content,true);
+	    	//echo print_r_pre($company_data);
+				array_push($result, array(	'value' => 0, 
+											'text' => $row->post_title, 
+											'name' => gArrayItem($company_data,'contact_email'),
+											'firstname' => gArrayItem($company_data,'firstname'),
+											'lastname' => gArrayItem($company_data,'lastname'), 
+											'type' => 'company', 
+											'company_id' => $row->ID,
+											'company_name' => $row->post_title,
+											'email' => ''));
+
+	    }
+
+	    // Reset post data
+	    wp_reset_postdata();
+
+	    array_push($result,['value' => 'new','text' => 'Add new']);
+
+		echo wcrm_jsonEncode($result);
+			
+
+
+		die();
+
+	}
+
 
 	public function get_or_create_user($email = ''){
 		global $wpdb;

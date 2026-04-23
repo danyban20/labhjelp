@@ -21,8 +21,12 @@
                         <?php
                         $company_id = $task['company_id'];
                         $company_name = '';
+                        $customer_email = '';
+                        $customer_firstname = '';
+                        $customer_lastname = '';
                         if($company_id > 0){
                             $company = get_post($company_id);
+                         
                             $company_name = $company->post_title;
                         }
                         ?>
@@ -55,10 +59,17 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label>Company Name</label>
-                                    <input type="text" name="company_name" value="<?php echo $company_name ?>" class="form-control form-control-sm"   >
+                                    <input type="text" name="company_name" value="" class="form-control form-control-sm"   >
                                 </div>
                             </div>
                         </div>
+                        <?php if(strpos(gArrayItem($task,'created_from'),'inbox-') !== false){
+                            ?>
+                            <div><input type="checkbox" name="update_sender" value="1"> Update Sender Information on the <a href="<?php echo wcrm_admin_url('dashboard/inbox').'?srch='.str_replace('inbox-','',gArrayItem($task,'created_from')) ?>" target="_blank">Inbox Entry</a></div>
+                            <?php 
+
+                        }
+                        ?>
 		            	<hr>
 			            <div class="text-right">
 							<a href="#" data-dismiss="modal" style="margin-top:5px;margin-right:5px" >Cancel</a>
@@ -264,7 +275,7 @@
                                 <div class="col-md-4">
                                     <label>send notification to assignee</label>
                                 </div>
-                                <div class="col-md-8"><input type="checkbox" name="send_notification" value="1" checked >
+                                <div class="col-md-8"><input type="checkbox" name="send_notification" value="1"  >
                                 </div>
                             </div>
                         </div>
@@ -348,7 +359,7 @@
                                     <textarea name="comments" class="form-control form-control-sm"></textarea>
                                 </div>
                             </div>
-                            <p><input type="checkbox" name="send_email" value="1" checked> Send Email to Customer (<?php echo $customer_email ?>)</p>
+                            <p><input type="checkbox" name="send_email" value="1" > Send Email to Customer <?php echo ($customer_email != '' ) ? '('.$customer_email.')' : '' ?></p>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -401,7 +412,57 @@
                                 <div class="col-md-4">
                                     <label>send notification to assignee</label>
                                 </div>
-                                <div class="col-md-8"><input type="checkbox" name="send_notification" value="1" checked >
+                                <div class="col-md-8"><input type="checkbox" name="send_notification" value="1"  >
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="#" data-dismiss="modal" style="margin-top:5px;margin-right:5px" >Cancel</a>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="modal fade" id="updateTaskStatusModal<?php echo $task['ID']?>" tabindex="-1" aria-labelledby="updateTaskDetailsLabel" aria-hidden="true">
+        <div class="modal-dialog" style="max-width:550px">
+            <form method="post">
+                <input type="hidden" name="wcrm_action" value="update_task_details">
+                <input type="hidden" name="task_id" value="<?php echo $task_id ?>" >
+                <input type="hidden" name="active_date" value="<?php echo $active_date ?>" >
+                <div class="modal-content" style="font-size:12px">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="updateTaskDetailsLabel">Update Task Status</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group status">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label>Status</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <select name="status" class="form-control form-control-sm">
+                                        <?php 
+                                        foreach($task_status_config as $status){
+                                            ?>
+                                            <option value="<?php echo $status ?>" <?php echo ($task_status == $status) ? 'selected' : '' ?> ><?php echo wcrm_get_status_name_text($status) ?></option>
+                                            <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group send_assignee_notification">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label>send notification to assignee</label>
+                                </div>
+                                <div class="col-md-8"><input type="checkbox" name="send_notification" value="1"  >
                                 </div>
                             </div>
                         </div>
@@ -499,4 +560,3 @@
     }
     ?>
 
-<br /><b>Warning</b>:  Undefined variable $company_name in <b>D:\laragon\www\labhjelp\wp-content\plugins\wiise-crm\admin\views\tasks\details-modals.php</b> on line <b>50</b><br />

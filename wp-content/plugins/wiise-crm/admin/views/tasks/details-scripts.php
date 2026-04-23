@@ -39,10 +39,10 @@
                             $('body').removeClass('sticky');
                             
                             $('.task_detail_wrap').children('div').children('.scrollwrap').css('width','unset');
-                            ps1.destroy();
-                            ps2.destroy();
-                            ps3.destroy();
-                            ps4.destroy();
+                            if(typeof ps1 !== 'undefined') ps1.destroy();
+                            if(typeof ps2 !== 'undefined') ps2.destroy();
+                            if(typeof ps3 !== 'undefined') ps3.destroy();
+                            if(typeof ps4 !== 'undefined') ps4.destroy();
                         }
 
                         let remainingHeight = $(window).height() - Math.max(0, ps2pos - $(window).scrollTop());
@@ -62,6 +62,7 @@
         }
 
         var ps_kpi;
+        var activityID;
         $(document).ready(function (){
             ps_kpi = new PerfectScrollbar('.topboxes .boxes');
             $(window).resize(function (){ ps_kpi.update(); });
@@ -141,9 +142,11 @@
             });
 
             $('.btnDeleteActivity').click(function (e){
-                if(confirm('Delete Activity?')){
-                    window.location = '<?php echo wcrm_admin_url('tasks').'?wcrm_action=delete_task_activity&id=' ?>' + $(this).attr('data-id');
+                activityID = $(this).attr('data-id');
+                yes_action = function (){
+                    window.location = '<?php echo wcrm_admin_url('tasks').'?wcrm_action=archive_task_activity&id=' ?>' + activityID;
                 }
+                wcrmConfirm('<p>Delete this activity</p>','Confirm Action',yes_action)
                 e.preventDefault();
             });
             $('.btnDeleteInspectionDate').click(function (e){
@@ -212,8 +215,8 @@
                 $('#updateTaskDetailsModal').modal('show');
             });
 
-            $('.btnDeleteTask').click(function (e){
-                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=delete_task&id='.gArrayItem($task,'ID') ?>' ;
+            $('.btnArchiveTask').click(function (e){
+                window.location = '<?php echo wcrm_admin_url().'?wcrm_action=archive_task&id='.gArrayItem($task,'ID') ?>' ;
                 e.preventDefault();
             });
             $('.btnForceDeleteTask').click(function (e){
@@ -265,7 +268,7 @@
                     $.post('<?php echo wcrm_admin_url().'?isajax=1' ?>',$('#formUpdateCustomer').serialize(), function (data){
                         $('#updateCustomerModal<?php echo $task_id ?>').find('.modal-body').html(data);
                         $('#updateCustomerModal<?php echo $task_id ?>').modal('show');
-                        setTimeout(function (){window.location = window.location},2000);
+                        //setTimeout(function (){window.location = window.location},2000);
                     });
                 }
                 dont_save = function(){
@@ -291,5 +294,70 @@
 
                 e.preventDefault();
             });
+
+            $('.btnUpdateStatus').click(function (e) {
+                e.preventDefault();
+
+                // preserve clicked button
+                var $btn = $(this);
+
+                // shared variables (accessible everywhere below)
+                var task_id         = $btn.data('task_id');
+                var newstatus       = $btn.data('status');
+                var newstatuslabel  = $btn.html();
+
+                var $dropdownStatus = $(this).closest('.dropdown-status');
+
+                var yes_action = function () {
+
+                    var postdata = {
+                        wcrm_action : 'update_task_details',
+                        active_date : $btn.data('active_date'),
+                        task_num    : $btn.data('task_number'),
+                        task_id     : task_id,
+                        status      : newstatus
+                    };
+
+                    $dropdownStatus.find('.btn')
+                        .html('<img src="<?php echo wcrm_plugins_url() ?>/admin/images/ajax-loader.gif"> Updating...');
+
+                    $.post('<?php echo wcrm_admin_url() ?>?isajax=1', postdata, function (data) {
+
+                        if (data.success == 1) {
+
+                            $dropdownStatus.find('.btn').html(
+                                '<span class="status-badge status-' + newstatus + '">' +
+                                newstatuslabel +
+                                '</span>'
+                            );
+
+                            wcrmShowNotification(
+                                '<div class="alert alert-success">' +
+                                data.success_msg +
+                                ' <span class="btnCloseNotification">&times;</span></div>'
+                            );
+
+                        } else {
+
+                            // rollback safely
+                            $dropdownStatus.find('.btn').html(oldstatus);
+
+                            wcrmShowNotification(
+                                '<div class="alert alert-danger">' +
+                                data.error_msg +
+                                ' <span class="btnCloseNotification">&times;</span></div>'
+                            );
+                        }
+                    });
+                };
+
+                wcrmConfirm(
+                    'Confirm Action',
+                    'Update status to "' + newstatus + '"?',
+                    yes_action
+                );
+            });
+
+
         });
     </script>

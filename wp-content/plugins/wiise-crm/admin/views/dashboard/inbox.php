@@ -4,7 +4,7 @@ global $wpdb, $foot_codes, $head_codes, $wcrm_admins;
 if(!wcrm_is_localhost()){
     ob_start();
     $has_new_inbox = wcrm_read_emails_cron(100,0);
-    $report - ob_get_clean();
+    $report - intval(ob_get_clean());
     if(GET_Request('debug') > 0) echo $report;
 }
 
