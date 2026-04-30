@@ -45,15 +45,7 @@ if(gArrayItem($task,'service_type_id') > 0){
 
 $company_name = '';
 $customer_name = '';
-if(gArrayItem($task,'user_id') > 0){
-    $user = get_user_by('ID',$task['user_id']);
-    if($user){
-        $customer_email = $user->user_email;
-        $firstname = get_user_meta($user->ID,'first_name',true);
-        $lastname = get_user_meta($user->ID,'last_name',true);
-        $customer_name = $firstname.' '.$lastname;
-    }
-}
+$customer_html = '';
 if(gArrayItem($task,'company_id') > 0){
     $company = get_post($task['company_id']);
     if($company){
@@ -79,10 +71,25 @@ if(gArrayItem($task,'company_id') > 0){
             $customer_name = '<span data-toggle="tooltip" title="'.$company_name.'" >'.$company_name.'</span>';
         }
         $customer_email = '';
+
+        $customer_html = '<div class="subject" style="font-size:11px">'.$customer_name.'</div>';
+        $customer_html .= '<div class="subject" data-toggle="tooltip" title="'.$company_name.'">.'.$company_name.'</div>';
         
     }   
 
+}elseif(gArrayItem($task,'user_id') > 0){
+    $user = get_user_by('ID',$task['user_id']);
+    if($user){
+        $customer_email = $user->user_email;
+        $firstname = get_user_meta($user->ID,'first_name',true);
+        $lastname = get_user_meta($user->ID,'last_name',true);
+        $customer_name = $firstname.' '.$lastname;
+    }
+    $customer_html = '<div class="subject" style="font-size:11px">'.$customer_name.'</div>';
+    $customer_html .= '<div class="subject" data-toggle="tooltip" title="'.$customer_email.'">.'.$customer_email.'</div>';
+
 }
+
 if($customer_name == '') $customer_name = '-';
 
 $assigned_to = '';
@@ -138,7 +145,7 @@ $task_link =  wcrm_admin_url('tasks/details').'?id='.$task_number;
     <td class="clickable-td">
         <a href="<?php echo $task_link ?>"  class="td-link">
             <div class="cell-content">
-                <div style="width:120px">#<?php echo $task_number ?><?php echo ($num_inbox > 0 ) ? ' <span class="badge badge-info p-1 btn-primary">'.$num_inbox.'</span>' : '' ?></div>
+                <div style="width:120px">#<?php echo $task_number ?><?php echo ($num_inbox > 0 ) ? ' <span class="badge badge-info p-1 btn-secondary" style="background-color:#676767 !important">'.$num_inbox.'</span>' : '' ?></div>
             </div>
         </a>
     </td>
@@ -162,10 +169,11 @@ $task_link =  wcrm_admin_url('tasks/details').'?id='.$task_number;
         </a>
     </td>
 
+    <?php $num_actions2 = ($num_actions > 1) ? $num_actions.' actions' : $num_actions.' action'; ?>
     <td class="clickable-td">
         <a href="<?php echo $task_link ?>"  class="td-link">
             <div class="cell-content">
-                <div><?php echo ($num_actions > 0) ? $num_actions : '-' ?></div>
+                <div><?php echo ($num_actions > 0) ? '<div class="num_actions mr-1 ml-1" data-toggle="tooltip" title="'.$num_actions2.'" >'.$num_actions.'</div>' : '<div class="text-center">-</div>' ?></div>
             </div>
         </a>
     </td>

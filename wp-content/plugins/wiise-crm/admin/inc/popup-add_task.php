@@ -47,7 +47,8 @@ $logged_user_id = get_current_user_id();
     function showAddTask(){
         let $form = $addTaskModal.find('form');
 
-
+        init_customer_fields();
+        
         $("#formAddSingleTask").find('select[name="start_time_hr"]').val('08');
         $("#formAddSingleTask").find('select[name="end_time_hr"]').val('12');
         $addTaskModal.find('input[name="search"]').closest('.form-group').show();
@@ -66,6 +67,8 @@ $logged_user_id = get_current_user_id();
         $form.find('select[name="recur_every_dayofweek"]').prop('selectedIndex',0);
         $form.find('select[name="admin_id"]').val('<?php echo $logged_user_id ?>');
         $form.find('.is_private').show();
+
+        $form.find('.field_with_label').find('.label').hide();
 
         $addTaskModal.find('input[name="is_recurring"]').prop('checked',false);
         $addTaskModal.find('.date_type.recurring').hide();
@@ -203,6 +206,105 @@ $logged_user_id = get_current_user_id();
         });
 
     }
+
+        function init_customer_fields(){
+            html = $('#customer_fields_template').html();
+            $addTaskModal.find('#customer_fields').append(html);
+
+            $addTaskModal.find('input[name="customer_email"]').on('keyup', function () {
+                //if (syncing) return;
+
+                let email = this.value; 
+                addTaskUserID = 0;
+
+                $('#addTaskModal input[name="search"]')
+                    .val(email)
+                    .trigger('keyup')
+                    .trigger('autocomplete.search', email); // ✅ CORRECT EVENT
+
+                syncing = false;
+            });
+
+            $addTaskModal.find('input[name="customer_email"]').on('change', function (){
+                $.get("<?php echo wcrm_admin_url().'?wcrm_action=get_user_from_email&email='?>"+encodeURIComponent($(this).val()),function (data){
+                    if(data.ID > 0){
+                        addTaskUserID = data.ID;
+                    }
+                });
+            });
+
+            $addTaskModal.find('input[name="search"]').autoComplete({
+                resolverSettings: {
+                    url: '<?php echo wcrm_admin_url().'?wcrm_action=add_task_autocomplete' ?>'
+                }
+            });
+
+            $addTaskModal.find('.txtsearch').on('keyup',function (){
+                if($(this).val()!= '') addTaskSearchVal = $(this).val();
+                $addTaskModal.find('input[name="user_id"]').val(0);
+                $addTaskModal.find('input[name="task_id"]').val(0);
+                $addTaskModal.find('input[name="company_id"]').val(0);
+                //$addTaskModal.find('input[name="customer_email"]').val('');
+                $addTaskModal.find('input[name="customer_firstname"]').val('');
+                $addTaskModal.find('input[name="customer_lastname"]').val('');
+                $addTaskModal.find('input[name="company_name"]').val('');
+                $addTaskModal.find('.dropdown_task_num').html('');
+                $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
+
+            });
+            $addTaskModal.find('input[name="search"]').on('autocomplete.select', function (evt, item) {
+                console.log(item);
+                if(typeof item == 'undefined'){
+                    $addTaskModal.find('input[name="customer_email"]').focus();
+                }else{
+                    if(item.value == 'new'){ 
+                        //console.log('addTaskSearchVal = '+addTaskSearchVal);
+                        $addTaskModal.find('input[name="customer_email"]').focus();
+                        $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
+                    }else{
+                        $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
+                        addTaskUserID = item.value;
+                        $addTaskModal.find('input[name="user_id"]').val(item.value);
+                        $addTaskModal.find('input[name="customer_email"]').val(item.email);
+                        $addTaskModal.find('input[name="customer_name"]').val(item.firstname+ ' '+item.lastname);
+                        //$addTaskModal.find('input[name="customer_lastname"]').val(item.lastname);
+                        $addTaskModal.find('input[name="company_id"]').val(item.company_id);
+                        $addTaskModal.find('input[name="company_name"]').val(item.company_name);
+                    }
+                }
+            });   
+            $addTaskModal.find('input[name="company_name"]').autoComplete({
+                resolverSettings: {
+                    url: '<?php echo wcrm_admin_url().'?wcrm_action=company_autocomplete' ?>'
+                }
+            });
+
+           $addTaskModal.find('input[name="company_name"]').on('keyup',function (){
+                if($(this).val() != '') addTaskSearchVal2 = $(this).val();
+                $addTaskModal.find('input[name="company_id"]').val(0);
+
+            });
+            $addTaskModal.find('input[name="company_name"]').on('autocomplete.select', function (evt, item) {
+                console.log(item);
+                if(typeof item == 'undefined'){
+                    $addTaskModal.find('input[name="customer_email"]').focus();
+                }else{
+                    if(item.value == 'new'){ 
+                        $addTaskModal.find('input[name="company_name"]').focus();
+                        $addTaskModal.find('input[name="company_name"]').val(addTaskSearchVal2);
+                        $addTaskModal.find('.field_with_label').find('.label-new').show();
+                        $addTaskModal.find('.field_with_label').find('.label-existed').hide();
+                    }else{
+                        $addTaskModal.find('input[name="company_id"]').val(item.company_id);
+                        $addTaskModal.find('.field_with_label').find('.label-new').hide();
+                        $addTaskModal.find('.field_with_label').find('.label-existed').show();
+                    }
+                }
+            });   
+           
+        }
+
+
     function removeAddTaskTask(obj){
         if(confirm('Remove task?')) $(obj).parent('div').remove();
         return false
@@ -218,6 +320,7 @@ $logged_user_id = get_current_user_id();
 
     var $addTaskModal;
     var addTaskSearchVal;
+    var addTaskSearchVal2;
     var addingFromInbox;
     var addingTaskFromCalendar;
     var addedTaskData;
@@ -326,99 +429,6 @@ $logged_user_id = get_current_user_id();
 
         var  syncing = true;
 
-        $addTaskModal.find('input[name="customer_email"]').on('keyup', function () {
-            //if (syncing) return;
-
-            let email = this.value; 
-            addTaskUserID = 0;
-
-            $('#addTaskModal input[name="search"]')
-                .val(email)
-                .trigger('keyup')
-                .trigger('autocomplete.search', email); // ✅ CORRECT EVENT
-
-            syncing = false;
-        });
-
-        $addTaskModal.find('input[name="customer_email"]').on('change', function (){
-            $.get("<?php echo wcrm_admin_url().'?wcrm_action=get_user_from_email&email='?>"+encodeURIComponent($(this).val()),function (data){
-                if(data.ID > 0){
-                    addTaskUserID = data.ID;
-                }
-            });
-        });
-
-        $addTaskModal.find('input[name="search"]').autoComplete({
-            resolverSettings: {
-                url: '<?php echo wcrm_admin_url().'?wcrm_action=add_task_autocomplete' ?>'
-            }
-        });
-
-        $addTaskModal.find('.txtsearch').on('keyup',function (){
-            if($(this).val()!= '') addTaskSearchVal = $(this).val();
-        	$addTaskModal.find('input[name="user_id"]').val(0);
-            $addTaskModal.find('input[name="task_id"]').val(0);
-            $addTaskModal.find('input[name="company_id"]').val(0);
-            //$addTaskModal.find('input[name="customer_email"]').val('');
-        	$addTaskModal.find('input[name="customer_firstname"]').val('');
-            $addTaskModal.find('input[name="customer_lastname"]').val('');
-        	$addTaskModal.find('input[name="company_name"]').val('');
-            $addTaskModal.find('.dropdown_task_num').html('');
-            $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
-
-        });
-        $addTaskModal.find('input[name="search"]').on('autocomplete.select', function (evt, item) {
-            console.log(item);
-            if(typeof item == 'undefined'){
-                $addTaskModal.find('input[name="customer_email"]').focus();
-            }else{
-                if(item.value == 'new'){ 
-                    //console.log('addTaskSearchVal = '+addTaskSearchVal);
-                    $addTaskModal.find('input[name="customer_email"]').focus();
-                    $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
-                }else{
-                    $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
-                    addTaskUserID = item.value;
-                    $addTaskModal.find('input[name="user_id"]').val(item.value);
-                    $addTaskModal.find('input[name="customer_email"]').val(item.email);
-                    $addTaskModal.find('input[name="customer_name"]').val(item.firstname+ ' '+item.lastname);
-                    //$addTaskModal.find('input[name="customer_lastname"]').val(item.lastname);
-                    $addTaskModal.find('input[name="company_id"]').val(item.company_id);
-                    $addTaskModal.find('input[name="company_name"]').val(item.company_name);
-                }
-            }
-        });   
-        $addTaskModal.find('input[name="company_name"]').autoComplete({
-            resolverSettings: {
-                url: '<?php echo wcrm_admin_url().'?wcrm_action=company_autocomplete' ?>'
-            }
-        });
-
-        $addTaskModal.find('.company_name').on('keyup',function (){
-            if($(this).val()!= '') addTaskSearchVal = $(this).val();
-            $addTaskModal.find('input[name="company_id"]').val(0);
-            //$addTaskModal.find('input[name="customer_email"]').val('');
-            $addTaskModal.find('input[name="customer_firstname"]').val('');
-            $addTaskModal.find('input[name="customer_lastname"]').val('');
-            $addTaskModal.find('input[name="company_name"]').val('');
-            $addTaskModal.find('.dropdown_task_num').html('');
-            $addTaskModal.find('input[name="customer_email"]').prop('readonly',false);
-
-        });
-        $addTaskModal.find('input[name="company_name"]').on('autocomplete.select', function (evt, item) {
-            console.log(item);
-            if(typeof item == 'undefined'){
-                $addTaskModal.find('input[name="customer_email"]').focus();
-            }else{
-                if(item.value == 'new'){ 
-                    //console.log('addTaskSearchVal = '+addTaskSearchVal);
-                    $addTaskModal.find('input[name="customer_email"]').focus();
-                    $addTaskModal.find('input[name="customer_email"]').val(addTaskSearchVal);
-                }else{
-                    $addTaskModal.find('input[name="company_id"]').val(item.company_id);
-                }
-            }
-        });   
         $addTaskModal.find('input[name="search_SE"]').on('autocomplete.select', function (evt, item) {
             console.log(item);
             if(typeof item == 'undefined'){

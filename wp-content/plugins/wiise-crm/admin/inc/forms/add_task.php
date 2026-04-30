@@ -41,16 +41,9 @@
                     <div class="col-4 text-right"><a href="#" class="btnBack" ><i class="fa fa-angle-left"></i> Back</a></div>
                 </div>
 				
-				<form method="post" id="formAddSingleTask">
-				    <input type="hidden" name="wcrm_action" value="save_task">
-				    <input type="hidden" name="task_id" value="0" >
-				    <input type="hidden" name="service_id" value="0" >
-				    <input type="hidden" name="user_id" value="" >
-				    <input type="hidden" name="company_id" value="" >
-				    <input type="hidden" name="task_type" value="single">
-				    <input type="hidden" name="created_from" value="">
-				    <input type="hidden" name="return_url" value="<?php echo curPageURL() ?>">
-
+                <div id="customer_field_template" style="display: none;">
+				    <input type="hidden" name="user_id[]" value="" >
+				    <input type="hidden" name="company_id[]" value="" >
                     <div class="form-group">
 	                    <label>Search to Add Customer/Company</label>
                         <div class="field-with-icon">
@@ -73,12 +66,27 @@
 		                    </div>
 		                </div>
 		                <div class="col-md-4">
-		                    <div class="form-group">
+		                    <div class="form-group field_with_label">
 		                        <label>Company Name</label>
 		                        <input type="text" name="company_name" value=""autocomplete="new-email" class="form-control form-control-sm"   >
+		                        <div class="label label-new" ><span class="badge badge-info" style="line-height:14px">New</span></div>
+		                        <div class="label label-existed" ><span class="badge badge-success" style="line-height:14px"><i class="fa fa-check"></i></span></div>
 		                    </div>
 		                </div>
 		            </div>
+                	
+                </div>
+
+				<form method="post" id="formAddSingleTask">
+				    <input type="hidden" name="wcrm_action" value="save_task">
+				    <input type="hidden" name="task_id" value="0" >
+				    <input type="hidden" name="service_id" value="0" >
+				    <input type="hidden" name="task_type" value="single">
+				    <input type="hidden" name="created_from" value="">
+				    <input type="hidden" name="return_url" value="<?php echo curPageURL() ?>">
+				    <div class="" id="customer_fields">
+				    	
+				    </div>
 		            <div id="reply_to_fields">
 		            	<div class="form-group">
 		            		<label>To:</label>
@@ -279,9 +287,11 @@
 		                    </div>
 		                </div>
 		                <div class="col-md-4">
-		                    <div class="form-group">
+		                    <div class="form-group field_with_label">
 		                        <label>Company Name</label>
 		                        <input type="text" name="company_name" value="" class="form-control form-control-sm" readonly  >
+		                        <div class="label label-new" ><span class="badge badge-info">New</span></div>
+		                        <div class="label label-existed" ><span class="badge badge-success"><i class="fa fa-check"></i></span></div>
 		                    </div>
 		                </div>
 		            </div>

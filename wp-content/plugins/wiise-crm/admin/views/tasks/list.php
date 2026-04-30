@@ -230,6 +230,23 @@ ob_start();
     .clickable-td a:hover, .clickable-td a:hover div{
         text-decoration:none !important;
     }
+    .table-wcrm .num_actions{
+        background-color: #FD780E;
+        color:#fff;
+        line-height: ;
+        font-size: 14px;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        text-align: center;
+    }
+    .table-wcrm .num_actions:hover{
+        color:#fff;
+    }
+    .table-wcrm tr:hover td.arrow i{
+        color:#142D45;
+    }
 </style>
 <?php 
 $head_codes = ob_get_clean();
@@ -312,15 +329,15 @@ $head_codes = ob_get_clean();
                     <tr>
                         <th style="width:20px"><div><input name="checkAll" type="checkbox" value="1" ></div></th>
                         <th class="text-left"><div> Task #</div></th>
-                        <th class="text-left" style="width:30%"><div>Subject</div></th>
-                        <th class="text-left"><div>Customer</div></th>
-                        <th class="text-left"><div style="width:150px"><span data-toggle="tooltip" title="Assigned To">@</span></div></th>
+                        <th class="text-left" style="width:30%"><div data-toggle="tooltip" title=" Subject of the case">Subject</div></th>
+                        <th class="text-left"><div data-toggle="tooltip" title="Customer details of sender">Customer</div></th>
+                        <th class="text-left"><div style="width: 150px;text-align: center;display: block;vertical-align: top;line-height: 42px;"><span data-toggle="tooltip" title="Assigned Users">Assigned</span></div></th>
                         <th class="text-left"><div><span data-toggle="tooltip" title="Actions"><i class="fa fa-gear"></i></span></div></th>
-                        <th class="text-left" style="width:120px"><div><?php echo wcrm_list_sort_header(wcrm_admin_url('tasks/list') , 'Received','received',1) ?></div></th>
-                        <th class="text-left" style="width:250px"><div>Type</div></th>
+                        <th class="text-left" style="width:120px"><div data-toggle="tooltip" title="Date of receivement"><?php echo wcrm_list_sort_header(wcrm_admin_url('tasks/list') , 'Received','received',1) ?></div></th>
+                        <th class="text-left" style="width:250px"><div data-toggle="tooltip" title=" Type of service case">Type</div></th>
                         <th class="text-left"><div>Due</div></th>
                         <th class="text-center"><div class="text-center" style="width:120px"><?php echo wcrm_list_sort_header(wcrm_admin_url('tasks/list') , 'Last Updated','last_updated',0) ?></div></th>
-                        <th class="text-center"><div class="text-center"><?php echo wcrm_list_sort_header(wcrm_admin_url('tasks/list') , 'Status','status',0) ?></div></th>
+                        <th class="text-center"><div class="text-center" data-toggle="tooltip" title=" Status of the case"><?php echo wcrm_list_sort_header(wcrm_admin_url('tasks/list') , 'Status','status',0) ?></div></th>
                         <th class="text-right" style="width:30px"><div class="pl-0">&nbsp;</div></th>
                         <th class="text-right" style="width:30px"><div class="pl-0">&nbsp;</div></th>
                         <th><div class="pl-0">&nbsp;</div></th>

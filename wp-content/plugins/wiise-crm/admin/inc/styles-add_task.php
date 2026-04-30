@@ -102,4 +102,19 @@
     .admin_dropdowns .admin-initials{
         vertical-align: top;
     }
+    
+    .field_with_label{
+        position:absolute;
+    }
+    .field_with_label input{
+        padding-right:40px;
+    }
+    .field_with_label .label{
+        position:absolute;
+        top:34px;
+        right:3px;
+    }
+    .field_with_label .label-existed{
+        display: none;
+    }
 </style>
