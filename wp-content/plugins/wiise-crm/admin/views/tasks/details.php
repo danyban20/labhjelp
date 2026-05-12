@@ -534,71 +534,129 @@ if(gArrayItem($task,'ID') > 0){
                         <div class="card-header">
                             <div class="row">
                                 <div class="col-9"><h4 class="card-title mb-0">Customer Details</h4></div>
-                                <div class="col-3 text-right"><a href="#" target="_blank" data-toggle="modal" data-target="#updateCustomerModal<?php echo $task['ID']?>" ><i class="fas fa-pencil-alt" title="Edit User"></i></a></div>
+                                <div class="col-3 text-right"></div>
                             </div>
                         </div>
                         <div class="card-body text-left">
                             <?php 
-                            //echo print_r_pre($task);
+                            $company_ids2 = [];
+                            $user_ids = json_decode(gArrayItem($task,'user_ids'),true);
+                            if(!is_array($user_ids)) $user_ids = [];
 
-                            $user_address   = json_decode(get_user_meta($user_id,'user_address',true),true);
-                            $prefix = gArrayItem($user_address,'prefix');
-                            $suffix = gArrayItem($user_address,'suffix');
-                            //echo print_r_pre($user_address);
+                            if(count($user_ids) == 0 && $user_id > 0)$user_ids[] = $user_id; 
 
-                            $address = '';
-                            $address .= (gArrayItem($user_address,'address_1') != '') ? gArrayItem($user_address,'address_1').'<br>' : '';
-                            $address .= (gArrayItem($user_address,'address_2') != '') ? gArrayItem($user_address,'address_2').'<br>' : '';
-                            $address .= (gArrayItem($user_address,'city') != '') ? gArrayItem($user_address,'city').',' : '';
-                            $address .= (gArrayItem($user_address,'state') != '') ? gArrayItem($user_address,'state').'<br>' : '';
-                            $address .= (gArrayItem($user_address,'postalcode') != '') ? gArrayItem($user_address,'postalcode').'<br>' : '';
-                            $address .= (gArrayItem($user_address,'phone_number') != '') ? gArrayItem($user_address,'phone_number').'<br>' : '';
+                            foreach($user_ids as $user_id){
+                                //echo print_r_pre($task);
 
-                            if($address == '') $address = '-';
+                                $user                   = $users_class->get_user($user_id);
+                                $customer_email         = gArrayItem($user,'user_email');
+                                $customer_firstname     = gArrayItem($user,'firstname');
+                                $customer_lastname      = gArrayItem($user,'lastname');
+                                $customer_company_id    = get_user_meta($user_id,'company_id',true);
 
-                            echo '<p class="mb-2"><b>Name</b><br>';
-                            echo ($prefix != '') ? $prefix.' ' : '';
-                            echo $customer_firstname2.' '.$customer_lastname.' '.$suffix;
-                            echo '</p>';
-                            echo '<p class="mb-2"><b>Username</b><br>';
-                            echo '<a href="'.wcrm_admin_url('customers/edit').'/?id='.$task['user_id'].'" target="_blank" >'.$customer_email.'</a>';
-                            echo '</p>';
-                            echo '<p class="mb-2"><b>Address</b><br>';
-                            echo $address;
-                            echo '</p>';
+                                if($customer_firstname != '') $customer_firstname2 = gArrayItem($user,'firstname');
+                                if($customer_company_id > 0) array_push($company_ids2,$customer_company_id);
 
-                            $company_name_txt   = '-';
-                            $company_address    = '-';
+                                $user_address   = json_decode(get_user_meta($user_id,'user_address',true),true);
+                                $prefix = gArrayItem($user_address,'prefix');
+                                $suffix = gArrayItem($user_address,'suffix');
+                                //echo print_r_pre($user_address);
 
+                                $address = '';
+                                $address .= (gArrayItem($user_address,'address_1') != '') ? gArrayItem($user_address,'address_1').'<br>' : '';
+                                $address .= (gArrayItem($user_address,'address_2') != '') ? gArrayItem($user_address,'address_2').'<br>' : '';
+                                $address .= (gArrayItem($user_address,'city') != '') ? gArrayItem($user_address,'city').',' : '';
+                                $address .= (gArrayItem($user_address,'state') != '') ? gArrayItem($user_address,'state').'<br>' : '';
+                                $address .= (gArrayItem($user_address,'postalcode') != '') ? gArrayItem($user_address,'postalcode').'<br>' : '';
+                                $address .= (gArrayItem($user_address,'phone_number') != '') ? gArrayItem($user_address,'phone_number').'<br>' : '';
 
+                                if($address == '') $address = '-';
 
-                            if($company_id > 0){
-                                $company = $this->companies_class->get_company($company_id);
-                                if($company){
+                                echo '<div class="border position-relative p-2 mb-4">';
 
-                                    $company_name       = gArrayItem($company,'post_title');
-                                    $company_name_txt   = '<a href="'.wcrm_admin_url('companies/edit').'?id='.$company_id.'" target="_blank" >'.$company_name.'</a>';
-                                    
-                                    $company_data = json_decode(gArrayItem($company,'post_content'),true);
-                                    if(!is_array($company_data)) $company_data = [];
+                                echo '<a href="#" target="_blank" data-toggle="modal" style="position:absolute;top:5px;right:5px;" class="btnRemoveCustomer" data-user_id="'.$user_id.'" data-customer_name="'.$customer_firstname2.' '.$customer_lastname .'" ><i class="fa fa-trash" title="Remove Customer User"></i></a>';
 
-                                    $company_address = '';
-                                    $company_address .= (gArrayItem($company_data,'address_1') != '') ? gArrayItem($company_data,'address_1').'<br>' : '';
-                                    $company_address .= (gArrayItem($company_data,'address_2') != '') ? gArrayItem($company_data,'address_2').'<br>' : '';
-                                    $company_address .= (gArrayItem($company_data,'city') != '') ? gArrayItem($company_data,'city').',' : '';
-                                    $company_address .= (gArrayItem($company_data,'state') != '') ? gArrayItem($company_data,'state').'<br>' : '';
-                                    $company_address .= (gArrayItem($company_data,'postalcode') != '') ? gArrayItem($company_data,'postalcode').'<br>' : '';
-                                    $company_address .= (gArrayItem($company_data,'phone_number') != '') ? gArrayItem($company_data,'phone_number').'<br>' : '';
+                                echo '<p class="mb-2"><b>Customer Name</b><br>';
+                                echo ($prefix != '') ? $prefix.' ' : '';
+                                echo $customer_firstname2.' '.$customer_lastname.' '.$suffix;
+                                echo '</p>';
+                                echo '<p class="mb-2"><b>Username</b><br>';
+                                echo '<a href="'.wcrm_admin_url('customers/edit').'/?id='.$task['user_id'].'" target="_blank" >'.$customer_email.'</a>';
+                                echo '</p>';
+                                echo '<p class="mb-2"><b>Address</b><br>';
+                                echo $address;
+                                echo '</p>';
+
+                                if($customer_company_id > 0){
+                                    $company_name_txt = 'Not Found';
+                                    $company = get_post($customer_company_id);
+                                    if($company){
+                                        $company_name       = $company->post_title;
+                                        $company_name_txt   = '<a href="'.wcrm_admin_url('companies/edit').'?id='.$company_id.'" target="_blank" >'.$company_name.'</a>';
+                                    }
+                                    echo '<a href="#" target="_blank" data-toggle="modal" style="position:absolute;top:5px;right:5px;" class="btnRemoveCompany" data-company_id="'.$customer_company_id.'" data-company_name="'.$company_name.'" ><i class="fa fa-trash" title="Remove Company"></i></a>';
+                                    echo '<p class="mb-2"><b>Company Name</b><br>'.$company_name_txt.'</p>';
 
                                 }
+
+                                echo '</div>';
+
+                                $company_name_txt   = '-';
+                                $company_address    = '-';
+
                             }
 
-                            echo '<hr>';
-                            echo '<p class="mb-2"><b>Company Name</b><br>'.$company_name_txt.'</p>';
-                            echo '</p>';
 
-                            echo '<p class="mb-2"><b>Address</b><br>'.$company_address.'</p>';
+                            $company_ids = json_decode(gArrayItem($task,'company_ids'),true);
+                            if(!is_array($company_ids)) $company_ids = [];
+
+                            if(count($company_ids) == 0 && $company_id > 0)$company_ids[] = $company_id; 
+
+                            $company_name = 'NONAME';
+
+                            foreach($company_ids as $company_id){
+                                $found = false;
+                                foreach($company_ids2 as $company_id2){
+                                    if($company_id2 == $company_id) $found = true;
+                                }
+                                if(!$found){
+                                    if($company_id > 0){
+                                        $company = $this->companies_class->get_company($company_id);
+                                        if($company){
+
+                                            $company_name       = gArrayItem($company,'post_title');
+                                            $company_name_txt   = '<a href="'.wcrm_admin_url('companies/edit').'?id='.$company_id.'" target="_blank" >'.$company_name.'</a>';
+                                            
+                                            $company_data = json_decode(gArrayItem($company,'post_content'),true);
+                                            if(!is_array($company_data)) $company_data = [];
+
+                                            $company_address = '';
+                                            $company_address .= (gArrayItem($company_data,'address_1') != '') ? gArrayItem($company_data,'address_1').'<br>' : '';
+                                            $company_address .= (gArrayItem($company_data,'address_2') != '') ? gArrayItem($company_data,'address_2').'<br>' : '';
+                                            $company_address .= (gArrayItem($company_data,'city') != '') ? gArrayItem($company_data,'city').',' : '';
+                                            $company_address .= (gArrayItem($company_data,'state') != '') ? gArrayItem($company_data,'state').'<br>' : '';
+                                            $company_address .= (gArrayItem($company_data,'postalcode') != '') ? gArrayItem($company_data,'postalcode').'<br>' : '';
+                                            $company_address .= (gArrayItem($company_data,'phone_number') != '') ? gArrayItem($company_data,'phone_number').'<br>' : '';
+
+                                        }
+                                    }
+
+                                    echo '<div class="border position-relative p-2 mb-4">';
+
+                                    echo '<a href="#" target="_blank" data-toggle="modal" style="position:absolute;top:5px;right:5px;" class="btnRemoveCompany" data-company_id="'.$company_id.'" data-company_name="'.$company_name.'" ><i class="fa fa-trash" title="Remove Company"></i></a>';
+                                    echo '<p class="mb-2"><b>Company Name</b><br>'.$company_name_txt.'</p>';
+                                    echo '</p>';
+
+                                    echo '<p class="mb-2"><b>Address</b><br>'.$company_address.'</p>';
+                                    echo '</div>';
+                                }
+                            }
                             ?>
+                            <div class="text-center">
+                                <a href="#" target="_blank" data-toggle="modal" data-target="#addCustomerModal<?php echo $task['ID'] ?>" >
+                                    <i class="fa fa-plus" title=""></i> Add Customer/Company
+                                </a>
+                            </div>
                         </div>
                     </div>
                 <?php } ?>

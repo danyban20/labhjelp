@@ -1,23 +1,49 @@
-    <?php
-    global $wcrm_configs;
-    $task_status_config = gArrayItem($wcrm_configs,'task_status');
-    if(!is_array($task_status_config)) $task_status_config = [];
-    ?>
-    <div class="modal fade" id="updateCustomerModal<?php echo $task['ID']?>" tabindex="-1" aria-labelledby="updateCustomerLabel" aria-hidden="true">
+
+    <div class="modal fade addCustomerModal" id="addCustomerModal<?php echo $task['ID']?>" tabindex="-1" aria-labelledby="addCustomerLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="updateCustomerLabel">Update Customer</h5>
+                    <h5 class="modal-title" id="updateCustomerLabel">Add Customer/Company</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <img src="<?php echo wcrm_icon('x.svg') ?>" >
                     </button>
 
                 </div>
                 <div class="modal-body">
-
+                    <div id="customer_field_template" style="display: none;">
+                        <div class="customer_field_wrap border p-2 mb-3" id="customer_field_wrap%INDEX%" data-index="%INDEX%">
+                            <input type="hidden" name="user_id[]"  data-index="%INDEX%" value="" >
+                            <input type="hidden" name="company_id[]" value="" >
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Customer Email</label>
+                                        <input type="text" name="customer_email[]" value="" autocomplete="new-email" class="form-control form-control-sm"   >
+                                        <div></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="d-block">Customer Name</label>
+                                        <input type="text" name="customer_name[]" value="" class="form-control form-control-sm d-inline"    >
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group field_with_label">
+                                        <label>Company Name</label>
+                                        <input type="text" name="company_name[]" value=""autocomplete="new-email" class="form-control form-control-sm"   >
+                                        <div class="label label-new" ><span class="badge badge-info" style="line-height:14px">New</span></div>
+                                        <div class="label label-existed" ><span class="badge badge-success" style="line-height:14px"><i class="fa fa-check"></i></span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right"><button type="button" class="btn btn-sm btn-secondary btnRemoveCustomer" data-index="%INDEX%">Remove Customer</button></div>
+                         </div>
+                        
+                    </div>
                     <div class="error_msgs"></div>
 
-                    <form method="post" id="formUpdateCustomer">
+                    <form method="post" >
                         <?php
                         $company_id = $task['company_id'];
                         $company_name = '';
@@ -30,57 +56,40 @@
                             $company_name = $company->post_title;
                         }
                         ?>
-                        <input type="hidden" name="wcrm_action" value="update_task_customer" >
+                        <input type="hidden" name="wcrm_action" value="add_task_customer" >
                         <input type="hidden" name="task_id" value="<?php echo $task['ID'] ?>" >
-                        <input type="hidden" name="user_id" value="<?php echo $task['user_id'] ?>" >
-                        <input type="hidden" name="company_id" value="<?php echo $task['company_id'] ?>" >
                         <input type="hidden" name="active_date" value="<?php echo $active_date ?>">
                         <div class="form-group">
-                            <label>Search Customer/Company</label>
+                            <label>Search to Add Customer/Company</label>
                             <div class="field-with-icon">
                                 <img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/mail-2.svg" >
-                                <input type="text" name="search_customer" value="" placeholder="Email, Company Name, Customer Name" class="form-control form-control-sm txtsearch"  autocomplete="new-password" >
+                                <input type="text" name="search" value="" placeholder="Email, Company Name, Customer Name" class="form-control form-control-sm txtsearch"  autocomplete="new-password" >
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Customer Email</label>
-                                    <input type="text" name="customer_email" value="<?php echo $customer_email ?>" class="form-control form-control-sm"   >
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label class="d-block">Customer Name</label>
-                                    <input type="text" name="customer_firstname" value="<?php echo $customer_firstname2 ?>" class="form-control form-control-sm d-inline"  style="width:47%;margin-right:3%"  >
-                                    <input type="text" name="customer_lastname" value="<?php echo $customer_lastname ?>" class="form-control form-control-sm d-inline"  style="width:47%"  >
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>Company Name</label>
-                                    <input type="text" name="company_name" value="" class="form-control form-control-sm"   >
-                                </div>
-                            </div>
+                        <div class="" id="customer_fields"></div>
+                        <div class="text-right"><button type="button" class="btn btn-sm btn-secondary btnAddCustomer">Add Customer</button></div>
+                        <hr>
+                        <div class="form-group">
+                            <label><b>Comments:</b></label>
+                            <textarea name="comments" class="form-control form-control-sm" style="min-height: 150px;"></textarea>
                         </div>
-                        <?php if(strpos(gArrayItem($task,'created_from'),'inbox-') !== false){
-                            ?>
-                            <div><input type="checkbox" name="update_sender" value="1"> Update Sender Information on the <a href="<?php echo wcrm_admin_url('dashboard/inbox').'?srch='.str_replace('inbox-','',gArrayItem($task,'created_from')) ?>" target="_blank">Inbox Entry</a></div>
-                            <?php 
-
-                        }
-                        ?>
-		            	<hr>
-			            <div class="text-right">
-							<a href="#" data-dismiss="modal" style="margin-top:5px;margin-right:5px" >Cancel</a>
-							<button type="submit" class="btn btn-sm btn-primary"> Update Task</button>
-						</div>
+                        <div class="text-right">
+                            <a href="#" data-dismiss="modal" style="margin-top:5px;margin-right:5px" >Cancel</a>
+                            <button type="submit" class="btn btn-sm btn-primary"> Update Task</button>
+                        </div>
 
                     </form>
                 </div>
             </div>
         </div>
     </div>
+
+    <?php 
+
+    global $wcrm_configs;
+    $task_status_config = gArrayItem($wcrm_configs,'task_status');
+    if(!is_array($task_status_config)) $task_status_config = [];
+    ?>
     <div class="modal fade" id="updateTaskDescriptionModal<?php echo $task['ID']?>" tabindex="-1" aria-labelledby="updateTaskDescriptionModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <form method="post">

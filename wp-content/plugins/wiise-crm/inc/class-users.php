@@ -607,6 +607,15 @@ public function get_users($filter = array()) {
 		}
 	}
 
+	if ($exclude_ids = gArrayItem($filter, 'exclude_ids')) {
+
+		if (is_array($exclude_ids) && count($exclude_ids)) {
+			$ids = array_map('intval', $exclude_ids);
+			$where_clauses[] = "u.ID NOT IN (" . implode(',', $exclude_ids) . ")";
+		}
+	}
+
+
 	/* -------------------------
 	 * Premium restriction
 	 * ------------------------- */

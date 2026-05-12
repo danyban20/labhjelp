@@ -46,51 +46,115 @@ if(gArrayItem($task,'service_type_id') > 0){
 $company_name = '';
 $customer_name = '';
 $customer_html = '';
-if(gArrayItem($task,'company_id') > 0){
-    $company = get_post($task['company_id']);
-    if($company){
-        $company_name = $company->post_title;
-        $company_data = json_decode($company->post_content,true);
-        if(!is_array($company_data))$company_data = [];
+$Company_html = '';
 
-        $customer_email = gArrayItem($company_data,'contact_email');
-        if($customer_email != '' ){
-            $firstname  = gArrayItem($company_data,'firstname');
-            $lastname   = gArrayItem($company_data,'lastname');
-            if($firstname == '' && $lastname == ''){
-                $user = get_user_by('user_email',$customer_email);
-                if($user){
-                    $firstname = get_user_meta($user->ID,'first_name',true);
-                    $lastname = get_user_meta($user->ID,'last_name',true);
+
+
+$company_ids = (gArrayItem($task,'company_ids') != null) ? json_decode(gArrayItem($task,'company_ids'),true) : [];
+$user_ids = (gArrayItem($task,'user_ids') != null) ? json_decode(gArrayItem($task,'user_ids'),true) : [];
+$user_ids = gArrayItem($task,'user_ids');
+
+if(!is_array($company_ids)) $company_ids = [];
+if(!is_array($user_ids)) $user_ids = [];
+
+$company_ids2 = [];
+
+if(count($company_ids) == 0 && gArrayItem($task,'company_id') > 0)  $company_ids[] = gArrayItem($task,'company_id');
+if(count($user_ids) == 0 && gArrayItem($task,'user_id') > 0)    $user_ids[] = gArrayItem($task,'user_id');
+
+
+if(count($company_ids) > 0 || count($user_ids) > 0){    
+
+    if(count($company_ids) > 0){
+        
+        $customer_email = '';
+        for($i = 0 ; $i < count($company_ids);$i++){
+            $company_id = $company_ids[$i];
+            $company = get_post($company_id);
+            if($company){
+                $company_ids2[]  = $company_id;
+                $company_name = $company->post_title;
+                $company_data = json_decode($company->post_content,true);
+                if(!is_array($company_data))$company_data = [];
+
+                $customer_email = gArrayItem($company_data,'contact_email');
+                if($customer_email != '' ){
+                    $firstname  = gArrayItem($company_data,'firstname');
+                    $lastname   = gArrayItem($company_data,'lastname');
+                    if($firstname == '' && $lastname == ''){
+                        $user = get_user_by('user_email',$customer_email);
+                        if($user){
+                            $firstname = get_user_meta($user->ID,'first_name',true);
+                            $lastname = get_user_meta($user->ID,'last_name',true);
+                        }
+                    }
+                }
+                $link1 = wcrm_admin_url('companies/edit/').'?id='.$company_id;
+                $link2 = $link1;
+                if($company_name != '' && ($firstname != '' || $lastname != '')){
+                    $name1 = '<span data-toggle="tooltip" title="'.$firstname.' '.$lastname.'" >'.$company_name.'</span>';
+                    $name2 = $firstname.' '.$lastame;
+                }else{
+                    $name1 = '<span data-toggle="tooltip" title="'.$company_name.'" >'.$company_name.'</span>';
+                    $name2 = $customer_email;
+                }
+
+
+                $customer_html .= '<div class="subject" style="font-size:11px"><a href="'.$link1.'">'.$name1.'</a></div>';
+                $customer_html .= '<div class="subject" data-toggle="tooltip" title="'.$name2.'"><a href="'.$link2.'">'.$name2.'</a></div>';
+                if($i < count($company_ids) - 1) $customer_html .= '<hr class="mb-2 mt-2">';
+                
+            }   
+
+        }
+
+    }elseif(count($user_ids)> 0){
+        $customer_html = '';
+        for($i = 0 ; $i < count($user_ids);$i++){
+            $user_id = $user_ids[$i];
+            $user = get_user_by('ID',$user_id);
+            $found = false;
+            $company_name = '';
+            $firstname = '';
+            $lastname = '';
+            $customer_email = '';
+            if($user){
+                $customer_email = $user->user_email;
+                $firstname = get_user_meta($user->ID,'first_name',true);
+                $lastname = get_user_meta($user->ID,'last_name',true);
+                $customer_name = $firstname.' '.$lastname;
+                $customer_html .= '<div class="subject" style="font-size:11px"><a href="'.wcrm_admin_url('users/edit/').'?id='.$user_id.'">'.$customer_name.'</a></div>';
+
+                $customer_company_id = get_user_meta($user->ID,'company_id',true);
+
+                if($customer_company_id > 0){
+                    $company = get_post($customer_company_id);
+                    if($company){
+                        $company_name = $company->post_title;
+                        if($company_name == '')$company_name = $customer_email;
+                        
+                    }
                 }
             }
-        }
-        if($company_name != '' && ($firstname != '' || $lastname != '')){
-            $customer_name = '<span data-toggle="tooltip" title="'.$firstname.' '.$lastname.'" >'.$company_name.'</span>';
-        }else{
-            $customer_name = '<span data-toggle="tooltip" title="'.$company_name.'" >'.$company_name.'</span>';
-        }
-        $customer_email = '';
+            if($company_name != '' && ($firstname != '' || $lastname != '')){
+                $name1 = '<span data-toggle="tooltip" title="'.$firstname.' '.$lastname.'" >'.$company_name.'</span>';
+                $name2 = $firstname.' '.$lastame;
+            }else{
+                $name1 = '<span data-toggle="tooltip" title="'.$company_name.'" >'.$company_name.'</span>';
+                $name2 = $customer_email;
+            }
 
-        $customer_html = '<div class="subject" style="font-size:11px">'.$customer_name.'</div>';
-        $customer_html .= '<div class="subject" data-toggle="tooltip" title="'.$company_name.'">.'.$company_name.'</div>';
-        
-    }   
+            $customer_html .= '<div class="subject" style="font-size:11px"><a href="'.$link1.'">'.$name1.'</a></div>';
+            $customer_html .= '<div class="subject" data-toggle="tooltip" title="'.$name2.'"><a href="'.$link2.'">'.$name2.'</a></div>';
+            if($i < count($user_ids) - 1) $customer_html .= '<hr class="mb-1 mt-1">';
 
-}elseif(gArrayItem($task,'user_id') > 0){
-    $user = get_user_by('ID',$task['user_id']);
-    if($user){
-        $customer_email = $user->user_email;
-        $firstname = get_user_meta($user->ID,'first_name',true);
-        $lastname = get_user_meta($user->ID,'last_name',true);
-        $customer_name = $firstname.' '.$lastname;
+        }
     }
-    $customer_html = '<div class="subject" style="font-size:11px">'.$customer_name.'</div>';
-    $customer_html .= '<div class="subject" data-toggle="tooltip" title="'.$customer_email.'">.'.$customer_email.'</div>';
-
 }
 
-if($customer_name == '') $customer_name = '-';
+$customer_html2 = $Company_html;
+
+
 
 $assigned_to = '';
 if(count($admin_ids) > 0){
@@ -151,12 +215,7 @@ $task_link =  wcrm_admin_url('tasks/details').'?id='.$task_number;
     </td>
     <td class="clickable-td"><a href="<?php echo $task_link ?>"  class="td-link"><div class="subject" data-toggle="tooltip" title="<?php echo addslashes($subject) ?>"><?php echo $subject ?></div></a></td>
     <td class="clickable-td">
-        <a href="<?php echo $customer_link ?>"  class="td-link">
-            <div class="cell-content">
-                <div class="subject" style="font-size:11px"><?php echo $customer_name ?></div>
-                <div class="subject" data-toggle="tooltip" title="<?php echo $customer_email ?>"><?php echo $customer_email ?></div>
-            </div>
-        </a>
+        <?php echo $customer_html ?>
     </td>
 
     <td class="clickable-td text-center actions" style="max-width:250px">

@@ -1,8 +1,8 @@
 <?php 
 
 class wcrmTasks{
-    private $daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    private $daysOfWeek2 = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    private $daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat','Sun'];
+    private $daysOfWeek2 = [ 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday','Sunday'];
 
 	public function __construct(){
 		global $wpdb;
@@ -80,6 +80,10 @@ class wcrmTasks{
 			$this->get_added_task_list_item_modals();
 		}elseif($action == 'view_inbox_content'){
 			$this->view_inbox_content();
+		}elseif($action == 'remove_task_customer'){
+			$this->remove_task_customer();
+		}elseif($action == 'remove_task_company'){
+			$this->remove_task_company();
 		}
 	}
 
@@ -194,6 +198,8 @@ class wcrmTasks{
 			$this->merge_inbox();
 		}elseif($action == 'save_task_email_reply'){
 			$this->save_task_email_reply();
+		}elseif($action == 'add_task_customer'){
+			$this->add_task_customer();
 		}
 	}
 
@@ -280,13 +286,15 @@ class wcrmTasks{
         die();
 
 	}
-	public function get_or_create_user($email = '',$return_return = false){
+	public function get_or_create_user($email = '',$return_return = false, $customer_name = ''){
 		global $wpdb;
 
 		$firstname 		= trim(POST_Request('firstname'));
 		$lastname 		= trim(POST_Request('lastname'));
 
-		$customer_name 	= trim(POST_Request('customer_name'));
+		if($customer_name == ''){
+			$customer_name 	= POST_Request('customer_name');
+		}
 		$name 			= splitFullName($customer_name);
 		$firstname 		= gArrayItem($name,'first_name');
 		$lastname 		= gArrayItem($name,'last_name');		
@@ -331,16 +339,22 @@ class wcrmTasks{
 		else return $user_id;
 	}
 
-	public function get_or_create_company($company_name = ''){
+	public function get_or_create_company($company_name = '',$customer_name = '',$customer_email = ''){
 		global $wpdb;
 
 		$firstname 		= trim(POST_Request('firstname'));
 		$lastname 		= trim(POST_Request('lastname'));
 
-		$customer_name 	= trim(POST_Request('customer_name'));
+		if($customer_name == ''){
+			$customer_name 	= POST_Request('customer_name');
+		}
 		$name 			= splitFullName($customer_name);
 		$firstname 		= gArrayItem($name,'first_name');
-		$lastname 		= gArrayItem($name,'last_name');		
+		$lastname 		= gArrayItem($name,'last_name');	
+
+		if($customer_email == ''){
+			$customer_email = POST_Request('customer_email');
+		}
 
 		if($firstname == '') 	$firstname 	= trim(POST_Request('customer_firstname'));
 		if($lastname == '') 	$lastname 	= trim(POST_Request('customer_lastname'));
@@ -354,12 +368,12 @@ class wcrmTasks{
 
 
 			$company_data = [];
-			$company_data['contact_email'] = POST_Request('customer_email');
+			$company_data['contact_email'] = $customer_email;
 			$company_data['contact_firstname'] = $firstname;
 			$company_data['contact_lastname'] = $lastname;
 
 		 	$data = array(
-		        'post_title'    => POST_Request('company_name'),
+		        'post_title'    => $company_name,
 		        'post_content'  => wcrm_jsonEncode($company_data),
 		        'post_status'   => 'publish', // or 'draft' for unpublished
 		        'post_type' 	=> 'wcrm_companies',
@@ -379,13 +393,177 @@ class wcrmTasks{
 	public function save_task_from_calendar(){
 		
 	}
-	public function save_task($return_json = false){
+	public function add_task_customer(){
 		global $wpdb;
 
+		$task_id 			= POST_Request("task_id");
+		$active_date 		= POST_Request("active_date");
+
+		$customer_emails 				= POST_Request('customer_email');
+		$customer_names 				= POST_Request('customer_name');
+
+		$company_names 		= POST_Request('company_name');
+
+		if(!is_array($company_names) && POST_Request('company_name') != ''){
+			$company_names  = [];
+			$company_names[] = POST_Request('company_name');
+		}
+
+		if(!is_array($customer_emails) && POST_Request('customer_email') != ''){
+			$customer_emails  = [];
+			$customer_emails[] = POST_Request('customer_email');
+		}
+		if(!is_array($customer_names) && POST_Request('customer_name') != ''){
+			$customer_names  = [];
+			$customer_names[] = POST_Request('customer_name');
+		}
+
+		$user_ids 			= POST_Request('user_id');
+		$user_ids2 			= [];
+
+		$company_ids 		= POST_Request('company_id');
+
+
+		$success_msg = '';
+		$error_msg = '';
+
+
+
+		for($i = 0; $i < count($customer_emails);$i++){
+
+			$email   = trim(gArrayItem($customer_emails, $i));
+			$name    = trim(gArrayItem($customer_names, $i));
+
+			$user_id = intval(gArrayItem($user_ids,$i));
+
+			if($user_id == 0){
+				$result = $this->get_or_create_user($email,true,$name); // CREATE NEW USER
+				$user_id = gArrayItem($result,'user_id');
+				if(gArrayItem($result,'added') == 1) $success_msg .= '<div><i class="fa fa-check"></i> New Customer Account added</div>';
+				if(is_wp_error($user_id)){
+
+					$error_msg .= '<div>An error occurred when creating user.</div>';
+					foreach ($user_id->get_error_codes() as $code) {
+						$error_msg .= '<div>'.$user_id->get_error_message($code).'</div>';
+					}				
+				}else{
+					$user_ids[$i] = $user_id;
+				}
+			}else{
+				// UPDATE NAME 
+				$customer_firstname = '';
+				$customer_lastname 	= '';
+				if($name != ''){
+					$n = splitFullName($name);
+					$customer_firstname = gArrayItem($n,'first_name');
+					$customer_lastname = gArrayItem($n,'last_name');
+					
+				}
+				if($customer_firstname != '') 	update_user_meta($user_id,'first_name',$customer_firstname);
+				if($customer_lastname != '') 	update_user_meta($user_id,'last_name',$customer_lastname);
+			}
+		}
+
+
+		for($i = 0; $i < count($company_ids); $i++){
+
+			$company_id   	= intval(gArrayItem($company_ids, $i));
+			$company_name 	= trim(gArrayItem($company_names, $i));
+			$email    		= trim(gArrayItem($customer_emails, $i));
+			$name    		= trim(gArrayItem($customer_names, $i));
+
+			if($company_id <= 0 && $company_name == '') continue;
+
+			if($company_id > 0){
+				$company_class = new wcrmCompanies;
+				$company = $company_class->get_company($company_id);
+
+				if(gArrayItem($company,'ID') > 0 && gArrayItem($company,'post_title') != $company_name){
+					$wpdb->update(
+						$wpdb->posts,
+						['post_title' => $company_name],
+						['ID' => $company_id]
+					);
+				}
+			}else{
+				$result = $this->get_or_create_company($company_name,$name,$email);
+				$company_id = gArrayItem($result,'company_id');
+
+				if($company_id > 0){
+					$company_ids[$i]  = $company_id;					
+				}
+				if(gArrayItem($result,'added') == 1){
+					$success_msg .= '<div><i class="fa fa-check"></i> New Company added</div>';
+				}else{
+				}
+			}
+
+		}
+
+		$task = $this->get_task($task_id);
+
+		$task_user_ids 		= json_decode($task['user_ids'],true);
+		$task_company_ids 	= json_decode($task['company_ids'],true); 
+
+		//echo print_r_pre($task_user_ids);
+		//echo print_r_pre($task_company_ids);
+
+		//echo print_r_pre($user_ids);
+		//echo print_r_pre($company_ids);
+
+		$new_user_ids = array_values(array_unique(array_merge($task_user_ids, $user_ids)));
+		$new_company_ids = array_values(array_unique(array_merge($task_company_ids, $company_ids)));
+
+		//echo print_r_pre($new_user_ids); 
+		//echo print_r_pre($new_company_ids); 
+		//die();
+
+		$wpdb->update('wcrm_tasks',['user_ids' => json_encode($new_user_ids), 'company_ids' => $new_company_ids],['ID' => $task_id]); 
+
+
+		$activity_data = [];
+		$activity_data['action'] = 'added_users_companies';	
+		$activity_data['task_id'] = $task_id;
+		$activity_data['admin_id'] = get_current_user_id();
+		$activity_data['message'] = nl2br(POST_Request('comment'));
+
+
+		$details  = ['user_ids' => $user_ids, 'company_ids' => $company_ids];
+
+
+		$activity_data['details'] = wcrm_jsonEncode($details);
+
+
+		$return = $this->save_task_activity($activity_data);
+
+		
+		setSuccessMsg('Users/companies added to case');
+		wp_redirect(wcrm_get_task_detail_url($task));
+
+		die();
+
+
+	}
+	public function save_task($return_json = false){
+
+		global $wpdb;
 		header("Content-Type: application/json");
 
 
-		$email 				= trim(POST_Request('customer_email'));
+		$customer_emails 				= POST_Request('customer_email');
+		$customer_names 				= POST_Request('customer_name');
+
+		if(!is_array($customer_emails) && POST_Request('customer_email') != ''){
+			$customer_emails  = [];
+			$customer_emails[] = POST_Request('customer_email');
+		}
+		if(!is_array($customer_names) && POST_Request('customer_name') != ''){
+			$customer_names  = [];
+			$customer_names[] = POST_Request('customer_name');
+		}
+
+		if(!is_array($customer_emails))$customer_emails = [];
+
 		$cc_emails 			= POST_Request('cc_emails');
 		$cc_emails     		= array_map('trim', explode(',', $cc_emails));
 
@@ -393,19 +571,30 @@ class wcrmTasks{
 		$reply_to_emails    = array_map('trim', explode(',', $reply_to_emails));
 
 		//$cc_emails = array_merge($cc_emails, $cc_emails3,$cc_emails2);
-		if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
-			$reply_to_emails   = wcrm_removeEmails($reply_to_emails,$email);
-			if(is_array($cc_emails) && count($cc_emails) > 0){
-				$cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
+		foreach($customer_emails as $email){
+			if(is_array($reply_to_emails) && count($reply_to_emails) > 0){
+				$reply_to_emails   = wcrm_removeEmails($reply_to_emails,$email);
+				if(is_array($cc_emails) && count($cc_emails) > 0){
+					$cc_emails   = wcrm_removeEmails($cc_emails,$reply_to_emails);
+				}
 			}
 		}
 
-		$fullname 				= wcrm_splitFullName(POST_Request('customer_name'));
-		$customer_firstname = gArrayItem($fullname,'firstname');
-		$customer_lastname  = gArrayItem($fullname,'lastname');
-		$user_id 			= intval(POST_Request('user_id'));
-		$company_id 		= intval(POST_Request('company_id'));
-		$company_name 		= trim(POST_Request('company_name'));
+		$user_ids 			= POST_Request('user_id');
+		$user_ids2 			= [];
+
+		$company_ids 		= POST_Request('company_id');
+
+		if(!is_array($user_ids)) $user_ids = [];
+		if(!is_array($company_ids)) $company_ids = [];
+
+		$company_names 		= POST_Request('company_name');
+
+		if(!is_array($company_names) && POST_Request('company_name') != ''){
+			$company_names  = [];
+			$company_names[] = POST_Request('company_name');
+		}
+
 		$recurring_data 	= [];
 		$subject 			= trim(POST_Request('subject'));
 		$is_private 		= intval(POST_Request('is_private'));
@@ -439,9 +628,16 @@ class wcrmTasks{
 		$error_msg = '';
 
 
-		if($email != ''){
+
+		for($i = 0; $i < count($customer_emails);$i++){
+
+			$email   = trim(gArrayItem($customer_emails, $i));
+			$name    = trim(gArrayItem($customer_names, $i));
+
+			$user_id = intval(gArrayItem($user_ids,$i));
+
 			if($user_id == 0){
-				$result = $this->get_or_create_user($email,true); // CREATE NEW USER
+				$result = $this->get_or_create_user($email,true,$name); // CREATE NEW USER
 				$user_id = gArrayItem($result,'user_id');
 				if(gArrayItem($result,'added') == 1) $success_msg .= '<div><i class="fa fa-check"></i> New Customer Account added</div>';
 				if(is_wp_error($user_id)){
@@ -450,33 +646,60 @@ class wcrmTasks{
 					foreach ($user_id->get_error_codes() as $code) {
 						$error_msg .= '<div>'.$user_id->get_error_message($code).'</div>';
 					}				
+				}else{
+					$user_ids[$i] = $user_id;
 				}
 			}else{
 				// UPDATE NAME 
+				$customer_firstname = '';
+				$customer_lastname 	= '';
+				if($name != ''){
+					$n = splitFullName($name);
+					$customer_firstname = gArrayItem($n,'first_name');
+					$customer_lastname = gArrayItem($n,'last_name');
+					
+				}
 				if($customer_firstname != '') 	update_user_meta($user_id,'first_name',$customer_firstname);
 				if($customer_lastname != '') 	update_user_meta($user_id,'last_name',$customer_lastname);
 			}
 		}
 
 
+		for($i = 0; $i < count($company_ids); $i++){
 
-		if($company_name != ''){
+			$company_id   	= intval(gArrayItem($company_ids, $i));
+			$company_name 	= trim(gArrayItem($company_names, $i));
+			$email    		= trim(gArrayItem($customer_emails, $i));
+			$name    		= trim(gArrayItem($customer_names, $i));
+
+			if($company_id <= 0 && $company_name == '') continue;
+
 			if($company_id > 0){
 				$company_class = new wcrmCompanies;
 				$company = $company_class->get_company($company_id);
 
 				if(gArrayItem($company,'ID') > 0 && gArrayItem($company,'post_title') != $company_name){
-					// UDPATE COMPANY NAME IF CHANGED
-					$wpdb->update($wpdb->posts,['post_title' => $company_name],['ID' => $company_id]);
+					$wpdb->update(
+						$wpdb->posts,
+						['post_title' => $company_name],
+						['ID' => $company_id]
+					);
 				}
 			}else{
-				$result = $this->get_or_create_company($company_name);
+				$result = $this->get_or_create_company($company_name,$name,$email);
 				$company_id = gArrayItem($result,'company_id');
+
+				if($company_id > 0){
+					$company_ids[$i]  = $company_id;					
+				}
 				if(gArrayItem($result,'added') == 1){
 					$success_msg .= '<div><i class="fa fa-check"></i> New Company added</div>';
 				}
 			}
+
 		}
+
+
 
 		if($subject == '' && $task_type != 'add_inspection'){
 			$error_msg .= '<div>Please enter a subject</div>';
@@ -494,9 +717,7 @@ class wcrmTasks{
 		}
 
 
-		if($user_id > 0 && $company_id > 0){ // IF USER ID IS CREATED AND NEW COMPANY IS ADDED CONNECT THE USER AND COMPANY
-			update_user_meta($user_id,'company_id',$company_id);
-		}
+
 
 		$inbox_id = 0;
 		if(strpos($created_from,'inbox-') !== false){
@@ -602,6 +823,9 @@ class wcrmTasks{
 		if($end2) $end3 = $end2->format('Y-m-d H:i:s');
 		else $end3 = null;
 
+		if(!is_array($user_ids)) $user_ids = [];
+		if(!is_array($company_ids)) $company_ids = [];
+
 		$data = array(
 		    'subject'    		=> $subject,
 		    'service_type_id'    	=> POST_Request('service_type_id'),
@@ -609,10 +833,12 @@ class wcrmTasks{
 		    'created_from'   	=> $created_from,
 		    'admin_id'			=> $admin_id,
 		    'admin_ids'			=> json_encode($admin_ids),
-		    'user_id'			=> $user_id,
+		    'user_ids'			=> json_encode($user_ids),
+		    'user_id' 			=> $user_id,
 		    'reply_to_emails' 	=> json_encode($reply_to_emails),
 		    'cc_emails' 		=> json_encode($cc_emails),
 		    'company_id'		=> $company_id,
+		    'company_ids'		=> json_encode($company_ids),
 		    'task_type'			=> $task_type,
 		    'allday'			=> $allday,
 		    'start'				=> $start3,
@@ -631,10 +857,13 @@ class wcrmTasks{
 		//$data['start'] = $start ? $start->format('Y-m-d H:i:s') : null;
 		//$data['end']   = $end ? $end->format('Y-m-d H:i:s') : null;
 
-		if($user_id > 0 && $company_id > 0){
-			update_user_meta($user_id,'company_id',$company_id);
-		}
 
+		for($i = 0; $i < count($user_ids);$i++){
+			$company_id  = gArrayItem($company_ids,$i);
+			if($company_id > 0){
+				update_user_meta($user_ids[$i],'company_id',$company_id);
+			}
+		}
 
 		if(POST_Request('task_id') > 0){
 			$task_id = POST_Request('task_id');
@@ -876,7 +1105,7 @@ class wcrmTasks{
 		$inbox = wcrm_assign_inbox_data($inbox);
 
 
-		$user_id = $this->get_or_create_user(gArrayItem($inbox,'sender_email'));
+		$user_id = $this->get_or_create_user(gArrayItem($inbox,'sender_email'),false,gArrayItem($inbox,'sender_name'));
 
 		$data = array(
 		    'subject'    	=> POST_Request('subject'),
@@ -1963,6 +2192,7 @@ public function move_calendar_task(){
 			$customer_firstname 	= trim(POST_Request('customer_firstname'));
 			$customer_lastname 		= trim(POST_Request('customer_lastname'));
 			$company_name 			= trim(POST_Request('company_name'));
+			$customer_name 			= trim($customer_firstname.' '.$customer_lastname);
 
 
 			$error_msg = '';
@@ -1971,7 +2201,7 @@ public function move_calendar_task(){
 			// CREATE CUSTOMER
 			if($customer_email != ''){
 				if($new_user_id == 0 || $new_user_id == 'new'){
-					$result = $this->get_or_create_user($customer_email,true); // CREATE NEW USER
+					$result = $this->get_or_create_user($customer_email,true,$customer_name); // CREATE NEW USER
 					$new_user_id = gArrayItem($result,'result');
 					if(gArrayItem($result,'added') == 1){
 						$new_user_id = gArrayItem($result,'user_id');
@@ -2003,7 +2233,7 @@ public function move_calendar_task(){
 						$updated = true;
 					}
 				}else{
-					$new_company_id = $this->get_or_create_company($company_name);
+					$new_company_id = $this->get_or_create_company($company_name,$customer_name , $customer_email);
 				}
 			}
 
@@ -4742,91 +4972,87 @@ public function move_calendar_task(){
     	die();
     }
 
-    public function getMiniCalendarHtml($month = null, $year = null, $tasks = [], $extra_data = []) {
-    	global $wpdb, $wcrm_admins;
+public function getMiniCalendarHtml($month = null, $year = null, $tasks = [], $extra_data = []) {
+	global $wpdb, $wcrm_admins;
 
-    	$calendar_action = gArrayItem($extra_data,'action');
+	$calendar_action = gArrayItem($extra_data,'action');
 
-        if ($month === null) $month = date('m');
-        if ($year === null) $year = date('Y');
+	if ($month === null) $month = date('m');
+	if ($year === null) $year = date('Y');
 
-        $firstDayOfMonth 	= strtotime("$year-$month-01");
-        $totalDays 			= date('t', $firstDayOfMonth);
-        $startDay 			= date('w', $firstDayOfMonth);
-        
-        $calendar_html = "<table class='calendar'>";
-        $calendar_html .= '<thead>';
-        $calendar_html .= "<tr class='calendar-header'><th colspan='7'><div>" . date('F Y', $firstDayOfMonth) . "</div></th></tr>";
-        $calendar_html .= "<tr>";
-        $details_html = '';
-        
-        foreach ($this->daysOfWeek as $day) {
-            $calendar_html .= "<th>".strtoupper($day)."</th>";
-        }
-        $calendar_html .= "</tr>";
-        $calendar_html .= '</thead>';
-        $calendar_html .= '<tbody><tr>';
+	$firstDayOfMonth = strtotime("$year-$month-01");
+	$totalDays      = date('t', $firstDayOfMonth);
 
-        for ($i = 0; $i < $startDay; $i++) {
-            $calendar_html .= "<td class='empty'></td>";
-        }
+	// ISO-8601 numeric representation of the day of the week (1 = Monday, 7 = Sunday)
+	$startDay = date('N', $firstDayOfMonth) - 1; // convert to 0-based (Mon = 0)
 
-        for ($day = 1; $day <= $totalDays; $day++) {
-            if (($i % 7) == 0) {
-                $calendar_html .= "</tr><tr>";
-            }
+	$calendar_html = "<table class='calendar'>";
+	$calendar_html .= '<thead>';
+	$calendar_html .= "<tr class='calendar-header'><th colspan='7'><div>" . date('F Y', $firstDayOfMonth) . "</div></th></tr>";
+	$calendar_html .= "<tr>";
 
-            $cdate = date("Y-m-d",mktime(0,0,0,$month,$day,$year));
+	// Make sure this array is Monday-first
+	// Example: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+	foreach ($this->daysOfWeek as $day) {
+		$calendar_html .= "<th>" . strtoupper($day) . "</th>";
+	}
 
-            $calendar_html .= '<td class="day';
-            if( $cdate == date("Y-m-d")) $calendar_html .= ' today ';
+	$calendar_html .= "</tr>";
+	$calendar_html .= '</thead>';
+	$calendar_html .= '<tbody><tr>';
 
-            $num_found = 0;
-            foreach($tasks as $data){
+	// Empty cells before first day
+	for ($i = 0; $i < $startDay; $i++) {
+		$calendar_html .= "<td class='empty'></td>";
+	}
 
-            	$date2 = get_task_date_from_month_year($data, $cdate);
-            	if(is_array($date2)){
-            		foreach($date2 as $date3){            			
-		            	if($cdate == $date3){
-		            		$num_found++;
-		            	}
-            		}
-            	}else{
-	            	$date3 = date("Y-m-d",strtotime($date2));
-	            	if($cdate == $date3){
-	            		$num_found++;
-	            	}
-	            }
-            }
+	for ($day = 1; $day <= $totalDays; $day++) {
+		if (($i % 7) == 0) {
+			$calendar_html .= "</tr><tr>";
+		}
 
-            if($num_found > 2) $num_found = 'more';
+		$cdate = date("Y-m-d", mktime(0,0,0,$month,$day,$year));
 
-            $calendar_html .= ' num_tasks_'.$num_found;
-            $calendar_html .= ' " data-date="'.$cdate.'" ';
-            $calendar_html .=  ' onclick="userClickedDate = true; wcrmCalendar.changeView(\'timeGridDay\', \''.$cdate.'\');" ';
-            $calendar_html .= ' >';
+		$calendar_html .= '<td class="day';
+		if ($cdate == date("Y-m-d")) $calendar_html .= ' today ';
 
-            $calendar_html .= '<div class="task">';
+		$num_found = 0;
+		foreach ($tasks as $data) {
+			$date2 = get_task_date_from_month_year($data, $cdate);
 
-            $calendar_html .= '<span class="daynum">'.$day.'</span>';
-            //$calendar_html .= date("Y-m-d",mktime(0,0,0,$month,$day,$year)).' == '.date("Y-m-d");
-            $calendar_html .= '</div>';
-            $calendar_html .= "</td>";
-            $i++;
-        }
+			if (is_array($date2)) {
+				foreach ($date2 as $date3) {
+					if ($cdate == $date3) $num_found++;
+				}
+			} else {
+				$date3 = date("Y-m-d", strtotime($date2));
+				if ($cdate == $date3) $num_found++;
+			}
+		}
 
-        while (($i % 7) != 0) {
-            $calendar_html .= "<td class='empty'></td>";
-            $i++;
-        }
+		if ($num_found > 2) $num_found = 'more';
 
-        $calendar_html .= "</tr></tbody></table>";
+		$calendar_html .= ' num_tasks_' . $num_found;
+		$calendar_html .= '" data-date="' . $cdate . '"';
+		$calendar_html .= ' onclick="userClickedDate = true; wcrmCalendar.changeView(\'timeGridDay\', \'' . $cdate . '\');">';
+		$calendar_html .= '<div class="task">';
+		$calendar_html .= '<span class="daynum">' . $day . '</span>';
+		$calendar_html .= '</div>';
+		$calendar_html .= "</td>";
 
+		$i++;
+	}
 
+	// Fill remaining cells
+	while (($i % 7) != 0) {
+		$calendar_html .= "<td class='empty'></td>";
+		$i++;
+	}
 
-        return $calendar_html;
-    }
+	$calendar_html .= "</tr></tbody></table>";
 
+	return $calendar_html;
+}
 
 
 
@@ -4857,6 +5083,11 @@ public function move_calendar_task(){
 		if(GET_Request('task_type') != 'service_agreement'){
 			$filter = ['per_page' => 10, 'pgnum' => 1, 'return_total' => 1];
 			$filter['srch'] = GET_Request('q');
+
+			$exclude_users = gArrayItem($_GET,'exclude_users');
+			if(is_array($exclude_users) && count($exclude_users) > 0){
+				$filter['exclude_ids'] = $exclude_users;
+			}
 
 			$users_class = new wcrmUsers;
 
@@ -5182,10 +5413,41 @@ public function move_calendar_task(){
 
 		$task = $this->get_task($task_id);
 
-		if(gArrayItem($task,'user_id')){
-			$customer 	= get_user_by('ID',gArrayItem($task,'user_id'));
+		$user_ids = gArrayItem($task,'user_ids');
+
+		if(is_array($user_ids)){
+			$user_ids2 = $user_ids;
+		}else{
+			$user_ids2 = [];
+			if($user_ids != ''){
+
+				$user_ids2 = json_decode($user_ids,true);
+
+			}
+		}
+
+		if(!is_array($user_ids2)) $user_ids2 = [];
+
+
+
+
+		if(count($user_ids2) > 0){
+
+			$receiver_emails = [];
+
+			foreach($user_ids2 as $user_id){
+				$customer 	= get_user_by('ID',$user_id);
+				if($customer){
+					$receiver_emails[]  = $customer->user_email;
+				}
+
+			}
+
+			$customer 	= get_user_by('ID',gArrayItem($user_ids2,0)); // GET FIRST CUSTOMER FOR TEMPLATE
 
 			if($customer){
+
+
 
 				$code = 'customer_task_added';
 
@@ -5209,7 +5471,6 @@ public function move_calendar_task(){
 				$subject = wcrm_replace_dynamic_fields($template_subject,['task' => $task, 'customer' => $customer]);
 				$message = wcrm_replace_dynamic_fields($template_message,['task' => $task, 'customer' => $customer]);
 
-				$receiver_emails[]  = $customer->user_email;
 
 				$cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
 				if(is_array($cc_emails) && count($cc_emails) > 0){
@@ -5268,20 +5529,38 @@ public function move_calendar_task(){
 
 		$task = $this->get_task($task_id);
 
-		if(gArrayItem($task,'user_id')){
-			$customer 	= get_user_by('ID',gArrayItem($task,'user_id'));
 
-			if($customer){
+		$user_ids = gArrayItem($task,'user_ids');
 
-				$message = POST_Request('message');
-				$cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
+		if(is_array($user_ids)){
+			$user_ids2 = $user_ids;
+		}else{
+			$user_ids2 = [];
+			if($user_ids != ''){
 
-				
-				wcrm_send_email('customer_task_added',['receiver_email' => $customer->user_email, 'customer' => $customer, 'task' => $task, 'message' => $message],$cc_emails);
+				$user_ids2 = json_decode($user_ids,true);
 
-				setSuccessMsg('Email Sent');
-			}else{
-				setErrorMsg('Customer not found');
+			}
+		}
+
+		if(!is_array($user_ids2)) $user_ids2 = [];
+
+		if(count($user_ids2) > 0){
+			foreach($user_ids2 as $user_id){
+				$customer 	= get_user_by('ID',$user_id);
+
+				if($customer){
+
+					$message = POST_Request('message');
+					$cc_emails = json_decode(gArrayItem($task,'cc_emails'),true);
+
+					
+					wcrm_send_email('customer_task_added',['receiver_email' => $customer->user_email, 'customer' => $customer, 'task' => $task, 'message' => $message],$cc_emails);
+
+					setSuccessMsg('Email Sent');
+				}else{
+					setErrorMsg('Customer not found');
+				}
 			}
 		}else{
 			setErrorMsg('Customer not found');
@@ -5291,6 +5570,85 @@ public function move_calendar_task(){
 		die();
 	}
 
+	public function remove_task_customer(){
+		global $wpdb;
+		$task_id = GET_Request('task_id');
+		$user_id = GET_Request('user_id');
+		$task = $this->get_task($task_id);
+		$user_ids = json_decode(gArrayItem($task,'user_ids'),true);
+		if(!is_array($user_ids)) $user_ids = [];
+		$found = false;
+		$user_ids2 = [];
+		foreach($user_ids as $user_id2){
+			if($user_id != $user_id2) array_push($user_ids2,$user_id2);
+		}
+
+		$data = [];
+		$data['user_ids'] = json_encode($user_ids2);
+		$wpdb->update('wcrm_tasks',$data,['ID' => $task_id]);
+
+
+		$activity_data = [];
+		$activity_data['action'] = 'customer_removed';	
+		$activity_data['task_id'] = $task_id;
+		$activity_data['admin_id'] = get_current_user_id();
+		$activity_data['message'] = nl2br(POST_Request('comment'));
+
+
+		$details  = ['user_id' => $user_id];
+
+		$activity_data['details'] = wcrm_jsonEncode($details);
+
+
+		$return = $this->save_task_activity($activity_data);
+
+
+		setSuccessMsg('Customer Removed From Task');
+		wp_redirect(wcrm_get_task_detail_url($task));
+		die();
+
+
+	}
+
+	public function remove_task_company(){
+		global $wpdb;
+		$task_id = GET_Request('task_id');
+		$company_id = GET_Request('company_id');
+		$task = $this->get_task($task_id);
+		$company_ids = json_decode(gArrayItem($task,'company_ids'),true);
+		if(!is_array($company_ids)) $company_ids = [];
+		$found = false;
+		$company_ids2 = [];
+		foreach($company_ids as $company_id2){
+			if($company_id != $company_id2) array_push($company_ids2,$company_id2);
+		}
+
+		$data = [];
+		$data['company_ids'] = json_encode($company_ids2);
+		$wpdb->update('wcrm_tasks',$data,['ID' => $task_id]);
+
+
+		$activity_data = [];
+		$activity_data['action'] = 'company_removed';	
+		$activity_data['task_id'] = $task_id;
+		$activity_data['admin_id'] = get_current_user_id();
+		$activity_data['message'] = nl2br(POST_Request('comment'));
+
+
+		$details  = ['company_id' => $company_id];
+
+		$activity_data['details'] = wcrm_jsonEncode($details);
+
+
+		$return = $this->save_task_activity($activity_data);
+
+
+		setSuccessMsg('Company Removed From Task');
+		wp_redirect(wcrm_get_task_detail_url($task));
+		die();
+
+
+	}
 	public function add_to_device_calendar(){
 		$task_id = GET_Request('id');
 

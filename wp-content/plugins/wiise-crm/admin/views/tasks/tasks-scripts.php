@@ -177,6 +177,7 @@
                 initialView: 'dayGridMonth', 
                 eventDisplay: "block",
                 displayEventTime: true,
+                firstDay: 1,
                 height: 'auto',
                 contentHeight: 'auto',
                 expandRows: true,

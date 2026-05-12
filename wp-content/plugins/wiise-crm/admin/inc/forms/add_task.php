@@ -35,45 +35,41 @@
 			$allow_multiple_dates = true;
 			?>
 
-			<div class="task_type single" style="display:none">
+			<div class="task_type single" style="display:none;height:calc(100vh - 180px);overflow-y:auto;overflow-x:hidden;">
             	<div class="row">
                     <div class="col-8"><h3 class="mb-4">Single Service Task</h3></div>
                     <div class="col-4 text-right"><a href="#" class="btnBack" ><i class="fa fa-angle-left"></i> Back</a></div>
                 </div>
 				
                 <div id="customer_field_template" style="display: none;">
-				    <input type="hidden" name="user_id[]" value="" >
-				    <input type="hidden" name="company_id[]" value="" >
-                    <div class="form-group">
-	                    <label>Search to Add Customer/Company</label>
-                        <div class="field-with-icon">
-                        	<img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/mail-2.svg" >
-                        	<input type="text" name="search" value="" placeholder="Email, Company Name, Customer Name" class="form-control form-control-sm txtsearch"  autocomplete="new-password" >
-                        </div>
-                    </div>
-		            <div class="row">
-		                <div class="col-md-4">
-		                    <div class="form-group">
-		                        <label>Customer Email</label>
-		                        <input type="text" name="customer_email" value="" autocomplete="new-email" class="form-control form-control-sm"   >
-		                        <div></div>
-		                    </div>
-		                </div>
-		                <div class="col-md-4">
-		                    <div class="form-group">
-		                        <label class="d-block">Customer Name</label>
-		                        <input type="text" name="customer_name" value="" class="form-control form-control-sm d-inline"    >
-		                    </div>
-		                </div>
-		                <div class="col-md-4">
-		                    <div class="form-group field_with_label">
-		                        <label>Company Name</label>
-		                        <input type="text" name="company_name" value=""autocomplete="new-email" class="form-control form-control-sm"   >
-		                        <div class="label label-new" ><span class="badge badge-info" style="line-height:14px">New</span></div>
-		                        <div class="label label-existed" ><span class="badge badge-success" style="line-height:14px"><i class="fa fa-check"></i></span></div>
-		                    </div>
-		                </div>
-		            </div>
+                	<div class="customer_field_wrap border p-2 mb-3" id="customer_field_wrap%INDEX%" data-index="%INDEX%">
+					    <input type="hidden" name="user_id[]"  data-index="%INDEX%" value="" >
+					    <input type="hidden" name="company_id[]" value="" >
+			            <div class="row">
+			                <div class="col-md-4">
+			                    <div class="form-group">
+			                        <label>Customer Email</label>
+			                        <input type="text" name="customer_email[]" value="" autocomplete="new-email" class="form-control form-control-sm"   >
+			                        <div></div>
+			                    </div>
+			                </div>
+			                <div class="col-md-4">
+			                    <div class="form-group">
+			                        <label class="d-block">Customer Name</label>
+			                        <input type="text" name="customer_name[]" value="" class="form-control form-control-sm d-inline"    >
+			                    </div>
+			                </div>
+			                <div class="col-md-4">
+			                    <div class="form-group field_with_label">
+			                        <label>Company Name</label>
+			                        <input type="text" name="company_name[]" value=""autocomplete="new-email" class="form-control form-control-sm"   >
+			                        <div class="label label-new" ><span class="badge badge-info" style="line-height:14px">New</span></div>
+			                        <div class="label label-existed" ><span class="badge badge-success" style="line-height:14px"><i class="fa fa-check"></i></span></div>
+			                    </div>
+			                </div>
+			            </div>
+					    <div class="text-right"><button type="button" class="btn btn-sm btn-secondary btnRemoveCustomer" data-index="%INDEX%">Remove Customer</button></div>
+			         </div>
                 	
                 </div>
 
@@ -84,9 +80,19 @@
 				    <input type="hidden" name="task_type" value="single">
 				    <input type="hidden" name="created_from" value="">
 				    <input type="hidden" name="return_url" value="<?php echo curPageURL() ?>">
+
+                    <div class="form-group">
+	                    <label>Search to Add Customer/Company</label>
+                        <div class="field-with-icon">
+                        	<img src="<?php echo wcrm_plugins_url() ?>admin/images/icon/mail-2.svg" >
+                        	<input type="text" name="search" value="" placeholder="Email, Company Name, Customer Name" class="form-control form-control-sm txtsearch"  autocomplete="new-password" >
+                        </div>
+                    </div>
+
 				    <div class="" id="customer_fields">
 				    	
 				    </div>
+				    <div class="text-right"><button type="button" class="btn btn-sm btn-secondary btnAddCustomer">Add Customer</button></div>
 		            <div id="reply_to_fields">
 		            	<div class="form-group">
 		            		<label>To:</label>

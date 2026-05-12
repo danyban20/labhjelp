@@ -4,7 +4,7 @@ $activity_ctr = 0;
 $logged_user_level = wcrm_get_logged_user_level();
 
 
-//echo print_r_pre($activities);
+//==echo print_r_pre($activities);
 
 foreach($activities as $activity){
 

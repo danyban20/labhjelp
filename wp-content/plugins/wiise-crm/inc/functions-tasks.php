@@ -243,6 +243,186 @@ function wcrm_get_task_activity_template_data($activity, $task = []){
         }else{
             $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user-note.svg" >';
         }
+    }elseif($activity['action'] == 'customer_removed'){
+        $admin      = get_user_by('ID',$activity['admin_id']);
+        $firstname  = get_user_meta($admin->ID,'first_name',true);
+        $lastname   = get_user_meta($admin->ID,'last_name',true);
+        if($firstname == '') $firstname = 'Admin';
+
+        $details = json_decode(gArrayItem($activity,'details'),true);
+        $user_id = gArrayItem($details,'user_id');
+        if($user_id > 0){
+            $users_class = new wcrmUsers;
+            $customer = $users_class->get_user($user_id);
+            if(gArrayItem($customer,'ID') > 0){
+                $customer_firstname = gArrayItem($customer,'firstname');
+                $customer_lastname = gArrayItem($customer,'lastname');
+                $customer_email = gArrayItem($customer,'email');
+                $customer_html = '<a href="'.wcrm_admin_url('customers/edit').'?id= '.$customer['ID'].'" target="_blank">'.$customer_firstname.' '.$customer_lastname.'</a>';
+                $details_html = 'Customer Removed: '.$customer_html;
+            }else{
+                $teaser             = 'Customer Removed';
+                $customer_html = 'Customer not found ';
+                $details_html = 'Customer Removed: '.$customer_html;
+            }
+        }else{
+
+             $teaser             = 'Customer Removed';
+            $customer_html = 'Customer not found ';
+            $details_html = 'Customer Removed: '.$customer_html;
+            $details_html       = nl2br($activity['details']);
+        }
+        //$details_html .= print_r_pre($details);
+
+        $data['title']      = 'Customer Removed by '.$firstname;
+        $data['title_3']    = 'Customer Removed '.$firstname;
+        $data['show_activity'] = true;
+
+        if(gArrayItem($activity,'email_sent')){
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user_removed.png" >';
+        }else{
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user_removed.png" >';
+        }
+    }elseif($activity['action'] == 'company_removed'){
+        $admin      = get_user_by('ID',$activity['admin_id']);
+        $firstname  = get_user_meta($admin->ID,'first_name',true);
+        $lastname   = get_user_meta($admin->ID,'last_name',true);
+        if($firstname == '') $firstname = 'Admin';
+
+        $details = json_decode(gArrayItem($activity,'details'),true);
+        $company_id = gArrayItem($details,'company_id');
+        if($company_id > 0){
+            $company = get_post($company_id);
+            if($company){
+                $company_html = '<a href="'.wcrm_admin_url('companies/edit').'?id= '.$company_id.'" target="_blank">'.$company->post_title.'</a>';
+                $details_html = 'Company Removed: '.$company_html;
+            }else{
+                $teaser             = 'Company Removed';
+                $company_html = 'Company not found ';
+                $details_html = 'Company Removed: '.$company_html;
+            }
+        }else{
+
+             $teaser             = 'Company Removed';
+            $company_html = 'Company not found ';
+            $details_html = 'Company Removed: '.$company_html;
+            $details_html       = nl2br($activity['details']);
+        }
+        //$details_html .= print_r_pre($details);
+
+        $data['title']      = 'Company Removed by '.$firstname;
+        $data['title_3']    = 'Company Removed by '.$firstname;
+        $data['show_activity'] = true;
+
+        if(gArrayItem($activity,'email_sent')){
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user_removed.png" >';
+        }else{
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user_removed.png" >';
+        }
+    }elseif($activity['action'] == 'added_users_companies'){
+        $users_class = new wcrmUsers;
+        $admin      = get_user_by('ID',$activity['admin_id']);
+        $firstname  = get_user_meta($admin->ID,'first_name',true);
+        $lastname   = get_user_meta($admin->ID,'last_name',true);
+        if($firstname == '') $firstname = 'Admin';
+
+        $details = json_decode(gArrayItem($activity,'details'),true);
+        $user_ids = gArrayItem($details,'user_ids');
+        $company_ids = gArrayItem($details,'company_ids');
+
+        $customers_html = '';
+        $company_html = '';
+        $company_ids2 = [];
+
+        foreach($user_ids as $user_id){
+            //echo print_r_pre($task);
+
+            $user                   = $users_class->get_user($user_id);
+            $customer_email         = gArrayItem($user,'user_email');
+            $customer_firstname     = gArrayItem($user,'firstname');
+            $customer_lastname      = gArrayItem($user,'lastname');
+            $customer_company_id    = get_user_meta($user_id,'company_id',true);
+
+            if($customer_firstname != '') $customer_firstname2 = gArrayItem($user,'firstname');
+            if($customer_company_id > 0) array_push($company_ids2,$customer_company_id);
+
+            $user_address   = json_decode(get_user_meta($user_id,'user_address',true),true);
+            $prefix = gArrayItem($user_address,'prefix');
+            $suffix = gArrayItem($user_address,'suffix');
+            //echo print_r_pre($user_address);
+
+            $address = '';
+            $address .= (gArrayItem($user_address,'address_1') != '') ? gArrayItem($user_address,'address_1').'<br>' : '';
+            $address .= (gArrayItem($user_address,'address_2') != '') ? gArrayItem($user_address,'address_2').'<br>' : '';
+            $address .= (gArrayItem($user_address,'city') != '') ? gArrayItem($user_address,'city').',' : '';
+            $address .= (gArrayItem($user_address,'state') != '') ? gArrayItem($user_address,'state').'<br>' : '';
+            $address .= (gArrayItem($user_address,'postalcode') != '') ? gArrayItem($user_address,'postalcode').'<br>' : '';
+            $address .= (gArrayItem($user_address,'phone_number') != '') ? gArrayItem($user_address,'phone_number').'<br>' : '';
+
+            if($address == '') $address = '-';
+
+
+            $customers_html .= '<p class="mb-0">';
+             $customers_html .= '<a href="'.wcrm_admin_url('customers/edit').'/?id='.$user_id.'" target="_blank" >'.$customer_email.'</a>';
+
+            if($customer_company_id > 0){
+                $company_name_txt = 'Not Found';
+                array_push($company_ids2,$customer_company_id);
+                $company = get_post($customer_company_id);
+                if($company){
+                    $company_name       = $company->post_title;
+                    $company_name_txt   = ' <a href="'.wcrm_admin_url('companies/edit').'?id='.$customer_company_id.'" target="_blank" >'.$company_name.'</a>';
+                }
+                 $customers_html .= '('.$company_name_txt.')';
+
+            }
+
+            $customers_html .= '</p>';
+
+
+            $company_name_txt   = '-';
+            $company_address    = '-';
+
+        }
+
+        $company_name = 'NONAME';
+        $companies_class = new wcrmCompanies; 
+
+        foreach($company_ids as $company_id){
+            $found = false;
+            foreach($company_ids2 as $company_id2){
+                if($company_id2 == $company_id) $found = true;
+            }
+            if(!$found){
+                if($company_id > 0){
+                    $company = $companies_class->get_company($company_id);
+                    if($company){
+
+                        $company_name       = gArrayItem($company,'post_title');
+                        $company_name_txt   = '<a href="'.wcrm_admin_url('companies/edit').'?id='.$company_id.'" target="_blank" >'.$company_name.'</a><br>';
+                        
+                    }
+                }
+
+                 $company_html .= '<p class="mb-0">'.$company_name_txt.'</p>';
+
+            }
+        }
+
+        $teaser             = 'Customers/Companies added';
+        $details_html = '<b>Customers added</b><br> '.$customers_html;
+
+        if($company_html != '') $details_html .= '<b>Companies Added: </b>'.$company_html;
+
+        $data['title']      = 'Customers/Companies added by '.$firstname;
+        $data['title_3']    = 'Customers/Companies added by '.$firstname;
+        $data['show_activity'] = true;
+
+        if(gArrayItem($activity,'email_sent')){
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user_removed.png" >';
+        }else{
+            $data['icon']       = '<img src="'.wcrm_plugins_url().'admin/images/icon/actions/user_removed.png" >';
+        }
     }elseif($activity['action'] == 'inspection_date_suggested'){
         $admin      = get_user_by('ID',$activity['admin_id']);
         $firstname  = get_user_meta($admin->ID,'first_name',true);

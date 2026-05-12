@@ -5,6 +5,10 @@
         var $activities;
         var recurringTasksCtr = 1;
         var $updateCustomerModal = $('#updateCustomerModal<?php echo $task_id ?>');
+        var customerID, companyID;
+        var $addCustomerModal;
+        var addTaskCustomerFieldIndex;
+        var addCustomerFieldsWrap;
 
         function loadRecurringTasks(){
 
@@ -56,6 +60,171 @@
             }
         }
 
+        function initAddTaskCustomer(){
+            $addCustomerModal = $('#addCustomerModal<?php echo $task['ID'] ?>');
+            addTaskCustomerFieldIndex++;
+
+            activeAddCustomerFieldIndex = addTaskCustomerFieldIndex;
+
+            html = $addCustomerModal.find('#customer_field_template').html();
+            html = html.replaceAll('%INDEX%',addTaskCustomerFieldIndex);
+            $addCustomerModal.find('#customer_fields').append(html);
+
+            $addCustomerFieldsWrap = $addCustomerModal.find('#customer_fields').find('#customer_field_wrap'+addTaskCustomerFieldIndex);
+
+            $addCustomerModal.find('input[name="customer_email"]').on('keyup', function () {
+                //if (syncing) return;
+
+                let email = this.value; 
+                addTaskUserID = 0;
+
+
+                syncing = false;
+            });
+
+            $addCustomerModal.find('input[name="customer_email[]"]').on('change', function (){
+                $.get("<?php echo wcrm_admin_url().'?wcrm_action=get_user_from_email&email='?>"+encodeURIComponent($(this).val()),function (data){
+                    if(data.ID > 0){
+                        addTaskUserID = data.ID;
+                    }
+                });
+            });
+
+            var baseUrl = '<?php echo wcrm_admin_url().'?wcrm_action=add_task_autocomplete' ?>';
+            var params = [];
+
+            $addCustomerModal.find('input[name="user_id[]"]').each(function () {
+                if (this.value) {
+                    params.push('exclude_users[]=' + encodeURIComponent(this.value));
+                }
+            });
+
+            if (params.length) {
+                baseUrl += '&' + params.join('&');
+            }
+
+
+            $addCustomerModal.find('input[name="search"]').autoComplete({
+                resolverSettings: {
+                    url:  baseUrl
+                }
+            });
+
+            $addCustomerModal.find('.txtsearch').on('keyup',function (){
+               
+                var $lastEl = $addCustomerModal.find('input[name="user_id[]"]').last();
+                let $wrapper = $lastEl.parent('div');
+
+
+                if($(this).val()!= '') addTaskSearchVal = $(this).val();
+                $wrapper.find('input[name="user_id[]"]').val(0);
+                $wrapper.find('input[name="company_id[]"]').val(0);
+                //$wrapper.find('input[name="customer_email"]').val('');
+                //$wrapper.find('input[name="customer_firstname[]"]').val('');
+                //$wrapper.find('input[name="customer_lastname[]"]').val('');
+                $wrapper.find('input[name="company_name[]"]').val('');
+                $wrapper.find('.dropdown_task_num').html('');
+                $wrapper.find('input[name="customer_email[]"]').prop('readonly',false);
+
+            });
+            $addCustomerModal.find('input[name="search"]').on('autocomplete.select', function (evt, item) {
+
+                var $lastEl = $addCustomerModal.find('input[name="user_id[]"]').last();
+                let $wrapper = $lastEl.parent('div');
+
+
+
+               
+                console.log(item);
+                if(typeof item == 'undefined'){
+                    $addCustomerModal.find('input[name="customer_email[]"]').focus();
+                }else{
+                    if(item.value == 'new'){ 
+                        //console.log('addTaskSearchVal = '+addTaskSearchVal);
+                        $wrapper.find('input[name="customer_email[]"]').focus();
+                        $wrapper.find('input[name="customer_email[]"]').val(addTaskSearchVal);
+                    }else{
+                        $wrapper.find('input[name="customer_email[]"]').prop('readonly',false);
+                        addTaskUserID = item.value;
+                        $wrapper.find('input[name="user_id[]"]').val(item.value);
+                        $wrapper.find('input[name="customer_email[]"]').val(item.email);
+                        $wrapper.find('input[name="customer_name[]"]').val(item.firstname+ ' '+item.lastname);
+                        //$addTaskModal.find('input[name="customer_lastname"]').val(item.lastname);
+                        $wrapper.find('input[name="company_id[]"]').val(item.company_id);
+
+                        $wrapper.find('input[name="company_name[]"]').val(item.company_name);
+                        if(item.company_id > 0){
+                            $wrapper.find('.field_with_label').find('.label-new').hide();
+                            $wrapper.find('.field_with_label').find('.label-existed').show();
+
+                        }else{
+                            $wrapper.find('.field_with_label').find('.label-new').show();
+                            $wrapper.find('.field_with_label').find('.label-existed').hide();
+
+                        }
+                    }
+                }
+                $(this).val('');
+            });   
+
+            var baseUrl = '<?php echo wcrm_admin_url().'?wcrm_action=add_task_autocomplete' ?>';
+            var params = [];
+
+            $addCustomerModal.find('input[name="company_id[]"]').each(function () {
+                if (this.value) {
+                    params.push('exclude_companies[]=' + encodeURIComponent(this.value));
+                }
+            });
+
+            if (params.length) {
+                baseUrl += '&' + params.join('&');
+            }
+
+            $addCustomerModal.find('input[name="company_name[]"]').autoComplete({
+                resolverSettings: {
+                    url: baseUrl
+               }
+            });
+
+           $addCustomerFieldsWrap.find('input[name="company_name[]"]').on('keyup',function (){
+                let $wrapper = $(this).closest('.customer_field_wrap')
+                if($(this).val() != '') addTaskSearchVal2 = $(this).val();
+                $wrapper.find('input[name="company_id[]"]').val(0);
+
+            });
+            $addCustomerFieldsWrap.find('input[name="company_name[]"]').on('autocomplete.select', function (evt, item) {
+                let $wrapper = $(this).closest('.customer_field_wrap')
+                console.log(item);
+                if(typeof item == 'undefined'){
+                    $wrapper.find('input[name="customer_email[]"]').focus();
+                }else{
+                    if(item.value == 'new'){ 
+                        $wrapper.find('input[name="company_name[]"]').focus();
+                        $wrapper.find('input[name="company_name[]"]').val(addTaskSearchVal2);
+                        $wrapper.find('.field_with_label').find('.label-new').show();
+                        $wrapper.find('.field_with_label').find('.label-existed').hide();
+                    }else{
+                        $wrapper.find('input[name="company_id[]"]').val(item.company_id);
+                        $wrapper.find('.field_with_label').find('.label-new').hide();
+                        $wrapper.find('.field_with_label').find('.label-existed').show();
+                    }
+                }
+            });   
+
+            $addCustomerModal.find('.btnRemoveCustomer').click(function (){
+                $addCustomerFieldsWrap = $(this).parent('div').parent('div');
+                yes_action = function (){
+                    $addCustomerFieldsWrap.remove();
+                    $addCustomerModal.css('top','0');
+                }
+                wcrmConfirm('Remove this customer?','Confirm Action',yes_action);
+
+            })
+
+           
+        }
+
+
 
         function initActivityScrolls(){
 
@@ -64,6 +233,17 @@
         var ps_kpi;
         var activityID;
         $(document).ready(function (){
+
+            $('.addCustomerModal').on('shown.bs.modal', function () {
+               initAddTaskCustomer();
+            });
+
+            $('.addCustomerModal').find('.btnAddCustomer').click(function (){
+                initAddTaskCustomer();
+
+            });
+
+
             ps_kpi = new PerfectScrollbar('.topboxes .boxes');
             $(window).resize(function (){ ps_kpi.update(); });
 
@@ -86,6 +266,22 @@
                 
 
             }
+            $('.btnRemoveCustomer').click(function (){
+                customerID = $(this).data('user_id');
+                customer_name = $(this).data('customer_name');
+                yes_action = function (){ 
+                                window.location = '<?php echo wcrm_admin_url() ?>?wcrm_action=remove_task_customer&task_id=<?php echo $task_id ?>&&user_id= '+customerID+'&active_date=<?php echo $active_date ?>'; 
+                            }
+                wcrmConfirm('Remove customer "'+customer_name+'" from this case?','Confirm Action',yes_action);
+            });
+            $('.btnRemoveCompany').click(function (){
+                companyID = $(this).data('company_id');
+                company_name = $(this).data('company_name');
+                yes_action = function (){ 
+                                window.location = '<?php echo wcrm_admin_url() ?>?wcrm_action=remove_task_company&task_id=<?php echo $task_id ?>&&company_id= '+companyID+'&active_date=<?php echo $active_date ?>'; 
+                            }
+                wcrmConfirm('Remove company "'+company_name+'" from this case?','Confirm Action',yes_action);
+            });
 
             if(typeof $activities != 'undefined' && $activities.length > 0){
                 $activities.scrollTop($activities[0].scrollHeight);
